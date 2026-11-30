@@ -16,9 +16,9 @@
 | BODYJAM（BJ） | **51** | 70–118、UNITED、NINA | — |
 | BODYPUMP（BP） | **11** | 129–139 | — |
 | BODYSTEP（BS） | **4** | 137–141 | 139 |
-| LES MILLS CORE | **1** | 63 | — |
-| LES MILLS DANCE | **1** | 13 | — |
-| LES MILLS GRIT | **1** | 57 | — |
+| CORE | **1** | 63 | — |
+| DANCE | **1** | 13 | — |
+| GRIT | **1** | 57 | — |
 | RPM | **1** | 111 | — |
 | **合计** | **201** | | |
 
@@ -349,7 +349,7 @@
 </details>
 
 <details>
-<summary><strong>LES MILLS CORE</strong> · 1 套</summary>
+<summary><strong>CORE</strong> · 1 套</summary>
 
 <table>
   <tr>
@@ -369,7 +369,7 @@
 </details>
 
 <details>
-<summary><strong>LES MILLS DANCE</strong> · 1 套</summary>
+<summary><strong>DANCE</strong> · 1 套</summary>
 
 <table>
   <tr>
@@ -389,7 +389,7 @@
 </details>
 
 <details>
-<summary><strong>LES MILLS GRIT</strong> · 1 套</summary>
+<summary><strong>GRIT</strong> · 1 套</summary>
 
 <table>
   <tr>
