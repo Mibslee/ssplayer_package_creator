@@ -199,7 +199,7 @@ def equivalent_format(template):
     """Compare source rules across language editions while keeping true options."""
     if template.get("sourceReview"):
         return None
-    return (template["minutes"], template["_kind"], template["_option"], tuple(
+    return (template["minutes"], template["_kind"], template["_option"], template.get("selectionScope"), tuple(
         (tuple(slot["sectionNumbers"]), tuple(slot.get("sectionCodes", ())),
          slot.get("selectionMode", "single"), slot.get("isOptional", False),
          slot.get("variantPreference"), slot.get("enforcesVariant", False),

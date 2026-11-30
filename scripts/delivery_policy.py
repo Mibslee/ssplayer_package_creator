@@ -11,8 +11,10 @@ SUPPLEMENTARY_CHECKS = {"video", "timeline", "pdf", "structure"}
 def accepted_limitation(manifest, check, code, source_limited):
     if code == "supplementary_outro":
         return check in SUPPLEMENTARY_CHECKS
-    if code in {"source_variant_audio_only", "source_visual_clock"}:
+    if code in {"source_variant_audio_only", "source_visual_clock", "source_chapter_unavailable"}:
         return check == "video" and bool(manifest.get("video"))
+    if code == "source_cross_release_format":
+        return check == "formats" and bool(manifest.get("pdf"))
     if not source_limited:
         return False
     if code == "no_timed_score":
@@ -88,7 +90,7 @@ def class_slot_recordings(slot, songs):
     return [[index for by_code in matches.values() for index in by_code]]
 
 
-def class_recording_conditions(template, songs):
+def class_recording_findings(template, songs, *, cross_release_verified=False):
     missing, demands = [], []
     for slot in template["slots"]:
         if slot.get("isOptional"):
@@ -100,7 +102,7 @@ def class_recording_conditions(template, songs):
             label = class_slot_label(slot, show_edition=True)
             missing.append(label)
     if missing:
-        return [f"{template['name']} · 缺 {'、'.join(missing)} 的录音。"]
+        return [f"{template['name']} · 缺 {'、'.join(missing)} 的录音。"], []
 
     # Each position can use one recording. Relocate earlier choices to avoid
     # reporting a conflict when a different valid recording is available.
@@ -117,5 +119,12 @@ def class_recording_conditions(template, songs):
         return False
 
     if all(assign(position, set()) for position in range(len(demands))):
-        return []
-    return [f"{template['name']} · 包内不同录音不足以填满所有必选位置，可从其他套路补选。"]
+        return [], []
+    note = f"{template['name']} · 包内不同录音不足以填满所有必选位置，可从其他套路补选。"
+    if cross_release_verified:
+        return [], [note]
+    return [note], []
+
+
+def class_recording_conditions(template, songs):
+    return class_recording_findings(template, songs)[0]
