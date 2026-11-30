@@ -1,121 +1,436 @@
-# ssplayer_package_creator
+# SSplayer 资料包制作与套路目录
 
-用本地已有的音乐、视频、原版波形图和封面制作 SSplayer 可导入的单文件资源包。可以交给 WorkBuddy、DeepSeek Harness、MiniMax Code 等智能体，也可以直接运行命令行工具。
+用本地音乐、视频、原谱和封面制作 SSplayer 资源包。支持 WorkBuddy、DeepSeek Harness、MiniMax Code 和命令行。
 
-- [下载最新版技能 ZIP](https://github.com/Mibslee/ssplayer_package_creator/releases/latest)
-- [安装与启动](references/agent-setup.md) 包含 WorkBuddy、dsh、MiniMax Code 和命令行的具体步骤。
-- [制作和质检](references/quality-check.md) 包含命名、日期、封面、替换曲、AB 段、原谱和 App 验收。
-- [音画校时指南](references/video-clock.md) 说明怎么处理固定偏移、持续速度差和只能按画面验证的章节。
-- [SKILL.md](SKILL.md) 是智能体读取的入口。下载安装时保留完整目录和脚本。
-- [文件格式](references/format.md) 说明清单与兼容要求。
+**[下载最新版制作技能](https://github.com/Mibslee/ssplayer_package_creator/releases/latest)** · [安装指南](references/agent-setup.md) · [查看套路目录](#已完成资源包)
 
 ## 已完成资源包
 
-截至 **2026-11-27**，共有 **197 套可用资源包**，覆盖 **7 个项目**，已收录的编号区间内有 **4 个缺号**。
+截至 **2026-11-30**，收录 **10 个项目**。
 
-| 项目 | 可用套数 | 编号范围 | 缺号 |
+| 项目 | 可用套数 | 套路范围 | 缺号 |
 | --- | ---: | --- | --- |
-| BODYATTACK（BA） | **10** | 120–129 | — |
-| BODYBALANCE（BB） | **10** | 101–113 | 🟠 103、104、106 |
-| BODYCOMBAT（BC） | **110** | 01–109，另有 UNITED | — |
-| BODYJAM（BJ） | **51** | 70–118，另有 NINA、UNITED | — |
+| BODYATTACK（BA） | **11** | 120–133 | 130–132 |
+| BODYBALANCE（BB） | **10** | 101–113 | 103–104、106 |
+| BODYCOMBAT（BC） | **110** | 01–109、UNITED | — |
+| BODYJAM（BJ） | **51** | 70–118、UNITED、NINA | — |
 | BODYPUMP（BP） | **11** | 129–139 | — |
-| BODYSTEP（BS） | **4** | 137–141 | 🟠 139 |
+| BODYSTEP（BS） | **4** | 137–141 | 139 |
+| LES MILLS CORE | **1** | 63 | — |
+| LES MILLS DANCE | **1** | 13 | — |
 | LES MILLS GRIT | **1** | 57 | — |
+| RPM | **1** | 111 | — |
+| **合计** | **201** | | |
 
-🟢 可用表示发布目录存有对应成品。🟠 缺号表示有效编号区间内暂无对应包。
+展开项目查看封面，按发行顺序从新到旧排列。
 
-`.ssroutine` 的发行季度和修订号取自资源包清单。BCPro 和 BJPro 依据百度网盘中现有的 `.sspack` 成品统计，同一套路的不同版本计为一套。
+<details>
+<summary><strong>BODYATTACK（BA）</strong> · 11 套</summary>
 
-### BODYATTACK（BA）
+<table>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/ba/133.jpg" width="64" height="64" alt="BA 133 封面"><br><sub>BA 133</sub></td>
+    <td align="center"><img src="assets/routine-covers/ba/129.jpg" width="64" height="64" alt="BA 129 封面"><br><sub>BA 129</sub></td>
+    <td align="center"><img src="assets/routine-covers/ba/128.jpg" width="64" height="64" alt="BA 128 封面"><br><sub>BA 128</sub></td>
+    <td align="center"><img src="assets/routine-covers/ba/127.jpg" width="64" height="64" alt="BA 127 封面"><br><sub>BA 127</sub></td>
+    <td align="center"><img src="assets/routine-covers/ba/126.jpg" width="64" height="64" alt="BA 126 封面"><br><sub>BA 126</sub></td>
+    <td align="center"><img src="assets/routine-covers/ba/125.jpg" width="64" height="64" alt="BA 125 封面"><br><sub>BA 125</sub></td>
+    <td align="center"><img src="assets/routine-covers/ba/124.jpg" width="64" height="64" alt="BA 124 封面"><br><sub>BA 124</sub></td>
+    <td align="center"><img src="assets/routine-covers/ba/123.jpg" width="64" height="64" alt="BA 123 封面"><br><sub>BA 123</sub></td>
+    <td align="center"><img src="assets/routine-covers/ba/122.jpg" width="64" height="64" alt="BA 122 封面"><br><sub>BA 122</sub></td>
+    <td align="center"><img src="assets/routine-covers/ba/121.jpg" width="64" height="64" alt="BA 121 封面"><br><sub>BA 121</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/ba/120.jpg" width="64" height="64" alt="BA 120 封面"><br><sub>BA 120</sub></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
 
-| 套路 | 发行季度 | 资源包修订 | 状态 |
-| --- | --- | --- | --- |
-| BA 120 | 2023 Q2 | R1 | 🟢 可用 |
-| BA 121 | 2023 Q3 | R1 | 🟢 可用 |
-| BA 122 | 2023 Q4 | R1 | 🟢 可用 |
-| BA 123 | 2024 Q1 | R1 | 🟢 可用 |
-| BA 124 | 2024 Q2 | R1 | 🟢 可用 |
-| BA 125 | 2024 Q3 | R1 | 🟢 可用 |
-| BA 126 | 2024 Q4 | R1 | 🟢 可用 |
-| BA 127 | 2025 Q1 | R1 | 🟢 可用 |
-| BA 128 | 2025 Q2 | R1 | 🟢 可用 |
-| BA 129 | 2025 Q3 | R1 | 🟢 可用 |
+</details>
 
-### BODYBALANCE（BB）
+<details>
+<summary><strong>BODYBALANCE（BB）</strong> · 10 套</summary>
 
-| 套路 | 发行季度 | 资源包修订 | 状态 |
-| --- | --- | --- | --- |
-| BB 101 | 2023 Q3 | R2 | 🟢 可用 |
-| BB 102 | 2023 Q4 | R2 | 🟢 可用 |
-| **BB 103** | — | — | **🟠 缺号** |
-| **BB 104** | — | — | **🟠 缺号** |
-| BB 105 | 2024 Q3 | R2 | 🟢 可用 |
-| **BB 106** | — | — | **🟠 缺号** |
-| BB 107 | 2025 Q1 | R2 | 🟢 可用 |
-| BB 108 | 2025 Q2 | R2 | 🟢 可用 |
-| BB 109 | 2025 Q3 | R2 | 🟢 可用 |
-| BB 110 | 2025 Q4 | R2 | 🟢 可用 |
-| BB 111 | 2026 Q1 | R2 | 🟢 可用 |
-| BB 112 | 2026 Q2 | R2 | 🟢 可用 |
-| BB 113 | 2026 Q3 | R3 | 🟢 可用 |
+<table>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bb/113.jpg" width="64" height="64" alt="BB 113 封面"><br><sub>BB 113</sub></td>
+    <td align="center"><img src="assets/routine-covers/bb/112.jpg" width="64" height="64" alt="BB 112 封面"><br><sub>BB 112</sub></td>
+    <td align="center"><img src="assets/routine-covers/bb/111.jpg" width="64" height="64" alt="BB 111 封面"><br><sub>BB 111</sub></td>
+    <td align="center"><img src="assets/routine-covers/bb/110.jpg" width="64" height="64" alt="BB 110 封面"><br><sub>BB 110</sub></td>
+    <td align="center"><img src="assets/routine-covers/bb/109.jpg" width="64" height="64" alt="BB 109 封面"><br><sub>BB 109</sub></td>
+    <td align="center"><img src="assets/routine-covers/bb/108.jpg" width="64" height="64" alt="BB 108 封面"><br><sub>BB 108</sub></td>
+    <td align="center"><img src="assets/routine-covers/bb/107.jpg" width="64" height="64" alt="BB 107 封面"><br><sub>BB 107</sub></td>
+    <td align="center"><img src="assets/routine-covers/bb/105.jpg" width="64" height="64" alt="BB 105 封面"><br><sub>BB 105</sub></td>
+    <td align="center"><img src="assets/routine-covers/bb/102.jpg" width="64" height="64" alt="BB 102 封面"><br><sub>BB 102</sub></td>
+    <td align="center"><img src="assets/routine-covers/bb/101.jpg" width="64" height="64" alt="BB 101 封面"><br><sub>BB 101</sub></td>
+  </tr>
+</table>
 
-### BODYCOMBAT（BC）
+</details>
 
-百度网盘的「BCPro 资源包」目录提供 `.sspack` 文件。
+<details>
+<summary><strong>BODYCOMBAT（BC）</strong> · 110 套</summary>
 
-| 套路 | 套数 | 状态 |
-| --- | ---: | --- |
-| BC 01–109 | 109 | 🟢 可用 |
-| BC UNITED（特别版） | 1 | 🟢 可用 |
+<table>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bc/109.jpg" width="64" height="64" alt="BC 109 封面"><br><sub>BC 109</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/108.jpg" width="64" height="64" alt="BC 108 封面"><br><sub>BC 108</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/107.jpg" width="64" height="64" alt="BC 107 封面"><br><sub>BC 107</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/106.jpg" width="64" height="64" alt="BC 106 封面"><br><sub>BC 106</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/105.jpg" width="64" height="64" alt="BC 105 封面"><br><sub>BC 105</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/104.jpg" width="64" height="64" alt="BC 104 封面"><br><sub>BC 104</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/103.jpg" width="64" height="64" alt="BC 103 封面"><br><sub>BC 103</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/102.jpg" width="64" height="64" alt="BC 102 封面"><br><sub>BC 102</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/101.jpg" width="64" height="64" alt="BC 101 封面"><br><sub>BC 101</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/100.jpg" width="64" height="64" alt="BC 100 封面"><br><sub>BC 100</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bc/99.jpg" width="64" height="64" alt="BC 99 封面"><br><sub>BC 99</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/98.jpg" width="64" height="64" alt="BC 98 封面"><br><sub>BC 98</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/97.jpg" width="64" height="64" alt="BC 97 封面"><br><sub>BC 97</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/96.jpg" width="64" height="64" alt="BC 96 封面"><br><sub>BC 96</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/95.jpg" width="64" height="64" alt="BC 95 封面"><br><sub>BC 95</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/94.jpg" width="64" height="64" alt="BC 94 封面"><br><sub>BC 94</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/93.jpg" width="64" height="64" alt="BC 93 封面"><br><sub>BC 93</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/92.jpg" width="64" height="64" alt="BC 92 封面"><br><sub>BC 92</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/91.jpg" width="64" height="64" alt="BC 91 封面"><br><sub>BC 91</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/90.jpg" width="64" height="64" alt="BC 90 封面"><br><sub>BC 90</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bc/89.jpg" width="64" height="64" alt="BC 89 封面"><br><sub>BC 89</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/88.jpg" width="64" height="64" alt="BC 88 封面"><br><sub>BC 88</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/87.jpg" width="64" height="64" alt="BC 87 封面"><br><sub>BC 87</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/86.jpg" width="64" height="64" alt="BC 86 封面"><br><sub>BC 86</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/85.jpg" width="64" height="64" alt="BC 85 封面"><br><sub>BC 85</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/united.jpg" width="64" height="64" alt="BC UNITED 封面"><br><sub>UNITED</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/84.jpg" width="64" height="64" alt="BC 84 封面"><br><sub>BC 84</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/83.jpg" width="64" height="64" alt="BC 83 封面"><br><sub>BC 83</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/82.jpg" width="64" height="64" alt="BC 82 封面"><br><sub>BC 82</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/81.jpg" width="64" height="64" alt="BC 81 封面"><br><sub>BC 81</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bc/80.jpg" width="64" height="64" alt="BC 80 封面"><br><sub>BC 80</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/79.jpg" width="64" height="64" alt="BC 79 封面"><br><sub>BC 79</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/78.jpg" width="64" height="64" alt="BC 78 封面"><br><sub>BC 78</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/77.jpg" width="64" height="64" alt="BC 77 封面"><br><sub>BC 77</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/76.jpg" width="64" height="64" alt="BC 76 封面"><br><sub>BC 76</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/75.jpg" width="64" height="64" alt="BC 75 封面"><br><sub>BC 75</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/74.jpg" width="64" height="64" alt="BC 74 封面"><br><sub>BC 74</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/73.jpg" width="64" height="64" alt="BC 73 封面"><br><sub>BC 73</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/72.jpg" width="64" height="64" alt="BC 72 封面"><br><sub>BC 72</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/71.jpg" width="64" height="64" alt="BC 71 封面"><br><sub>BC 71</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bc/70.jpg" width="64" height="64" alt="BC 70 封面"><br><sub>BC 70</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/69.jpg" width="64" height="64" alt="BC 69 封面"><br><sub>BC 69</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/68.jpg" width="64" height="64" alt="BC 68 封面"><br><sub>BC 68</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/67.jpg" width="64" height="64" alt="BC 67 封面"><br><sub>BC 67</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/66.jpg" width="64" height="64" alt="BC 66 封面"><br><sub>BC 66</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/65.jpg" width="64" height="64" alt="BC 65 封面"><br><sub>BC 65</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/64.jpg" width="64" height="64" alt="BC 64 封面"><br><sub>BC 64</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/63.jpg" width="64" height="64" alt="BC 63 封面"><br><sub>BC 63</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/62.jpg" width="64" height="64" alt="BC 62 封面"><br><sub>BC 62</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/61.jpg" width="64" height="64" alt="BC 61 封面"><br><sub>BC 61</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bc/60.jpg" width="64" height="64" alt="BC 60 封面"><br><sub>BC 60</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/59.jpg" width="64" height="64" alt="BC 59 封面"><br><sub>BC 59</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/58.jpg" width="64" height="64" alt="BC 58 封面"><br><sub>BC 58</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/57.jpg" width="64" height="64" alt="BC 57 封面"><br><sub>BC 57</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/56.jpg" width="64" height="64" alt="BC 56 封面"><br><sub>BC 56</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/55.jpg" width="64" height="64" alt="BC 55 封面"><br><sub>BC 55</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/54.jpg" width="64" height="64" alt="BC 54 封面"><br><sub>BC 54</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/53.jpg" width="64" height="64" alt="BC 53 封面"><br><sub>BC 53</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/52.jpg" width="64" height="64" alt="BC 52 封面"><br><sub>BC 52</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/51.jpg" width="64" height="64" alt="BC 51 封面"><br><sub>BC 51</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bc/50.jpg" width="64" height="64" alt="BC 50 封面"><br><sub>BC 50</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/49.jpg" width="64" height="64" alt="BC 49 封面"><br><sub>BC 49</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/48.jpg" width="64" height="64" alt="BC 48 封面"><br><sub>BC 48</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/47.jpg" width="64" height="64" alt="BC 47 封面"><br><sub>BC 47</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/46.jpg" width="64" height="64" alt="BC 46 封面"><br><sub>BC 46</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/45.jpg" width="64" height="64" alt="BC 45 封面"><br><sub>BC 45</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/44.jpg" width="64" height="64" alt="BC 44 封面"><br><sub>BC 44</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/43.jpg" width="64" height="64" alt="BC 43 封面"><br><sub>BC 43</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/42.jpg" width="64" height="64" alt="BC 42 封面"><br><sub>BC 42</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/41.jpg" width="64" height="64" alt="BC 41 封面"><br><sub>BC 41</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bc/40.jpg" width="64" height="64" alt="BC 40 封面"><br><sub>BC 40</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/39.jpg" width="64" height="64" alt="BC 39 封面"><br><sub>BC 39</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/38.jpg" width="64" height="64" alt="BC 38 封面"><br><sub>BC 38</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/37.jpg" width="64" height="64" alt="BC 37 封面"><br><sub>BC 37</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/36.jpg" width="64" height="64" alt="BC 36 封面"><br><sub>BC 36</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/35.jpg" width="64" height="64" alt="BC 35 封面"><br><sub>BC 35</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/34.jpg" width="64" height="64" alt="BC 34 封面"><br><sub>BC 34</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/33.jpg" width="64" height="64" alt="BC 33 封面"><br><sub>BC 33</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/32.jpg" width="64" height="64" alt="BC 32 封面"><br><sub>BC 32</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/31.jpg" width="64" height="64" alt="BC 31 封面"><br><sub>BC 31</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bc/30.jpg" width="64" height="64" alt="BC 30 封面"><br><sub>BC 30</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/29.jpg" width="64" height="64" alt="BC 29 封面"><br><sub>BC 29</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/28.jpg" width="64" height="64" alt="BC 28 封面"><br><sub>BC 28</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/27.jpg" width="64" height="64" alt="BC 27 封面"><br><sub>BC 27</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/26.jpg" width="64" height="64" alt="BC 26 封面"><br><sub>BC 26</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/25.jpg" width="64" height="64" alt="BC 25 封面"><br><sub>BC 25</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/24.jpg" width="64" height="64" alt="BC 24 封面"><br><sub>BC 24</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/23.jpg" width="64" height="64" alt="BC 23 封面"><br><sub>BC 23</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/22.jpg" width="64" height="64" alt="BC 22 封面"><br><sub>BC 22</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/21.jpg" width="64" height="64" alt="BC 21 封面"><br><sub>BC 21</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bc/20.jpg" width="64" height="64" alt="BC 20 封面"><br><sub>BC 20</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/19.jpg" width="64" height="64" alt="BC 19 封面"><br><sub>BC 19</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/18.jpg" width="64" height="64" alt="BC 18 封面"><br><sub>BC 18</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/17.jpg" width="64" height="64" alt="BC 17 封面"><br><sub>BC 17</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/16.jpg" width="64" height="64" alt="BC 16 封面"><br><sub>BC 16</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/15.jpg" width="64" height="64" alt="BC 15 封面"><br><sub>BC 15</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/14.jpg" width="64" height="64" alt="BC 14 封面"><br><sub>BC 14</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/13.jpg" width="64" height="64" alt="BC 13 封面"><br><sub>BC 13</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/12.jpg" width="64" height="64" alt="BC 12 封面"><br><sub>BC 12</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/11.jpg" width="64" height="64" alt="BC 11 封面"><br><sub>BC 11</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bc/10.jpg" width="64" height="64" alt="BC 10 封面"><br><sub>BC 10</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/09.jpg" width="64" height="64" alt="BC 09 封面"><br><sub>BC 09</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/08.jpg" width="64" height="64" alt="BC 08 封面"><br><sub>BC 08</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/07.jpg" width="64" height="64" alt="BC 07 封面"><br><sub>BC 07</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/06.jpg" width="64" height="64" alt="BC 06 封面"><br><sub>BC 06</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/05.jpg" width="64" height="64" alt="BC 05 封面"><br><sub>BC 05</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/04.jpg" width="64" height="64" alt="BC 04 封面"><br><sub>BC 04</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/03.jpg" width="64" height="64" alt="BC 03 封面"><br><sub>BC 03</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/02.jpg" width="64" height="64" alt="BC 02 封面"><br><sub>BC 02</sub></td>
+    <td align="center"><img src="assets/routine-covers/bc/01.jpg" width="64" height="64" alt="BC 01 封面"><br><sub>BC 01</sub></td>
+  </tr>
+</table>
 
-带文件名版本标记的套路包括 BC 55（2.3.4）、BC 68（2.2.3）、BC 70（2.2.2）、BC 109（2.3.2）。
+</details>
 
-### BODYJAM（BJ）
+<details>
+<summary><strong>BODYJAM（BJ）</strong> · 51 套</summary>
 
-百度网盘的「BJPro 资源包」目录提供 `.sspack` 文件。
+<table>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bj/118.jpg" width="64" height="64" alt="BJ 118 封面"><br><sub>BJ 118</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/117.jpg" width="64" height="64" alt="BJ 117 封面"><br><sub>BJ 117</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/116.jpg" width="64" height="64" alt="BJ 116 封面"><br><sub>BJ 116</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/115.jpg" width="64" height="64" alt="BJ 115 封面"><br><sub>BJ 115</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/114.jpg" width="64" height="64" alt="BJ 114 封面"><br><sub>BJ 114</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/113.jpg" width="64" height="64" alt="BJ 113 封面"><br><sub>BJ 113</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/112.jpg" width="64" height="64" alt="BJ 112 封面"><br><sub>BJ 112</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/111.jpg" width="64" height="64" alt="BJ 111 封面"><br><sub>BJ 111</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/110.jpg" width="64" height="64" alt="BJ 110 封面"><br><sub>BJ 110</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/109.jpg" width="64" height="64" alt="BJ 109 封面"><br><sub>BJ 109</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bj/108.jpg" width="64" height="64" alt="BJ 108 封面"><br><sub>BJ 108</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/107.jpg" width="64" height="64" alt="BJ 107 封面"><br><sub>BJ 107</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/106.jpg" width="64" height="64" alt="BJ 106 封面"><br><sub>BJ 106</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/105.jpg" width="64" height="64" alt="BJ 105 封面"><br><sub>BJ 105</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/104.jpg" width="64" height="64" alt="BJ 104 封面"><br><sub>BJ 104</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/103.jpg" width="64" height="64" alt="BJ 103 封面"><br><sub>BJ 103</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/102.jpg" width="64" height="64" alt="BJ 102 封面"><br><sub>BJ 102</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/101.jpg" width="64" height="64" alt="BJ 101 封面"><br><sub>BJ 101</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/100.jpg" width="64" height="64" alt="BJ 100 封面"><br><sub>BJ 100</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/99.jpg" width="64" height="64" alt="BJ 99 封面"><br><sub>BJ 99</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bj/98.jpg" width="64" height="64" alt="BJ 98 封面"><br><sub>BJ 98</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/97.jpg" width="64" height="64" alt="BJ 97 封面"><br><sub>BJ 97</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/96.jpg" width="64" height="64" alt="BJ 96 封面"><br><sub>BJ 96</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/95.jpg" width="64" height="64" alt="BJ 95 封面"><br><sub>BJ 95</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/94.jpg" width="64" height="64" alt="BJ 94 封面"><br><sub>BJ 94</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/united.jpg" width="64" height="64" alt="BJ UNITED 封面"><br><sub>UNITED</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/93.jpg" width="64" height="64" alt="BJ 93 封面"><br><sub>BJ 93</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/92.jpg" width="64" height="64" alt="BJ 92 封面"><br><sub>BJ 92</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/91.jpg" width="64" height="64" alt="BJ 91 封面"><br><sub>BJ 91</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/90.jpg" width="64" height="64" alt="BJ 90 封面"><br><sub>BJ 90</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bj/89.jpg" width="64" height="64" alt="BJ 89 封面"><br><sub>BJ 89</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/88.jpg" width="64" height="64" alt="BJ 88 封面"><br><sub>BJ 88</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/87.jpg" width="64" height="64" alt="BJ 87 封面"><br><sub>BJ 87</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/nina.jpg" width="64" height="64" alt="BJ NINA 封面"><br><sub>NINA</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/86.jpg" width="64" height="64" alt="BJ 86 封面"><br><sub>BJ 86</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/85.jpg" width="64" height="64" alt="BJ 85 封面"><br><sub>BJ 85</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/84.jpg" width="64" height="64" alt="BJ 84 封面"><br><sub>BJ 84</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/83.jpg" width="64" height="64" alt="BJ 83 封面"><br><sub>BJ 83</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/82.jpg" width="64" height="64" alt="BJ 82 封面"><br><sub>BJ 82</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/81.jpg" width="64" height="64" alt="BJ 81 封面"><br><sub>BJ 81</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bj/80.jpg" width="64" height="64" alt="BJ 80 封面"><br><sub>BJ 80</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/79.jpg" width="64" height="64" alt="BJ 79 封面"><br><sub>BJ 79</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/78.jpg" width="64" height="64" alt="BJ 78 封面"><br><sub>BJ 78</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/77.jpg" width="64" height="64" alt="BJ 77 封面"><br><sub>BJ 77</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/76.jpg" width="64" height="64" alt="BJ 76 封面"><br><sub>BJ 76</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/75.jpg" width="64" height="64" alt="BJ 75 封面"><br><sub>BJ 75</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/74.jpg" width="64" height="64" alt="BJ 74 封面"><br><sub>BJ 74</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/73.jpg" width="64" height="64" alt="BJ 73 封面"><br><sub>BJ 73</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/72.jpg" width="64" height="64" alt="BJ 72 封面"><br><sub>BJ 72</sub></td>
+    <td align="center"><img src="assets/routine-covers/bj/71.jpg" width="64" height="64" alt="BJ 71 封面"><br><sub>BJ 71</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bj/70.jpg" width="64" height="64" alt="BJ 70 封面"><br><sub>BJ 70</sub></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
 
-| 套路 | 套数 | 状态 |
-| --- | ---: | --- |
-| BJ 70–118 | 49 | 🟢 可用 |
-| BJ NINA（特别版） | 1 | 🟢 可用 |
-| BJ UNITED（特别版） | 1 | 🟢 可用 |
+</details>
 
-带文件名版本标记的套路包括 BJ 118（2.3.2）。
+<details>
+<summary><strong>BODYPUMP（BP）</strong> · 11 套</summary>
 
-### BODYPUMP（BP）
+<table>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bp/139.jpg" width="64" height="64" alt="BP 139 封面"><br><sub>BP 139</sub></td>
+    <td align="center"><img src="assets/routine-covers/bp/138.jpg" width="64" height="64" alt="BP 138 封面"><br><sub>BP 138</sub></td>
+    <td align="center"><img src="assets/routine-covers/bp/137.jpg" width="64" height="64" alt="BP 137 封面"><br><sub>BP 137</sub></td>
+    <td align="center"><img src="assets/routine-covers/bp/136.jpg" width="64" height="64" alt="BP 136 封面"><br><sub>BP 136</sub></td>
+    <td align="center"><img src="assets/routine-covers/bp/135.jpg" width="64" height="64" alt="BP 135 封面"><br><sub>BP 135</sub></td>
+    <td align="center"><img src="assets/routine-covers/bp/134.jpg" width="64" height="64" alt="BP 134 封面"><br><sub>BP 134</sub></td>
+    <td align="center"><img src="assets/routine-covers/bp/133.jpg" width="64" height="64" alt="BP 133 封面"><br><sub>BP 133</sub></td>
+    <td align="center"><img src="assets/routine-covers/bp/132.jpg" width="64" height="64" alt="BP 132 封面"><br><sub>BP 132</sub></td>
+    <td align="center"><img src="assets/routine-covers/bp/131.jpg" width="64" height="64" alt="BP 131 封面"><br><sub>BP 131</sub></td>
+    <td align="center"><img src="assets/routine-covers/bp/130.jpg" width="64" height="64" alt="BP 130 封面"><br><sub>BP 130</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bp/129.jpg" width="64" height="64" alt="BP 129 封面"><br><sub>BP 129</sub></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
 
-| 套路 | 发行季度 | 资源包修订 | 状态 |
-| --- | --- | --- | --- |
-| BP 129 | 2024 Q2 | R2 | 🟢 可用 |
-| BP 130 | 2024 Q3 | R2 | 🟢 可用 |
-| BP 131 | 2024 Q4 | R2 | 🟢 可用 |
-| BP 132 | 2025 Q1 | R2 | 🟢 可用 |
-| BP 133 | 2025 Q2 | R2 | 🟢 可用 |
-| BP 134 | 2025 Q3 | R2 | 🟢 可用 |
-| BP 135 | 2025 Q4 | R2 | 🟢 可用 |
-| BP 136 | 2026 Q1 | R2 | 🟢 可用 |
-| BP 137 | 2026 Q2 | R2 | 🟢 可用 |
-| BP 138 | 2026 Q3 | R2 | 🟢 可用 |
-| BP 139 | 2026 Q4 | R2 | 🟢 可用 |
+</details>
 
-### BODYSTEP（BS）
+<details>
+<summary><strong>BODYSTEP（BS）</strong> · 4 套</summary>
 
-| 套路 | 发行季度 | 资源包修订 | 状态 |
-| --- | --- | --- | --- |
-| BS 137 | 2024 Q4 | R1 | 🟢 可用 |
-| BS 138 | 2025 Q1 | R1 | 🟢 可用 |
-| **BS 139** | — | — | **🟠 缺号** |
-| BS 140 | 2025 Q3 | R1 | 🟢 可用 |
-| BS 141 | 2025 Q4 | R1 | 🟢 可用 |
+<table>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/bs/141.jpg" width="64" height="64" alt="BS 141 封面"><br><sub>BS 141</sub></td>
+    <td align="center"><img src="assets/routine-covers/bs/140.jpg" width="64" height="64" alt="BS 140 封面"><br><sub>BS 140</sub></td>
+    <td align="center"><img src="assets/routine-covers/bs/138.jpg" width="64" height="64" alt="BS 138 封面"><br><sub>BS 138</sub></td>
+    <td align="center"><img src="assets/routine-covers/bs/137.jpg" width="64" height="64" alt="BS 137 封面"><br><sub>BS 137</sub></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
 
-### LES MILLS GRIT
+</details>
 
-| 套路 | 发行季度 | 资源包修订 | 状态 |
-| --- | --- | --- | --- |
-| GRIT 57 | 2026 Q3 | R2 | 🟢 可用 |
+<details>
+<summary><strong>LES MILLS CORE</strong> · 1 套</summary>
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/core/63.jpg" width="64" height="64" alt="CORE 63 封面"><br><sub>CORE 63</sub></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+</details>
+
+<details>
+<summary><strong>LES MILLS DANCE</strong> · 1 套</summary>
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/dance/13.jpg" width="64" height="64" alt="DANCE 13 封面"><br><sub>DANCE 13</sub></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+</details>
+
+<details>
+<summary><strong>LES MILLS GRIT</strong> · 1 套</summary>
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/grit/57.jpg" width="64" height="64" alt="GRIT 57 封面"><br><sub>GRIT 57</sub></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+</details>
+
+<details>
+<summary><strong>RPM</strong> · 1 套</summary>
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/routine-covers/rpm/111.jpg" width="64" height="64" alt="RPM 111 封面"><br><sub>RPM 111</sub></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+</details>
 
 ## 快速开始
+
+[技能入口](SKILL.md) · [制作和质检](references/quality-check.md) · [音画校时](references/video-clock.md) · [文件格式](references/format.md)
 
 提供原始资料目录。已选择项目工作目录时，成品默认放在其中的「交付」文件夹。也可为本批指定其他位置。一次制作多套时，把来源子目录、项目、套路号、版本和已确认日期汇总成清单，在同一步确认名称、封面、设置和实际交付路径。署名可在本机保存，可只改本批或更新默认。可为整批设视频质量，再为个别套路调整。一个套路产出一个文件，例如 `TONE_26_1.ssroutine`。
 
@@ -149,4 +464,4 @@
 
 本仓库的 Skill 和工具可下载到个人设备或 Agent 工作区。制包和质检在本地运行。仅在确认分享权限和目的地后发送指定批次。原始素材、计划、日志和完整质检报告保留在本地。
 
-同项目的最终交付集中在一个文件夹。全部 `.ssroutine` 放入「套路资源包」，全部九宫格放入「质检图」，根目录只有一份覆盖完整集合的项目指纹。
+审核通过后，正式发布目录包含「套路资源包」「质检图」和项目签注。批次指纹留作本地审核依据。
