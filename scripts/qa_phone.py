@@ -22,14 +22,21 @@ FONT_PATHS = (
 VARIANTS = {"alternative": "替换曲", "bonus": "加曲", "combo45": "45 分钟版",
             "combo45Alternative": "45 分钟替换曲", "combo45Bonus": "45 分钟加曲",
             "outro": "结束曲", "preClass": "课前曲"}
-LEGACY_CYCLING_FIELDS = {
-    "阻力": ("resistance", re.compile(
-        r"(?:基础|竞速|爬坡|冲刺|保持|增加|减小|可选)"
-        r"(?: (?:基础|竞速|爬坡|冲刺|保持|增加|减小|或|随后))*"
-    )),
-    "踏频": ("pace", re.compile(r"\d+/\d+\+*(?:\s*(?:[–—-]|or)\s*\d+/\d+\+*)*")),
-    "强度": ("intensity", re.compile(r"易|中|高")),
-}
+SPRINT_COLUMNS = (("Time", 42), ("Position", None), ("Load", 48), ("Tempo", 78))
+RPM_COLUMNS = (("Time", 42), ("Position", None), ("Resistance", 69), ("Pace", 51), ("PI", 21))
+SPRINT_LOAD = re.compile(r"[LMH]\+?(?:\s*[–—-]\s*[LMH]\+?)*")
+SPRINT_TEMPOS = {"sprint", "power", "strength", "slow strength", "strength power", "power jump",
+                 "speed", "free speed", "free tempo", "recovery", "slowing"}
+RPM_RESISTANCE = re.compile(r"(?:Opt\.? )?(?:[ABCR]↑|[↗↘●])"
+                            r"(?:\s*(?:or|and|then|[–+/, -])?\s*(?:[ABCR]↑|[↗↘●]))*", re.I)
+RPM_PACE = re.compile(r"[1-9]/[1-9]\+{0,2}(?:\s*(?:[–—-]|or|to)\s*[1-9]/[1-9]\+{0,2})*")
+LEGACY_RESISTANCE_LABELS = {"基础": "Base", "竞速": "Racing", "爬坡": "Climbing", "冲刺": "Attack",
+                            "保持": "Maintain", "增加": "Increase", "减小": "Decrease",
+                            "可选": "Optional", "或": "or", "随后": "then"}
+LEGACY_RESISTANCE_SYMBOLS = {"基础": "B↑", "竞速": "R↑", "爬坡": "C↑", "冲刺": "A↑",
+                             "保持": "●", "增加": "↗", "减小": "↘", "可选": "Opt",
+                             "或": "or", "随后": "then"}
+LEGACY_INTENSITY_LABELS = {"易": "E", "中": "M", "高": "H"}
 
 
 def clock(seconds):
@@ -58,45 +65,62 @@ def score_metadata(value):
 
 
 def cycling_reading(row, *, sprint=False):
-    """Read the verified cycling fields, with a fallback for older RPM notes."""
+    """Recover recognized legacy values and keep distinct coaching text."""
     columns = dict(row.get("cycling") or {})
     coaching = []
-    modern_labels = {"负荷": "resistance", "训练": "pace", "训练节奏": "pace", "Load": "resistance",
-                     "Tempo": "pace"} if sprint else {"阻力": "resistance", "踏频": "pace", "强度": "intensity",
-                         "Resistance": "resistance", "Pace": "pace", "PI": "intensity"}
+    known_fields = ({"负荷": "resistance", "训练": "pace", "训练节奏": "pace", "load": "resistance",
+                     "tempo": "pace"} if sprint else
+                    {"阻力": "resistance", "踏频": "pace", "强度": "intensity",
+                     "resistance": "resistance", "pace": "pace", "pi": "intensity"})
     for part in (row.get("coaching") or "").split(" · "):
-        label, _, value = part.partition(" ")
-        if label in modern_labels and columns.get(modern_labels[label]) == value:
+        if not part:
             continue
-        if not sprint and (field := LEGACY_CYCLING_FIELDS.get(label)) and field[1].fullmatch(value):
-            columns.setdefault(field[0], value)
-        elif part:
+        label, _, value = part.partition(" ")
+        field = known_fields.get(label.lower())
+        if not field or not value.strip() or "\n" in part or "\r" in part:
             coaching.append(part)
-    resistance_labels = {"B↑": "B↑ Base", "C↑": "C↑ Climbing", "R↑": "R↑ Racing", "A↑": "A↑ Attack",
-                         "↗": "↗ Increase", "↘": "↘ Decrease", "●": "● Maintain", "↗↗": "↗↗ Increase",
-                         "opt ↗": "↗ Optional"}
+        elif field in columns:
+            if columns[field] != value and (sprint or not legacy_rpm_equivalent(field, value, columns[field])):
+                coaching.append(part)
+        elif recognized_cycling_value(field, value, sprint=sprint):
+            columns[field] = value
+        else:
+            coaching.append(part)
     if not sprint and (resistance := columns.get("resistance")):
-        legacy = {"基础": "Base", "竞速": "Racing", "爬坡": "Climbing", "冲刺": "Attack",
-                  "保持": "Maintain", "增加": "Increase", "减小": "Decrease", "可选": "Optional",
-                  "或": "or", "随后": "then"}
-        key = resistance.lower() if resistance.lower().startswith("opt ") else resistance.upper()
-        columns["resistance"] = resistance_labels.get(key) or " ".join(
-            legacy.get(part, part) for part in resistance.split(" "))
+        columns["resistance"] = " ".join(LEGACY_RESISTANCE_LABELS.get(part, part)
+                                         for part in resistance.split(" "))
     if not sprint and (intensity := columns.get("intensity")):
-        columns["intensity"] = {"易": "E", "中": "M", "高": "H"}.get(intensity, intensity)
+        columns["intensity"] = LEGACY_INTENSITY_LABELS.get(intensity, intensity)
     return columns, " · ".join(coaching)
 
 
-def sprint_phase(row):
-    action = row["action"]
-    if re.match(r"^(?:REST|RECOVER(?:Y)?)\b", action, re.I):
-        return "Recovery", "#218477"
-    if re.search(r"\b(?:BUILD|SET[ -]?UP)\b", action, re.I):
-        return "Setup", "#5279ac"
-    if (re.match(r"^(?:SIT|STAND)\b", action, re.I) and
-            re.search(r"\b\d+\s*(?:secs?|seconds?)\b", action, re.I)):
-        return "Work", "#c96724"
-    return None, None
+def legacy_rpm_equivalent(field, legacy, original):
+    if field == "intensity":
+        return LEGACY_INTENSITY_LABELS.get(legacy) == original
+    if field != "resistance":
+        return False
+    words = legacy.split()
+    if not words or any(word not in LEGACY_RESISTANCE_SYMBOLS for word in words):
+        return False
+    translated = "".join(LEGACY_RESISTANCE_SYMBOLS[word] for word in words)
+    printed = "".join(original.lower().replace("opt.", "opt").split())
+    return translated.lower() == printed
+
+
+def recognized_cycling_value(field, value, *, sprint):
+    if sprint:
+        if field == "resistance":
+            return bool(SPRINT_LOAD.fullmatch(value))
+        return value.lower() in SPRINT_TEMPOS
+    if field == "resistance":
+        return bool(RPM_RESISTANCE.fullmatch(value)) or all(part in LEGACY_RESISTANCE_LABELS for part in value.split())
+    if field == "pace":
+        return bool(RPM_PACE.fullmatch(value))
+    return value.upper() in {"E", "M", "H"} or value in LEGACY_INTENSITY_LABELS
+
+
+def cycling_headers(sprint):
+    return SPRINT_COLUMNS if sprint else RPM_COLUMNS
 
 
 def level_rgb(row):
@@ -250,23 +274,20 @@ class PhonePreview:
         ImageDraw.Draw(mask).rounded_rectangle((0, 0, width - 1, height - 1), 14, fill=255)
         self.card.image.paste(surface, (x, y), mask)
 
-    def timeline(self, rows, at, linked=True, *, cycling_program=None):
+    def timeline(self, rows, at, linked=True, *, layout=None):
         focus = active_row(rows, at) if linked else None
         if not rows:
             self.empty("缺少可用动作时间线")
             return focus
 
-        sprint = cycling_program == "SPRINT"
-        cycling_layout = cycling_program in {"RPM", "SPRINT"}
-        column_x = self.right - (118 if cycling_program == "RPM" else 108)
-        reading_right = column_x - 12 if cycling_layout else self.right - 15
-        header_height = 29 if cycling_layout else 0
-        width = reading_right - self.left - (18 if cycling_layout else 19)
+        if layout:
+            self.cycling_timeline(rows, focus, sprint=layout == "load-tempo")
+            return focus
+
+        reading_right = self.right - 15
+        width = reading_right - self.left - 19
 
         def row_text(row):
-            cycling, coaching = cycling_reading(row, sprint=sprint) if cycling_layout else ({}, row.get("coaching") or "")
-            resistance = (wrapped_lines(self.draw, cycling.get("resistance") or "—", self.card.font(14), 86, 3)
-                          if cycling_layout else [])
             mapped = {value["actionLine"]: value["counts"] for value in row.get("actionRows", [])}
             action = []
             if mapped:
@@ -274,78 +295,38 @@ class PhonePreview:
                     count = mapped.get(index)
                     wrapped = wrapped_lines(self.draw, line, self.card.font(18), width - (56 if count else 0), 4)
                     action.extend((value, count if i == 0 else None) for i, value in enumerate(wrapped))
-                action = action[:max(1, min(12, (self.bottom - self.content_y - header_height - 110) // 21))]
+                action = action[:max(1, min(12, (self.bottom - self.content_y - 110) // 21))]
             else:
                 action = [(value, None) for value in wrapped_lines(self.draw, row["action"], self.card.font(18), width, 4)]
-            prompts = []
-            if pace := cycling.get("pace"):
-                prompts.append(pace if sprint else f"Pace {pace}")
-            if intensity := cycling.get("intensity"):
-                prompts.append(f"PI {intensity}")
-            note = wrapped_lines(self.draw, " · ".join(filter(None, [*prompts, coaching])),
-                                 self.card.font(14), width, 2)
-            height = 35 + max(len(action) * 21 + len(note) * 16, len(resistance) * 17)
-            return action, note, resistance, height
+            note = wrapped_lines(self.draw, row.get("coaching") or "", self.card.font(14), width, 2)
+            return action, note, 35 + len(action) * 21 + len(note) * 16
 
-        first = 0
-        if focus is not None:
-            first = max(0, focus - 2)
-            available = self.bottom - self.content_y - header_height - 8
-            while first < focus:
-                visible = rows[first:focus + 1]
-                header_space = 26 * (sum(row.get("block") is not None for row in visible)
-                                     + (visible[0].get("block") is None))
-                if sum(row_text(row)[3] for row in visible) + header_space <= available:
-                    break
-                first += 1
+        first = self.visible_timeline_start(rows, focus, row_text)
         y = self.content_y
         self.draw.rounded_rectangle((self.left, y, self.right, self.bottom - 6), 14, fill="white")
-        if cycling_layout:
-            self.text(self.left + 13, y + 7, "Position", 14, MUTED)
-            self.text(column_x + 5, y + 7, "Load" if sprint else "Resistance", 14, MUTED)
-            self.text(self.right - 15, y + 7, "Phase" if sprint else "PI", 14, MUTED, anchor="rt")
-            self.draw.line((self.left + 13, y + 24, self.right - 13, y + 24), fill=SEPARATOR)
-            y += header_height
         block = next((index for index in range(first, -1, -1) if rows[index].get("block") is not None), None)
         if block is not None and block < first:
-            y = self.block_header(rows[block], y, sprint=sprint, english=cycling_layout)
+            y = self.block_header(rows[block], y)
         for index in range(first, len(rows)):
             row = rows[index]
             current = index == focus
-            action, note, resistance, height = row_text(row)
+            action, note, height = row_text(row)
             has_header = row.get("block") is not None
             if y + height + (26 if has_header else 0) > self.bottom - 8:
                 break
             if has_header:
-                y = self.block_header(row, y, sprint=sprint, english=cycling_layout)
-            if current:
-                self.draw.rounded_rectangle((self.left + 2, y, self.right - 2, y + height),
-                                            10, fill=HIGHLIGHT)
-                self.draw.polygon([(self.left + 5, y + 14), (self.left + 5, y + 22), (self.left + 11, y + 18)],
-                                  fill=RED)
-            phase, phase_color = sprint_phase(row) if sprint else (None, None)
-            if color := phase_color or level_rgb(row):
-                self.draw.rounded_rectangle((self.right - 8, y + 5, self.right - 4, y + height - 5), 2, fill=color)
+                y = self.block_header(row, y)
+            self.timeline_row_background(row, y, height, current)
             self.text(self.left + 13, y + 10, clock(row["time"]), 17, RED if current else MUTED)
-            if phase:
-                self.text(self.right - 15, y + 11, phase, 14, phase_color, anchor="rt")
             counts = "" if row.get("actionRows") else score_metadata(row.get("counts"))
-            repetitions = score_metadata(row.get("repetitions"))
-            if repetitions:
+            if repetitions := score_metadata(row.get("repetitions")):
                 counts = f"{counts}  REPS {repetitions}".lstrip()
             if counts:
                 self.text(reading_right, y + 11, counts, 14, MUTED, 126, "rt")
             if row.get("music"):
-                music_width = reading_right - self.left - 65
-                self.text(self.left + 65, y + 11, row["music"], 14, RED if current else MUTED,
-                          music_width - (70 if counts else 0) if cycling_layout else (144 if counts else 268))
+                self.text(self.left + 65, y + 11, row["music"], 14,
+                          RED if current else MUTED, 144 if counts else 268)
             detail_y = y + 32
-            if cycling_layout:
-                self.draw.line((column_x, y + 8, column_x, y + height - 8), fill=SEPARATOR)
-                for line in resistance:
-                    self.text(column_x + 5, detail_y, line, 14, MUTED)
-                    detail_y += 17
-                detail_y = y + 32
             for value, count in action:
                 self.text(self.left + 13, detail_y, value, 18)
                 if count:
@@ -354,10 +335,91 @@ class PhonePreview:
             for value in note:
                 self.text(self.left + 13, detail_y, value, 14, MUTED)
                 detail_y += 16
-            if not current:
-                self.draw.line((self.left + 13, y + height, self.right - 13, y + height), fill=SEPARATOR)
             y += height
         return focus
+
+    def cycling_timeline(self, rows, focus, *, sprint):
+        columns = cycling_headers(sprint)
+        gutter = 7
+        left, right = self.left + 13, self.right - 13
+        position_width = right - left - gutter * (len(columns) - 1) - sum(width or 0 for _, width in columns)
+        slots = []
+        x = left
+        for label, width in columns:
+            width = width or position_width
+            slots.append((label, x, width))
+            x += width + gutter
+
+        def row_text(row):
+            cycling, coaching = cycling_reading(row, sprint=sprint)
+            action = wrapped_lines(self.draw, row["action"], self.card.font(17), position_width, 5)
+            context = " · ".join(filter(None, (row.get("music"), score_metadata(row.get("counts")),
+                                              score_metadata(row.get("repetitions")), coaching)))
+            note = wrapped_lines(self.draw, context, self.card.font(13), position_width, 3)
+            keys = ("resistance", "pace") if sprint else ("resistance", "pace", "intensity")
+            parameters = [wrapped_lines(self.draw, cycling.get(key) or "—", self.card.font(14), width, 4)
+                          for key, (_, _, width) in zip(keys, slots[2:])]
+            height = 22 + max(len(action) * 19 + len(note) * 15, max(map(len, parameters)) * 16)
+            return action, note, parameters, height
+
+        first = self.visible_timeline_start(rows, focus, row_text)
+        y = self.content_y
+        self.draw.rounded_rectangle((self.left, y, self.right, self.bottom - 6), 14, fill="white")
+        block = next((index for index in range(first, -1, -1) if rows[index].get("block") is not None), None)
+        if block is not None and block < first:
+            y = self.block_header(rows[block], y, sprint=sprint, english=True)
+        for index in range(first, len(rows)):
+            row = rows[index]
+            current = index == focus
+            action, note, parameters, height = row_text(row)
+            has_header = row.get("block") is not None
+            if y + height + (26 if has_header else 0) > self.bottom - 8:
+                break
+            if has_header:
+                y = self.block_header(row, y, sprint=sprint, english=True)
+            self.timeline_row_background(row, y, height, current, shows_level=not sprint)
+            self.text(slots[0][1], y + 10, clock(row["time"]), 15, RED if current else MUTED)
+            detail_y = y + 10
+            for line in action:
+                self.text(slots[1][1], detail_y, line, 17)
+                detail_y += 19
+            for line in note:
+                self.text(slots[1][1], detail_y, line, 13, MUTED)
+                detail_y += 15
+            for lines, (label, x, _) in zip(parameters, slots[2:]):
+                emphasized = label in {"Load", "PI"} and lines != ["—"]
+                if emphasized:
+                    text_width = max(self.draw.textlength(line, font=self.card.font(14)) for line in lines)
+                    self.draw.rounded_rectangle((x - 4, y + 7, x + text_width + 4, y + 9 + 16 * len(lines)),
+                                                4, fill=HIGHLIGHT if not current else "white")
+                for offset, line in enumerate(lines):
+                    color = RED if emphasized else MUTED if line == "—" else INK
+                    self.text(x, y + 10 + offset * 16, line, 14, color)
+            y += height
+
+    def visible_timeline_start(self, rows, focus, row_text):
+        if focus is None:
+            return 0
+        first = max(0, focus - 2)
+        available = self.bottom - self.content_y - 8
+        while first < focus:
+            visible = rows[first:focus + 1]
+            header_space = 26 * (sum(row.get("block") is not None for row in visible)
+                                 + (visible[0].get("block") is None))
+            if sum(row_text(row)[-1] for row in visible) + header_space <= available:
+                break
+            first += 1
+        return first
+
+    def timeline_row_background(self, row, y, height, current, *, shows_level=True):
+        if current:
+            self.draw.rounded_rectangle((self.left + 2, y, self.right - 2, y + height), 10, fill=HIGHLIGHT)
+            self.draw.polygon([(self.left + 5, y + 14), (self.left + 5, y + 22), (self.left + 11, y + 18)],
+                              fill=RED)
+        else:
+            self.draw.line((self.left + 13, y + height, self.right - 13, y + height), fill=SEPARATOR)
+        if shows_level and (color := level_rgb(row)):
+            self.draw.rounded_rectangle((self.right - 8, y + 5, self.right - 4, y + height - 5), 2, fill=color)
 
     def block_header(self, row, y, *, sprint=False, english=False):
         self.text(self.left + 13, y + 7, repeat_title(row, sprint=sprint, english=english),

@@ -6,7 +6,8 @@ from io import BytesIO
 from PIL import Image
 
 from delivery_policy import CHECK_NAMES
-from qa_phone import cycling_reading, level_rgb, repeat_title, sprint_phase
+from qa_phone import cycling_headers, cycling_reading, level_rgb, repeat_title
+from ssroutine import cycling_layout
 from subtitle_check import subtitle_summary
 
 CSS = """
@@ -39,6 +40,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}.cues{padding-left:22px
 .rpm-resistance{font-weight:650;overflow-wrap:anywhere}
 .rpm-pace,.rpm-pi{overflow-wrap:anywhere}
 .rpm-cues .rpm-pi{position:relative;padding-right:15px}
+.rpm-cues .cycling-focus{color:var(--primary);font-weight:700}
 .rpm-pi span{position:absolute;right:5px;top:7px;bottom:7px;width:4px;border-radius:2px;
 border:1px solid #0003;background:var(--pi-color)}
 .rpm-block td{background:var(--page);font-size:.9em;font-weight:650;vertical-align:middle}
@@ -72,37 +74,37 @@ def card(label, value):
 
 
 def cycling_cue_table(cues, *, sprint=False):
+    labels = [label for label, _ in cycling_headers(sprint)]
     entries = []
     for cue in cues:
         if cue.get("block") is not None:
             title = repeat_title(cue, sprint=sprint, english=True)
-            entries.append(f'<tr class="rpm-block"><td colspan="5">{show(title)}</td></tr>')
+            entries.append(f'<tr class="rpm-block"><td colspan="{len(labels)}">{show(title)}</td></tr>')
         cycling, coaching = cycling_reading(cue, sprint=sprint)
         metadata = " · ".join(value for value in (cue.get("counts"), f"Score p. {cue['page']}") if value)
         note = f'<div class="rpm-meta">{show(coaching)}</div>' if coaching else ""
-        if sprint:
-            status, color = sprint_phase(cue)
-        else:
-            status = cycling.get("intensity")
+        intensity = ""
+        if not sprint:
             rgb = level_rgb(cue)
             color = "#" + "".join(f"{component:02x}" for component in rgb) if rgb else None
-        stripe = f'<span aria-hidden="true" style="--pi-color:{color}"></span>' if color else ""
+            stripe = f'<span aria-hidden="true" style="--pi-color:{color}"></span>' if color else ""
+            intensity_value = cycling.get("intensity")
+            emphasis = " cycling-focus" if intensity_value else ""
+            intensity = f'<td class="rpm-pi{emphasis}">{show(intensity_value or "—")}{stripe}</td>'
+        resistance_emphasis = " cycling-focus" if sprint and cycling.get("resistance") else ""
         entries.append(
             f'<tr><td><time datetime="PT{show(cue["time"])}S">{show(clock(cue["time"]))}</time></td>'
             f'<td><strong class="rpm-action">{show(cue["action"])}</strong>'
             f'<div class="rpm-meta">{show(metadata)}</div>{note}</td>'
-            f'<td class="rpm-resistance">{show(cycling.get("resistance") or "—")}</td>'
-            f'<td class="rpm-pace">{show(cycling.get("pace") or "—")}</td>'
-            f'<td class="rpm-pi">{show(status or "—")}{stripe}</td></tr>'
+            f'<td class="rpm-resistance{resistance_emphasis}">{show(cycling.get("resistance") or "—")}</td>'
+            f'<td class="rpm-pace">{show(cycling.get("pace") or "—")}</td>{intensity}</tr>'
         )
-    return ('<table class="rpm-cues"><thead><tr><th scope="col">Time</th><th scope="col">Position</th>'
-            f'<th scope="col">{"Load" if sprint else "Resistance"}</th>'
-            f'<th scope="col">{"Tempo" if sprint else "Pace"}</th>'
-            f'<th scope="col">{"Phase" if sprint else "PI"}</th></tr></thead>'
-            f'<tbody>{"".join(entries)}</tbody></table>')
+    headers = "".join(f'<th scope="col">{label}</th>' for label in labels)
+    return f'<table class="rpm-cues"><thead><tr>{headers}</tr></thead><tbody>{"".join(entries)}</tbody></table>'
 
 
-def track_panel(track, song, has_video, *, cycling_program=None):
+
+def track_panel(track, song, has_video, *, layout=None):
     section = f"{track['section']} · {VARIANTS.get(track['variant'], track['variant'])}"
     title = track["title"] or track["section"]
     status = STATES[track["status"]]
@@ -129,8 +131,8 @@ def track_panel(track, song, has_video, *, cycling_program=None):
     content = "".join(f"<dt>{show(key)}</dt><dd>{show(value)}</dd>" for key, value in rows)
     actions = ""
     if song.get("cues"):
-        if cycling_program in {"RPM", "SPRINT"}:
-            rows_html = cycling_cue_table(song["cues"], sprint=cycling_program == "SPRINT")
+        if layout:
+            rows_html = cycling_cue_table(song["cues"], sprint=layout == "load-tempo")
         else:
             entries = []
             for cue in song["cues"]:
@@ -143,7 +145,7 @@ def track_panel(track, song, has_video, *, cycling_program=None):
                 entries.append(f"<li><strong>{show(clock(cue['time']))}</strong> {show(cue['action'])}"
                                f"<br><span class='muted'>{details}</span>{note}</li>")
             rows_html = f'<ol class="cues">{"".join(entries)}</ol>'
-        label = "Action timeline and score pages" if cycling_program in {"RPM", "SPRINT"} else "查看包内动作时间线与原谱页"
+        label = "Action timeline and score pages" if layout else "查看包内动作时间线与原谱页"
         actions = f'<details><summary>{label}</summary>{rows_html}</details>'
     cls = "track review" if needs_review else "track"
     return needs_review, (f'<details><summary class="{cls}"><span>{show(section)}</span>'
@@ -165,7 +167,8 @@ def delivery_notes(items, heading, *, blocked=False):
 
 def write_html(folder, manifest, report):
     tracks = report["tracks"]
-    panels = [track_panel(track, song, bool(manifest.get("video")), cycling_program=manifest["program"])
+    layout = cycling_layout(manifest)
+    panels = [track_panel(track, song, bool(manifest.get("video")), layout=layout)
               for track, song in zip(tracks, manifest["music"])]
     delivery_sections = ""
     review = "".join(panel for problem, panel in panels if problem)

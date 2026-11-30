@@ -5,11 +5,12 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from media_analysis import mismatched_rpm_parameters, rpm_preview_rows
-from qa_phone import sprint_phase
+from qa_phone import PhonePreview, RED, cycling_reading
+from qa_preview import Card
 from report_html import cycling_cue_table
 from rpm_score import read_rpm_rows
 from sprint_score import read_sprint_rows
-from ssroutine import cycling_compatible_cue, validate_cues
+from ssroutine import cycling_compatible_cue, cycling_layout, validate_cues, validate_manifest
 
 
 def word(text, left, right, top):
@@ -83,7 +84,7 @@ class RPMScoreTests(unittest.TestCase):
         validate_cues({"section": "T1", "duration": 30, "cues": [cue]}, {"pageCount": 12})
         self.assertIn("Resistance ↗", cycling_compatible_cue(cue)["coaching"])
         table = cycling_cue_table([cycling_compatible_cue(cue)])
-        self.assertIn("↗ Increase", table)
+        self.assertIn('>↗</td>', table)
         self.assertIn("Keep the rhythm", table)
         self.assertNotIn("Resistance ↗", table)
         self.assertNotIn("--pi-color", table)
@@ -108,10 +109,78 @@ class RPMScoreTests(unittest.TestCase):
         self.assertEqual(rows[1]["block"], 1)
         self.assertEqual(rows[1]["action"], "STAND – 10secs")
         self.assertEqual(rows[1]["cycling"], {"resistance": "H+", "pace": "Slow Strength"})
-        self.assertEqual([sprint_phase(row)[0] for row in rows], ["Setup", "Work", "Recovery"])
         self.assertTrue(all("level" not in row and "intensity" not in row.get("cycling", {}) for row in rows))
         report = cycling_cue_table(rows, sprint=True)
         self.assertIn("Interval 1", report)
         self.assertIn("Slow Strength", report)
         self.assertIn(">Load<", report)
+        self.assertIn(">Tempo<", report)
+        self.assertIn('colspan="4"', report)
+        self.assertNotIn(">Phase<", report)
         self.assertNotIn(">PI<", report)
+
+    def test_legacy_inline_cycling_columns_keep_real_and_conflicting_notes(self):
+        older = {"coaching": "Load L–M · Tempo Sprint · Tempo remains flexible"}
+        self.assertEqual(cycling_reading(older, sprint=True), (
+            {"resistance": "L–M", "pace": "Sprint"}, "Tempo remains flexible"))
+        typed = {**older, "cycling": {"resistance": "M–H", "pace": "Sprint"}}
+        self.assertEqual(cycling_reading(typed, sprint=True), (
+            {"resistance": "M–H", "pace": "Sprint"}, "Load L–M · Tempo remains flexible"))
+        self.assertEqual(cycling_reading({"coaching": "阻力 保持 · 踏频 1/2 · 强度 易 · Keep the rhythm"}), (
+            {"resistance": "Maintain", "pace": "1/2", "intensity": "E"}, "Keep the rhythm"))
+
+    def test_verified_original_glyphs_replace_only_equivalent_legacy_labels(self):
+        row = {"cycling": {"resistance": "B↑", "pace": "1/4", "intensity": "E"},
+               "coaching": "阻力 基础 · 踏频 1/4 · 强度 易 · Keep the rhythm"}
+        self.assertEqual(cycling_reading(row), (row["cycling"], "Keep the rhythm"))
+        row["coaching"] = "阻力 爬坡 · 强度 高 · Keep the rhythm"
+        self.assertEqual(cycling_reading(row), (row["cycling"], row["coaching"]))
+
+    def test_cycling_layout_is_optional_and_an_explicit_layout_wins(self):
+        song = {"section": "T1", "variant": "standard", "duration": 30,
+                "asset": {"ext": "mp3", "bytes": 16, "sha256": "1" * 64}}
+        old_sprint = {"schemaVersion": 1, "program": "SPRINT", "routine": "41", "revision": 1, "music": [song]}
+        self.assertEqual(validate_manifest(old_sprint), [song["asset"]])
+        self.assertEqual(cycling_layout(old_sprint), "load-tempo")
+        custom = {**old_sprint, "program": "SPIN", "cyclingLayout": "resistance-pace-intensity"}
+        self.assertEqual(validate_manifest(custom), [song["asset"]])
+        self.assertEqual(cycling_layout(custom), "resistance-pace-intensity")
+        self.assertIsNone(cycling_layout({**old_sprint, "program": "SPIN"}))
+        for invalid in ("sprint", "intensity", None, ["load-tempo"]):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "cycling timeline layout"):
+                validate_manifest({**old_sprint, "cyclingLayout": invalid})
+
+    def test_phone_keeps_cycling_values_aligned_without_headings(self):
+        for layout, actions, first_fields, second_fields, emphasized in (
+            ("load-tempo", ("SIT – 25secs", "STAND – 25secs"), {"resistance": "L–M", "pace": "Sprint"},
+             {"resistance": "M–H", "pace": "Power"}, ("L–M", "M–H")),
+            ("resistance-pace-intensity", ("RIDE EASY", "RACING"), {"resistance": "B↑", "pace": "1/4", "intensity": "E"},
+             {"resistance": "●", "pace": "1/2", "intensity": "M"}, ("E", "M")),
+        ):
+            with self.subTest(layout=layout):
+                rows = [{"time": 107, "page": 10, "action": actions[0], "cycling": first_fields, "block": 2},
+                        {"time": 134, "page": 10, "action": actions[1], "cycling": second_fields},
+                        {"time": 160, "page": 10, "action": "REST"}]
+                phone = PhonePreview(Card(None, None, None), "Ride", "T2", "Video", 0, english=True)
+                positions, colors = {}, {}
+                render_text = phone.text
+
+                def record_text(x, y, value, size, color=None, *args, **kwargs):
+                    positions.setdefault(value, []).append((x, y))
+                    colors[value] = color
+                    if color is None:
+                        render_text(x, y, value, size, *args, **kwargs)
+                    else:
+                        render_text(x, y, value, size, color, *args, **kwargs)
+
+                phone.text = record_text
+                self.assertEqual(phone.timeline(rows, 134, layout=layout), 1)
+                self.assertEqual(positions["1:47"][0][0], positions["2:14"][0][0])
+                self.assertEqual(positions[actions[0]][0][0], positions[actions[1]][0][0])
+                for initial, following in zip(first_fields.values(), second_fields.values()):
+                    self.assertEqual(positions[initial][0][0], positions[following][0][0])
+                    self.assertEqual(colors[initial] == RED, initial in emphasized)
+                    self.assertEqual(colors[following] == RED, following in emphasized)
+                self.assertEqual(len({positions[value][0][0] for value in first_fields.values()}), len(first_fields))
+                self.assertEqual(len(positions["—"]), len(first_fields))
+                self.assertFalse({"Time", "Position", "Load", "Tempo", "Resistance", "Pace", "PI"} & positions.keys())

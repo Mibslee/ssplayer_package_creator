@@ -10,12 +10,12 @@
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
-| BODYATTACK（BA） | **11** | 120–133 | 130–132 |
-| BODYBALANCE（BB） | **10** | 101–113 | 103–104、106 |
-| BODYCOMBAT（BC） | **110** | 01–109、UNITED | — |
-| BODYJAM（BJ） | **51** | 70–118、UNITED、NINA | — |
-| BODYPUMP（BP） | **11** | 129–139 | — |
-| BODYSTEP（BS） | **4** | 137–141 | 139 |
+| BA | **11** | 120–133 | 130–132 |
+| BB | **10** | 101–113 | 103–104、106 |
+| BC | **110** | 01–109、UNITED | — |
+| BJ | **51** | 70–118、UNITED、NINA | — |
+| BP | **11** | 129–139 | — |
+| BS | **4** | 137–141 | 139 |
 | CORE | **1** | 63 | — |
 | DANCE | **1** | 13 | — |
 | GRIT | **1** | 57 | — |
@@ -23,42 +23,42 @@
 | SPRINT | **3** | 39–41 | — |
 | **合计** | **204** | | |
 
-展开项目，按发行年份与季度浏览。标为「暂缺」的套路尚未收录。
+展开项目，按年份和季度查看。灰色占位图表示资源包暂缺。「未发布」表示发行方已公布期号、教练资料尚待配发。
 
 <details>
-<summary><strong>BODYATTACK（BA）</strong> · 11 套</summary>
+<summary><strong>BA</strong> · 11 套</summary>
 
 <table>
 <thead>
-  <tr><th scope="col" width="68">年份</th><th scope="col" width="152">Q4</th><th scope="col" width="152">Q3</th><th scope="col" width="152">Q2</th><th scope="col" width="152">Q1</th></tr>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="116">Q4</th><th scope="col" width="116">Q3</th><th scope="col" width="116">Q2</th><th scope="col" width="116">Q1</th></tr>
 </thead>
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle">&mdash;</td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/ba/133.jpg" width="56" height="56" align="left" alt="BA 133 封面"><strong>BA&nbsp;133</strong><br><sub>2026&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><strong>BA&nbsp;132</strong><br><sub>2026&nbsp;Q2 · 暂缺</sub></td>
-    <td nowrap valign="middle"><strong>BA&nbsp;131</strong><br><sub>2026&nbsp;Q1 · 暂缺</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="BA 134 · 未发布"><br><strong>134</strong><br><sub>未发布</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/ba/133.jpg" width="56" height="56" alt="BA 133 封面"><br><strong>133</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="BA 132 · 暂缺"><br><strong>132</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="BA 131 · 暂缺"><br><strong>131</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2025</th>
-    <td nowrap valign="middle"><strong>BA&nbsp;130</strong><br><sub>2025&nbsp;Q4 · 暂缺</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/ba/129.jpg" width="56" height="56" align="left" alt="BA 129 封面"><strong>BA&nbsp;129</strong><br><sub>2025&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/ba/128.jpg" width="56" height="56" align="left" alt="BA 128 封面"><strong>BA&nbsp;128</strong><br><sub>2025&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/ba/127.jpg" width="56" height="56" align="left" alt="BA 127 封面"><strong>BA&nbsp;127</strong><br><sub>2025&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="BA 130 · 暂缺"><br><strong>130</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/ba/129.jpg" width="56" height="56" alt="BA 129 封面"><br><strong>129</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/ba/128.jpg" width="56" height="56" alt="BA 128 封面"><br><strong>128</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/ba/127.jpg" width="56" height="56" alt="BA 127 封面"><br><strong>127</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2024</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/ba/126.jpg" width="56" height="56" align="left" alt="BA 126 封面"><strong>BA&nbsp;126</strong><br><sub>2024&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/ba/125.jpg" width="56" height="56" align="left" alt="BA 125 封面"><strong>BA&nbsp;125</strong><br><sub>2024&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/ba/124.jpg" width="56" height="56" align="left" alt="BA 124 封面"><strong>BA&nbsp;124</strong><br><sub>2024&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/ba/123.jpg" width="56" height="56" align="left" alt="BA 123 封面"><strong>BA&nbsp;123</strong><br><sub>2024&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/ba/126.jpg" width="56" height="56" alt="BA 126 封面"><br><strong>126</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/ba/125.jpg" width="56" height="56" alt="BA 125 封面"><br><strong>125</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/ba/124.jpg" width="56" height="56" alt="BA 124 封面"><br><strong>124</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/ba/123.jpg" width="56" height="56" alt="BA 123 封面"><br><strong>123</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2023</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/ba/122.jpg" width="56" height="56" align="left" alt="BA 122 封面"><strong>BA&nbsp;122</strong><br><sub>2023&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/ba/121.jpg" width="56" height="56" align="left" alt="BA 121 封面"><strong>BA&nbsp;121</strong><br><sub>2023&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/ba/120.jpg" width="56" height="56" align="left" alt="BA 120 封面"><strong>BA&nbsp;120</strong><br><sub>2023&nbsp;Q2</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/ba/122.jpg" width="56" height="56" alt="BA 122 封面"><br><strong>122</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/ba/121.jpg" width="56" height="56" alt="BA 121 封面"><br><strong>121</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/ba/120.jpg" width="56" height="56" alt="BA 120 封面"><br><strong>120</strong></td>
     <td align="center" valign="middle">&mdash;</td>
   </tr>
 </tbody>
@@ -67,38 +67,38 @@
 </details>
 
 <details>
-<summary><strong>BODYBALANCE（BB）</strong> · 10 套</summary>
+<summary><strong>BB</strong> · 10 套</summary>
 
 <table>
 <thead>
-  <tr><th scope="col" width="68">年份</th><th scope="col" width="152">Q4</th><th scope="col" width="152">Q3</th><th scope="col" width="152">Q2</th><th scope="col" width="152">Q1</th></tr>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="116">Q4</th><th scope="col" width="116">Q3</th><th scope="col" width="116">Q2</th><th scope="col" width="116">Q1</th></tr>
 </thead>
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle">&mdash;</td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bb/113.jpg" width="56" height="56" align="left" alt="BB 113 封面"><strong>BB&nbsp;113</strong><br><sub>2026&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bb/112.jpg" width="56" height="56" align="left" alt="BB 112 封面"><strong>BB&nbsp;112</strong><br><sub>2026&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bb/111.jpg" width="56" height="56" align="left" alt="BB 111 封面"><strong>BB&nbsp;111</strong><br><sub>2026&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="BB 114 · 未发布"><br><strong>114</strong><br><sub>未发布</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bb/113.jpg" width="56" height="56" alt="BB 113 封面"><br><strong>113</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bb/112.jpg" width="56" height="56" alt="BB 112 封面"><br><strong>112</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bb/111.jpg" width="56" height="56" alt="BB 111 封面"><br><strong>111</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2025</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bb/110.jpg" width="56" height="56" align="left" alt="BB 110 封面"><strong>BB&nbsp;110</strong><br><sub>2025&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bb/109.jpg" width="56" height="56" align="left" alt="BB 109 封面"><strong>BB&nbsp;109</strong><br><sub>2025&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bb/108.jpg" width="56" height="56" align="left" alt="BB 108 封面"><strong>BB&nbsp;108</strong><br><sub>2025&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bb/107.jpg" width="56" height="56" align="left" alt="BB 107 封面"><strong>BB&nbsp;107</strong><br><sub>2025&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bb/110.jpg" width="56" height="56" alt="BB 110 封面"><br><strong>110</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bb/109.jpg" width="56" height="56" alt="BB 109 封面"><br><strong>109</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bb/108.jpg" width="56" height="56" alt="BB 108 封面"><br><strong>108</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bb/107.jpg" width="56" height="56" alt="BB 107 封面"><br><strong>107</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2024</th>
-    <td nowrap valign="middle"><strong>BB&nbsp;106</strong><br><sub>2024&nbsp;Q4 · 暂缺</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bb/105.jpg" width="56" height="56" align="left" alt="BB 105 封面"><strong>BB&nbsp;105</strong><br><sub>2024&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><strong>BB&nbsp;104</strong><br><sub>2024&nbsp;Q2 · 暂缺</sub></td>
-    <td nowrap valign="middle"><strong>BB&nbsp;103</strong><br><sub>2024&nbsp;Q1 · 暂缺</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="BB 106 · 暂缺"><br><strong>106</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bb/105.jpg" width="56" height="56" alt="BB 105 封面"><br><strong>105</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="BB 104 · 暂缺"><br><strong>104</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="BB 103 · 暂缺"><br><strong>103</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2023</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bb/102.jpg" width="56" height="56" align="left" alt="BB 102 封面"><strong>BB&nbsp;102</strong><br><sub>2023&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bb/101.jpg" width="56" height="56" align="left" alt="BB 101 封面"><strong>BB&nbsp;101</strong><br><sub>2023&nbsp;Q3</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bb/102.jpg" width="56" height="56" alt="BB 102 封面"><br><strong>102</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bb/101.jpg" width="56" height="56" alt="BB 101 封面"><br><strong>101</strong></td>
     <td align="center" valign="middle">&mdash;</td>
     <td align="center" valign="middle">&mdash;</td>
   </tr>
@@ -108,206 +108,206 @@
 </details>
 
 <details>
-<summary><strong>BODYCOMBAT（BC）</strong> · 110 套</summary>
+<summary><strong>BC</strong> · 110 套</summary>
 
 <table>
 <thead>
-  <tr><th scope="col" width="68">年份</th><th scope="col" width="152">Q4</th><th scope="col" width="152">Q3</th><th scope="col" width="152">Q2</th><th scope="col" width="152">Q1</th></tr>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="116">Q4</th><th scope="col" width="116">Q3</th><th scope="col" width="116">Q2</th><th scope="col" width="116">Q1</th></tr>
 </thead>
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/109.jpg" width="56" height="56" align="left" alt="BC 109 封面"><strong>BC&nbsp;109</strong><br><sub>2026&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/108.jpg" width="56" height="56" align="left" alt="BC 108 封面"><strong>BC&nbsp;108</strong><br><sub>2026&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/107.jpg" width="56" height="56" align="left" alt="BC 107 封面"><strong>BC&nbsp;107</strong><br><sub>2026&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/106.jpg" width="56" height="56" align="left" alt="BC 106 封面"><strong>BC&nbsp;106</strong><br><sub>2026&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/109.jpg" width="56" height="56" alt="BC 109 封面"><br><strong>109</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/108.jpg" width="56" height="56" alt="BC 108 封面"><br><strong>108</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/107.jpg" width="56" height="56" alt="BC 107 封面"><br><strong>107</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/106.jpg" width="56" height="56" alt="BC 106 封面"><br><strong>106</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2025</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/105.jpg" width="56" height="56" align="left" alt="BC 105 封面"><strong>BC&nbsp;105</strong><br><sub>2025&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/104.jpg" width="56" height="56" align="left" alt="BC 104 封面"><strong>BC&nbsp;104</strong><br><sub>2025&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/103.jpg" width="56" height="56" align="left" alt="BC 103 封面"><strong>BC&nbsp;103</strong><br><sub>2025&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/102.jpg" width="56" height="56" align="left" alt="BC 102 封面"><strong>BC&nbsp;102</strong><br><sub>2025&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/105.jpg" width="56" height="56" alt="BC 105 封面"><br><strong>105</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/104.jpg" width="56" height="56" alt="BC 104 封面"><br><strong>104</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/103.jpg" width="56" height="56" alt="BC 103 封面"><br><strong>103</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/102.jpg" width="56" height="56" alt="BC 102 封面"><br><strong>102</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2024</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/101.jpg" width="56" height="56" align="left" alt="BC 101 封面"><strong>BC&nbsp;101</strong><br><sub>2024&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/100.jpg" width="56" height="56" align="left" alt="BC 100 封面"><strong>BC&nbsp;100</strong><br><sub>2024&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/99.jpg" width="56" height="56" align="left" alt="BC 99 封面"><strong>BC&nbsp;99</strong><br><sub>2024&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/98.jpg" width="56" height="56" align="left" alt="BC 98 封面"><strong>BC&nbsp;98</strong><br><sub>2024&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/101.jpg" width="56" height="56" alt="BC 101 封面"><br><strong>101</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/100.jpg" width="56" height="56" alt="BC 100 封面"><br><strong>100</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/99.jpg" width="56" height="56" alt="BC 99 封面"><br><strong>99</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/98.jpg" width="56" height="56" alt="BC 98 封面"><br><strong>98</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2023</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/97.jpg" width="56" height="56" align="left" alt="BC 97 封面"><strong>BC&nbsp;97</strong><br><sub>2023&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/96.jpg" width="56" height="56" align="left" alt="BC 96 封面"><strong>BC&nbsp;96</strong><br><sub>2023&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/95.jpg" width="56" height="56" align="left" alt="BC 95 封面"><strong>BC&nbsp;95</strong><br><sub>2023&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/94.jpg" width="56" height="56" align="left" alt="BC 94 封面"><strong>BC&nbsp;94</strong><br><sub>2023&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/97.jpg" width="56" height="56" alt="BC 97 封面"><br><strong>97</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/96.jpg" width="56" height="56" alt="BC 96 封面"><br><strong>96</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/95.jpg" width="56" height="56" alt="BC 95 封面"><br><strong>95</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/94.jpg" width="56" height="56" alt="BC 94 封面"><br><strong>94</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2022</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/93.jpg" width="56" height="56" align="left" alt="BC 93 封面"><strong>BC&nbsp;93</strong><br><sub>2022&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/92.jpg" width="56" height="56" align="left" alt="BC 92 封面"><strong>BC&nbsp;92</strong><br><sub>2022&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/91.jpg" width="56" height="56" align="left" alt="BC 91 封面"><strong>BC&nbsp;91</strong><br><sub>2022&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/90.jpg" width="56" height="56" align="left" alt="BC 90 封面"><strong>BC&nbsp;90</strong><br><sub>2022&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/93.jpg" width="56" height="56" alt="BC 93 封面"><br><strong>93</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/92.jpg" width="56" height="56" alt="BC 92 封面"><br><strong>92</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/91.jpg" width="56" height="56" alt="BC 91 封面"><br><strong>91</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/90.jpg" width="56" height="56" alt="BC 90 封面"><br><strong>90</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2021</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/89.jpg" width="56" height="56" align="left" alt="BC 89 封面"><strong>BC&nbsp;89</strong><br><sub>2021&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/88.jpg" width="56" height="56" align="left" alt="BC 88 封面"><strong>BC&nbsp;88</strong><br><sub>2021&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/87.jpg" width="56" height="56" align="left" alt="BC 87 封面"><strong>BC&nbsp;87</strong><br><sub>2021&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/86.jpg" width="56" height="56" align="left" alt="BC 86 封面"><strong>BC&nbsp;86</strong><br><sub>2021&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/89.jpg" width="56" height="56" alt="BC 89 封面"><br><strong>89</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/88.jpg" width="56" height="56" alt="BC 88 封面"><br><strong>88</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/87.jpg" width="56" height="56" alt="BC 87 封面"><br><strong>87</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/86.jpg" width="56" height="56" alt="BC 86 封面"><br><strong>86</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2020</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/85.jpg" width="56" height="56" align="left" alt="BC 85 封面"><strong>BC&nbsp;85</strong><br><sub>2020&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/united.jpg" width="56" height="56" align="left" alt="BC UNITED 封面"><strong>BC&nbsp;UNITED</strong><br><sub>2020&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/84.jpg" width="56" height="56" align="left" alt="BC 84 封面"><strong>BC&nbsp;84</strong><br><sub>2020&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/83.jpg" width="56" height="56" align="left" alt="BC 83 封面"><strong>BC&nbsp;83</strong><br><sub>2020&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/85.jpg" width="56" height="56" alt="BC 85 封面"><br><strong>85</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/united.jpg" width="56" height="56" alt="BC UNITED 封面"><br><strong>UNITED</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/84.jpg" width="56" height="56" alt="BC 84 封面"><br><strong>84</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/83.jpg" width="56" height="56" alt="BC 83 封面"><br><strong>83</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2019</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/82.jpg" width="56" height="56" align="left" alt="BC 82 封面"><strong>BC&nbsp;82</strong><br><sub>2019&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/81.jpg" width="56" height="56" align="left" alt="BC 81 封面"><strong>BC&nbsp;81</strong><br><sub>2019&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/80.jpg" width="56" height="56" align="left" alt="BC 80 封面"><strong>BC&nbsp;80</strong><br><sub>2019&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/79.jpg" width="56" height="56" align="left" alt="BC 79 封面"><strong>BC&nbsp;79</strong><br><sub>2019&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/82.jpg" width="56" height="56" alt="BC 82 封面"><br><strong>82</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/81.jpg" width="56" height="56" alt="BC 81 封面"><br><strong>81</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/80.jpg" width="56" height="56" alt="BC 80 封面"><br><strong>80</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/79.jpg" width="56" height="56" alt="BC 79 封面"><br><strong>79</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2018</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/78.jpg" width="56" height="56" align="left" alt="BC 78 封面"><strong>BC&nbsp;78</strong><br><sub>2018&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/77.jpg" width="56" height="56" align="left" alt="BC 77 封面"><strong>BC&nbsp;77</strong><br><sub>2018&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/76.jpg" width="56" height="56" align="left" alt="BC 76 封面"><strong>BC&nbsp;76</strong><br><sub>2018&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/75.jpg" width="56" height="56" align="left" alt="BC 75 封面"><strong>BC&nbsp;75</strong><br><sub>2018&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/78.jpg" width="56" height="56" alt="BC 78 封面"><br><strong>78</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/77.jpg" width="56" height="56" alt="BC 77 封面"><br><strong>77</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/76.jpg" width="56" height="56" alt="BC 76 封面"><br><strong>76</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/75.jpg" width="56" height="56" alt="BC 75 封面"><br><strong>75</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2017</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/74.jpg" width="56" height="56" align="left" alt="BC 74 封面"><strong>BC&nbsp;74</strong><br><sub>2017&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/73.jpg" width="56" height="56" align="left" alt="BC 73 封面"><strong>BC&nbsp;73</strong><br><sub>2017&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/72.jpg" width="56" height="56" align="left" alt="BC 72 封面"><strong>BC&nbsp;72</strong><br><sub>2017&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/71.jpg" width="56" height="56" align="left" alt="BC 71 封面"><strong>BC&nbsp;71</strong><br><sub>2017&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/74.jpg" width="56" height="56" alt="BC 74 封面"><br><strong>74</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/73.jpg" width="56" height="56" alt="BC 73 封面"><br><strong>73</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/72.jpg" width="56" height="56" alt="BC 72 封面"><br><strong>72</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/71.jpg" width="56" height="56" alt="BC 71 封面"><br><strong>71</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2016</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/70.jpg" width="56" height="56" align="left" alt="BC 70 封面"><strong>BC&nbsp;70</strong><br><sub>2016&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/69.jpg" width="56" height="56" align="left" alt="BC 69 封面"><strong>BC&nbsp;69</strong><br><sub>2016&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/68.jpg" width="56" height="56" align="left" alt="BC 68 封面"><strong>BC&nbsp;68</strong><br><sub>2016&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/67.jpg" width="56" height="56" align="left" alt="BC 67 封面"><strong>BC&nbsp;67</strong><br><sub>2016&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/70.jpg" width="56" height="56" alt="BC 70 封面"><br><strong>70</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/69.jpg" width="56" height="56" alt="BC 69 封面"><br><strong>69</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/68.jpg" width="56" height="56" alt="BC 68 封面"><br><strong>68</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/67.jpg" width="56" height="56" alt="BC 67 封面"><br><strong>67</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2015</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/66.jpg" width="56" height="56" align="left" alt="BC 66 封面"><strong>BC&nbsp;66</strong><br><sub>2015&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/65.jpg" width="56" height="56" align="left" alt="BC 65 封面"><strong>BC&nbsp;65</strong><br><sub>2015&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/64.jpg" width="56" height="56" align="left" alt="BC 64 封面"><strong>BC&nbsp;64</strong><br><sub>2015&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/63.jpg" width="56" height="56" align="left" alt="BC 63 封面"><strong>BC&nbsp;63</strong><br><sub>2015&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/66.jpg" width="56" height="56" alt="BC 66 封面"><br><strong>66</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/65.jpg" width="56" height="56" alt="BC 65 封面"><br><strong>65</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/64.jpg" width="56" height="56" alt="BC 64 封面"><br><strong>64</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/63.jpg" width="56" height="56" alt="BC 63 封面"><br><strong>63</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2014</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/62.jpg" width="56" height="56" align="left" alt="BC 62 封面"><strong>BC&nbsp;62</strong><br><sub>2014&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/61.jpg" width="56" height="56" align="left" alt="BC 61 封面"><strong>BC&nbsp;61</strong><br><sub>2014&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/60.jpg" width="56" height="56" align="left" alt="BC 60 封面"><strong>BC&nbsp;60</strong><br><sub>2014&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/59.jpg" width="56" height="56" align="left" alt="BC 59 封面"><strong>BC&nbsp;59</strong><br><sub>2014&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/62.jpg" width="56" height="56" alt="BC 62 封面"><br><strong>62</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/61.jpg" width="56" height="56" alt="BC 61 封面"><br><strong>61</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/60.jpg" width="56" height="56" alt="BC 60 封面"><br><strong>60</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/59.jpg" width="56" height="56" alt="BC 59 封面"><br><strong>59</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2013</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/58.jpg" width="56" height="56" align="left" alt="BC 58 封面"><strong>BC&nbsp;58</strong><br><sub>2013&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/57.jpg" width="56" height="56" align="left" alt="BC 57 封面"><strong>BC&nbsp;57</strong><br><sub>2013&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/56.jpg" width="56" height="56" align="left" alt="BC 56 封面"><strong>BC&nbsp;56</strong><br><sub>2013&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/55.jpg" width="56" height="56" align="left" alt="BC 55 封面"><strong>BC&nbsp;55</strong><br><sub>2013&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/58.jpg" width="56" height="56" alt="BC 58 封面"><br><strong>58</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/57.jpg" width="56" height="56" alt="BC 57 封面"><br><strong>57</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/56.jpg" width="56" height="56" alt="BC 56 封面"><br><strong>56</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/55.jpg" width="56" height="56" alt="BC 55 封面"><br><strong>55</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2012</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/54.jpg" width="56" height="56" align="left" alt="BC 54 封面"><strong>BC&nbsp;54</strong><br><sub>2012&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/53.jpg" width="56" height="56" align="left" alt="BC 53 封面"><strong>BC&nbsp;53</strong><br><sub>2012&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/52.jpg" width="56" height="56" align="left" alt="BC 52 封面"><strong>BC&nbsp;52</strong><br><sub>2012&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/51.jpg" width="56" height="56" align="left" alt="BC 51 封面"><strong>BC&nbsp;51</strong><br><sub>2012&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/54.jpg" width="56" height="56" alt="BC 54 封面"><br><strong>54</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/53.jpg" width="56" height="56" alt="BC 53 封面"><br><strong>53</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/52.jpg" width="56" height="56" alt="BC 52 封面"><br><strong>52</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/51.jpg" width="56" height="56" alt="BC 51 封面"><br><strong>51</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2011</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/50.jpg" width="56" height="56" align="left" alt="BC 50 封面"><strong>BC&nbsp;50</strong><br><sub>2011&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/49.jpg" width="56" height="56" align="left" alt="BC 49 封面"><strong>BC&nbsp;49</strong><br><sub>2011&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/48.jpg" width="56" height="56" align="left" alt="BC 48 封面"><strong>BC&nbsp;48</strong><br><sub>2011&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/47.jpg" width="56" height="56" align="left" alt="BC 47 封面"><strong>BC&nbsp;47</strong><br><sub>2011&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/50.jpg" width="56" height="56" alt="BC 50 封面"><br><strong>50</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/49.jpg" width="56" height="56" alt="BC 49 封面"><br><strong>49</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/48.jpg" width="56" height="56" alt="BC 48 封面"><br><strong>48</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/47.jpg" width="56" height="56" alt="BC 47 封面"><br><strong>47</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2010</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/46.jpg" width="56" height="56" align="left" alt="BC 46 封面"><strong>BC&nbsp;46</strong><br><sub>2010&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/45.jpg" width="56" height="56" align="left" alt="BC 45 封面"><strong>BC&nbsp;45</strong><br><sub>2010&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/44.jpg" width="56" height="56" align="left" alt="BC 44 封面"><strong>BC&nbsp;44</strong><br><sub>2010&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/43.jpg" width="56" height="56" align="left" alt="BC 43 封面"><strong>BC&nbsp;43</strong><br><sub>2010&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/46.jpg" width="56" height="56" alt="BC 46 封面"><br><strong>46</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/45.jpg" width="56" height="56" alt="BC 45 封面"><br><strong>45</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/44.jpg" width="56" height="56" alt="BC 44 封面"><br><strong>44</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/43.jpg" width="56" height="56" alt="BC 43 封面"><br><strong>43</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2009</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/42.jpg" width="56" height="56" align="left" alt="BC 42 封面"><strong>BC&nbsp;42</strong><br><sub>2009&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/41.jpg" width="56" height="56" align="left" alt="BC 41 封面"><strong>BC&nbsp;41</strong><br><sub>2009&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/40.jpg" width="56" height="56" align="left" alt="BC 40 封面"><strong>BC&nbsp;40</strong><br><sub>2009&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/39.jpg" width="56" height="56" align="left" alt="BC 39 封面"><strong>BC&nbsp;39</strong><br><sub>2009&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/42.jpg" width="56" height="56" alt="BC 42 封面"><br><strong>42</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/41.jpg" width="56" height="56" alt="BC 41 封面"><br><strong>41</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/40.jpg" width="56" height="56" alt="BC 40 封面"><br><strong>40</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/39.jpg" width="56" height="56" alt="BC 39 封面"><br><strong>39</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2008</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/38.jpg" width="56" height="56" align="left" alt="BC 38 封面"><strong>BC&nbsp;38</strong><br><sub>2008&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/37.jpg" width="56" height="56" align="left" alt="BC 37 封面"><strong>BC&nbsp;37</strong><br><sub>2008&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/36.jpg" width="56" height="56" align="left" alt="BC 36 封面"><strong>BC&nbsp;36</strong><br><sub>2008&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/35.jpg" width="56" height="56" align="left" alt="BC 35 封面"><strong>BC&nbsp;35</strong><br><sub>2008&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/38.jpg" width="56" height="56" alt="BC 38 封面"><br><strong>38</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/37.jpg" width="56" height="56" alt="BC 37 封面"><br><strong>37</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/36.jpg" width="56" height="56" alt="BC 36 封面"><br><strong>36</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/35.jpg" width="56" height="56" alt="BC 35 封面"><br><strong>35</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2007</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/34.jpg" width="56" height="56" align="left" alt="BC 34 封面"><strong>BC&nbsp;34</strong><br><sub>2007&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/33.jpg" width="56" height="56" align="left" alt="BC 33 封面"><strong>BC&nbsp;33</strong><br><sub>2007&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/32.jpg" width="56" height="56" align="left" alt="BC 32 封面"><strong>BC&nbsp;32</strong><br><sub>2007&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/31.jpg" width="56" height="56" align="left" alt="BC 31 封面"><strong>BC&nbsp;31</strong><br><sub>2007&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/34.jpg" width="56" height="56" alt="BC 34 封面"><br><strong>34</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/33.jpg" width="56" height="56" alt="BC 33 封面"><br><strong>33</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/32.jpg" width="56" height="56" alt="BC 32 封面"><br><strong>32</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/31.jpg" width="56" height="56" alt="BC 31 封面"><br><strong>31</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2006</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/30.jpg" width="56" height="56" align="left" alt="BC 30 封面"><strong>BC&nbsp;30</strong><br><sub>2006&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/29.jpg" width="56" height="56" align="left" alt="BC 29 封面"><strong>BC&nbsp;29</strong><br><sub>2006&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/28.jpg" width="56" height="56" align="left" alt="BC 28 封面"><strong>BC&nbsp;28</strong><br><sub>2006&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/27.jpg" width="56" height="56" align="left" alt="BC 27 封面"><strong>BC&nbsp;27</strong><br><sub>2006&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/30.jpg" width="56" height="56" alt="BC 30 封面"><br><strong>30</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/29.jpg" width="56" height="56" alt="BC 29 封面"><br><strong>29</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/28.jpg" width="56" height="56" alt="BC 28 封面"><br><strong>28</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/27.jpg" width="56" height="56" alt="BC 27 封面"><br><strong>27</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2005</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/26.jpg" width="56" height="56" align="left" alt="BC 26 封面"><strong>BC&nbsp;26</strong><br><sub>2005&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/25.jpg" width="56" height="56" align="left" alt="BC 25 封面"><strong>BC&nbsp;25</strong><br><sub>2005&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/24.jpg" width="56" height="56" align="left" alt="BC 24 封面"><strong>BC&nbsp;24</strong><br><sub>2005&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/23.jpg" width="56" height="56" align="left" alt="BC 23 封面"><strong>BC&nbsp;23</strong><br><sub>2005&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/26.jpg" width="56" height="56" alt="BC 26 封面"><br><strong>26</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/25.jpg" width="56" height="56" alt="BC 25 封面"><br><strong>25</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/24.jpg" width="56" height="56" alt="BC 24 封面"><br><strong>24</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/23.jpg" width="56" height="56" alt="BC 23 封面"><br><strong>23</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2004</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/22.jpg" width="56" height="56" align="left" alt="BC 22 封面"><strong>BC&nbsp;22</strong><br><sub>2004&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/21.jpg" width="56" height="56" align="left" alt="BC 21 封面"><strong>BC&nbsp;21</strong><br><sub>2004&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/20.jpg" width="56" height="56" align="left" alt="BC 20 封面"><strong>BC&nbsp;20</strong><br><sub>2004&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/19.jpg" width="56" height="56" align="left" alt="BC 19 封面"><strong>BC&nbsp;19</strong><br><sub>2004&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/22.jpg" width="56" height="56" alt="BC 22 封面"><br><strong>22</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/21.jpg" width="56" height="56" alt="BC 21 封面"><br><strong>21</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/20.jpg" width="56" height="56" alt="BC 20 封面"><br><strong>20</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/19.jpg" width="56" height="56" alt="BC 19 封面"><br><strong>19</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2003</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/18.jpg" width="56" height="56" align="left" alt="BC 18 封面"><strong>BC&nbsp;18</strong><br><sub>2003&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/17.jpg" width="56" height="56" align="left" alt="BC 17 封面"><strong>BC&nbsp;17</strong><br><sub>2003&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/16.jpg" width="56" height="56" align="left" alt="BC 16 封面"><strong>BC&nbsp;16</strong><br><sub>2003&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/15.jpg" width="56" height="56" align="left" alt="BC 15 封面"><strong>BC&nbsp;15</strong><br><sub>2003&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/18.jpg" width="56" height="56" alt="BC 18 封面"><br><strong>18</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/17.jpg" width="56" height="56" alt="BC 17 封面"><br><strong>17</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/16.jpg" width="56" height="56" alt="BC 16 封面"><br><strong>16</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/15.jpg" width="56" height="56" alt="BC 15 封面"><br><strong>15</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2002</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/14.jpg" width="56" height="56" align="left" alt="BC 14 封面"><strong>BC&nbsp;14</strong><br><sub>2002&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/13.jpg" width="56" height="56" align="left" alt="BC 13 封面"><strong>BC&nbsp;13</strong><br><sub>2002&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/12.jpg" width="56" height="56" align="left" alt="BC 12 封面"><strong>BC&nbsp;12</strong><br><sub>2002&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/11.jpg" width="56" height="56" align="left" alt="BC 11 封面"><strong>BC&nbsp;11</strong><br><sub>2002&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/14.jpg" width="56" height="56" alt="BC 14 封面"><br><strong>14</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/13.jpg" width="56" height="56" alt="BC 13 封面"><br><strong>13</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/12.jpg" width="56" height="56" alt="BC 12 封面"><br><strong>12</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/11.jpg" width="56" height="56" alt="BC 11 封面"><br><strong>11</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2001</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/10.jpg" width="56" height="56" align="left" alt="BC 10 封面"><strong>BC&nbsp;10</strong><br><sub>2001&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/09.jpg" width="56" height="56" align="left" alt="BC 09 封面"><strong>BC&nbsp;09</strong><br><sub>2001&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/08.jpg" width="56" height="56" align="left" alt="BC 08 封面"><strong>BC&nbsp;08</strong><br><sub>2001&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/07.jpg" width="56" height="56" align="left" alt="BC 07 封面"><strong>BC&nbsp;07</strong><br><sub>2001&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/10.jpg" width="56" height="56" alt="BC 10 封面"><br><strong>10</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/09.jpg" width="56" height="56" alt="BC 09 封面"><br><strong>09</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/08.jpg" width="56" height="56" alt="BC 08 封面"><br><strong>08</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/07.jpg" width="56" height="56" alt="BC 07 封面"><br><strong>07</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2000</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/06.jpg" width="56" height="56" align="left" alt="BC 06 封面"><strong>BC&nbsp;06</strong><br><sub>2000&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/05.jpg" width="56" height="56" align="left" alt="BC 05 封面"><strong>BC&nbsp;05</strong><br><sub>2000&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/04.jpg" width="56" height="56" align="left" alt="BC 04 封面"><strong>BC&nbsp;04</strong><br><sub>2000&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/03.jpg" width="56" height="56" align="left" alt="BC 03 封面"><strong>BC&nbsp;03</strong><br><sub>2000&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/06.jpg" width="56" height="56" alt="BC 06 封面"><br><strong>06</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/05.jpg" width="56" height="56" alt="BC 05 封面"><br><strong>05</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/04.jpg" width="56" height="56" alt="BC 04 封面"><br><strong>04</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/03.jpg" width="56" height="56" alt="BC 03 封面"><br><strong>03</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">1999</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/02.jpg" width="56" height="56" align="left" alt="BC 02 封面"><strong>BC&nbsp;02</strong><br><sub>1999&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bc/01.jpg" width="56" height="56" align="left" alt="BC 01 封面"><strong>BC&nbsp;01</strong><br><sub>1999&nbsp;Q3</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/02.jpg" width="56" height="56" alt="BC 02 封面"><br><strong>02</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bc/01.jpg" width="56" height="56" alt="BC 01 封面"><br><strong>01</strong></td>
     <td align="center" valign="middle">&mdash;</td>
     <td align="center" valign="middle">&mdash;</td>
   </tr>
@@ -317,101 +317,101 @@
 </details>
 
 <details>
-<summary><strong>BODYJAM（BJ）</strong> · 51 套</summary>
+<summary><strong>BJ</strong> · 51 套</summary>
 
 <table>
 <thead>
-  <tr><th scope="col" width="68">年份</th><th scope="col" width="152">Q4</th><th scope="col" width="152">Q3</th><th scope="col" width="152">Q2</th><th scope="col" width="152">Q1</th></tr>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="116">Q4</th><th scope="col" width="116">Q3</th><th scope="col" width="116">Q2</th><th scope="col" width="116">Q1</th></tr>
 </thead>
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/118.jpg" width="56" height="56" align="left" alt="BJ 118 封面"><strong>BJ&nbsp;118</strong><br><sub>2026&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/117.jpg" width="56" height="56" align="left" alt="BJ 117 封面"><strong>BJ&nbsp;117</strong><br><sub>2026&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/116.jpg" width="56" height="56" align="left" alt="BJ 116 封面"><strong>BJ&nbsp;116</strong><br><sub>2026&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/115.jpg" width="56" height="56" align="left" alt="BJ 115 封面"><strong>BJ&nbsp;115</strong><br><sub>2026&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/118.jpg" width="56" height="56" alt="BJ 118 封面"><br><strong>118</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/117.jpg" width="56" height="56" alt="BJ 117 封面"><br><strong>117</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/116.jpg" width="56" height="56" alt="BJ 116 封面"><br><strong>116</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/115.jpg" width="56" height="56" alt="BJ 115 封面"><br><strong>115</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2025</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/114.jpg" width="56" height="56" align="left" alt="BJ 114 封面"><strong>BJ&nbsp;114</strong><br><sub>2025&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/113.jpg" width="56" height="56" align="left" alt="BJ 113 封面"><strong>BJ&nbsp;113</strong><br><sub>2025&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/112.jpg" width="56" height="56" align="left" alt="BJ 112 封面"><strong>BJ&nbsp;112</strong><br><sub>2025&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/111.jpg" width="56" height="56" align="left" alt="BJ 111 封面"><strong>BJ&nbsp;111</strong><br><sub>2025&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/114.jpg" width="56" height="56" alt="BJ 114 封面"><br><strong>114</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/113.jpg" width="56" height="56" alt="BJ 113 封面"><br><strong>113</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/112.jpg" width="56" height="56" alt="BJ 112 封面"><br><strong>112</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/111.jpg" width="56" height="56" alt="BJ 111 封面"><br><strong>111</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2024</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/110.jpg" width="56" height="56" align="left" alt="BJ 110 封面"><strong>BJ&nbsp;110</strong><br><sub>2024&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/109.jpg" width="56" height="56" align="left" alt="BJ 109 封面"><strong>BJ&nbsp;109</strong><br><sub>2024&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/108.jpg" width="56" height="56" align="left" alt="BJ 108 封面"><strong>BJ&nbsp;108</strong><br><sub>2024&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/107.jpg" width="56" height="56" align="left" alt="BJ 107 封面"><strong>BJ&nbsp;107</strong><br><sub>2024&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/110.jpg" width="56" height="56" alt="BJ 110 封面"><br><strong>110</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/109.jpg" width="56" height="56" alt="BJ 109 封面"><br><strong>109</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/108.jpg" width="56" height="56" alt="BJ 108 封面"><br><strong>108</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/107.jpg" width="56" height="56" alt="BJ 107 封面"><br><strong>107</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2023</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/106.jpg" width="56" height="56" align="left" alt="BJ 106 封面"><strong>BJ&nbsp;106</strong><br><sub>2023&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/105.jpg" width="56" height="56" align="left" alt="BJ 105 封面"><strong>BJ&nbsp;105</strong><br><sub>2023&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/104.jpg" width="56" height="56" align="left" alt="BJ 104 封面"><strong>BJ&nbsp;104</strong><br><sub>2023&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/103.jpg" width="56" height="56" align="left" alt="BJ 103 封面"><strong>BJ&nbsp;103</strong><br><sub>2023&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/106.jpg" width="56" height="56" alt="BJ 106 封面"><br><strong>106</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/105.jpg" width="56" height="56" alt="BJ 105 封面"><br><strong>105</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/104.jpg" width="56" height="56" alt="BJ 104 封面"><br><strong>104</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/103.jpg" width="56" height="56" alt="BJ 103 封面"><br><strong>103</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2022</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/102.jpg" width="56" height="56" align="left" alt="BJ 102 封面"><strong>BJ&nbsp;102</strong><br><sub>2022&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/101.jpg" width="56" height="56" align="left" alt="BJ 101 封面"><strong>BJ&nbsp;101</strong><br><sub>2022&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/100.jpg" width="56" height="56" align="left" alt="BJ 100 封面"><strong>BJ&nbsp;100</strong><br><sub>2022&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/99.jpg" width="56" height="56" align="left" alt="BJ 99 封面"><strong>BJ&nbsp;99</strong><br><sub>2022&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/102.jpg" width="56" height="56" alt="BJ 102 封面"><br><strong>102</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/101.jpg" width="56" height="56" alt="BJ 101 封面"><br><strong>101</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/100.jpg" width="56" height="56" alt="BJ 100 封面"><br><strong>100</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/99.jpg" width="56" height="56" alt="BJ 99 封面"><br><strong>99</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2021</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/98.jpg" width="56" height="56" align="left" alt="BJ 98 封面"><strong>BJ&nbsp;98</strong><br><sub>2021&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/97.jpg" width="56" height="56" align="left" alt="BJ 97 封面"><strong>BJ&nbsp;97</strong><br><sub>2021&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/96.jpg" width="56" height="56" align="left" alt="BJ 96 封面"><strong>BJ&nbsp;96</strong><br><sub>2021&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/95.jpg" width="56" height="56" align="left" alt="BJ 95 封面"><strong>BJ&nbsp;95</strong><br><sub>2021&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/98.jpg" width="56" height="56" alt="BJ 98 封面"><br><strong>98</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/97.jpg" width="56" height="56" alt="BJ 97 封面"><br><strong>97</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/96.jpg" width="56" height="56" alt="BJ 96 封面"><br><strong>96</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/95.jpg" width="56" height="56" alt="BJ 95 封面"><br><strong>95</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2020</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/94.jpg" width="56" height="56" align="left" alt="BJ 94 封面"><strong>BJ&nbsp;94</strong><br><sub>2020&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/united.jpg" width="56" height="56" align="left" alt="BJ UNITED 封面"><strong>BJ&nbsp;UNITED</strong><br><sub>2020&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/93.jpg" width="56" height="56" align="left" alt="BJ 93 封面"><strong>BJ&nbsp;93</strong><br><sub>2020&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/92.jpg" width="56" height="56" align="left" alt="BJ 92 封面"><strong>BJ&nbsp;92</strong><br><sub>2020&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/94.jpg" width="56" height="56" alt="BJ 94 封面"><br><strong>94</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/united.jpg" width="56" height="56" alt="BJ UNITED 封面"><br><strong>UNITED</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/93.jpg" width="56" height="56" alt="BJ 93 封面"><br><strong>93</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/92.jpg" width="56" height="56" alt="BJ 92 封面"><br><strong>92</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2019</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/91.jpg" width="56" height="56" align="left" alt="BJ 91 封面"><strong>BJ&nbsp;91</strong><br><sub>2019&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/90.jpg" width="56" height="56" align="left" alt="BJ 90 封面"><strong>BJ&nbsp;90</strong><br><sub>2019&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/89.jpg" width="56" height="56" align="left" alt="BJ 89 封面"><strong>BJ&nbsp;89</strong><br><sub>2019&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/88.jpg" width="56" height="56" align="left" alt="BJ 88 封面"><strong>BJ&nbsp;88</strong><br><sub>2019&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/91.jpg" width="56" height="56" alt="BJ 91 封面"><br><strong>91</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/90.jpg" width="56" height="56" alt="BJ 90 封面"><br><strong>90</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/89.jpg" width="56" height="56" alt="BJ 89 封面"><br><strong>89</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/88.jpg" width="56" height="56" alt="BJ 88 封面"><br><strong>88</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2018</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/87.jpg" width="56" height="56" align="left" alt="BJ 87 封面"><strong>BJ&nbsp;87</strong><br><sub>2018&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/nina.jpg" width="56" height="56" align="left" alt="BJ NINA 封面"><strong>BJ&nbsp;NINA</strong><br><sub>2018&nbsp;Q3</sub><br clear="all"><br><img src="assets/routine-covers/bj/86.jpg" width="56" height="56" align="left" alt="BJ 86 封面"><strong>BJ&nbsp;86</strong><br><sub>2018&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/85.jpg" width="56" height="56" align="left" alt="BJ 85 封面"><strong>BJ&nbsp;85</strong><br><sub>2018&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/84.jpg" width="56" height="56" align="left" alt="BJ 84 封面"><strong>BJ&nbsp;84</strong><br><sub>2018&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/87.jpg" width="56" height="56" alt="BJ 87 封面"><br><strong>87</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/86.jpg" width="56" height="56" alt="BJ 86 封面"><br><strong>86</strong><br><br><img src="assets/routine-covers/bj/nina.jpg" width="56" height="56" alt="BJ NINA 封面"><br><strong>NINA</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/85.jpg" width="56" height="56" alt="BJ 85 封面"><br><strong>85</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/84.jpg" width="56" height="56" alt="BJ 84 封面"><br><strong>84</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2017</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/83.jpg" width="56" height="56" align="left" alt="BJ 83 封面"><strong>BJ&nbsp;83</strong><br><sub>2017&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/82.jpg" width="56" height="56" align="left" alt="BJ 82 封面"><strong>BJ&nbsp;82</strong><br><sub>2017&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/81.jpg" width="56" height="56" align="left" alt="BJ 81 封面"><strong>BJ&nbsp;81</strong><br><sub>2017&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/80.jpg" width="56" height="56" align="left" alt="BJ 80 封面"><strong>BJ&nbsp;80</strong><br><sub>2017&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/83.jpg" width="56" height="56" alt="BJ 83 封面"><br><strong>83</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/82.jpg" width="56" height="56" alt="BJ 82 封面"><br><strong>82</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/81.jpg" width="56" height="56" alt="BJ 81 封面"><br><strong>81</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/80.jpg" width="56" height="56" alt="BJ 80 封面"><br><strong>80</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2016</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/79.jpg" width="56" height="56" align="left" alt="BJ 79 封面"><strong>BJ&nbsp;79</strong><br><sub>2016&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/78.jpg" width="56" height="56" align="left" alt="BJ 78 封面"><strong>BJ&nbsp;78</strong><br><sub>2016&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/77.jpg" width="56" height="56" align="left" alt="BJ 77 封面"><strong>BJ&nbsp;77</strong><br><sub>2016&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/76.jpg" width="56" height="56" align="left" alt="BJ 76 封面"><strong>BJ&nbsp;76</strong><br><sub>2016&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/79.jpg" width="56" height="56" alt="BJ 79 封面"><br><strong>79</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/78.jpg" width="56" height="56" alt="BJ 78 封面"><br><strong>78</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/77.jpg" width="56" height="56" alt="BJ 77 封面"><br><strong>77</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/76.jpg" width="56" height="56" alt="BJ 76 封面"><br><strong>76</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2015</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/75.jpg" width="56" height="56" align="left" alt="BJ 75 封面"><strong>BJ&nbsp;75</strong><br><sub>2015&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/74.jpg" width="56" height="56" align="left" alt="BJ 74 封面"><strong>BJ&nbsp;74</strong><br><sub>2015&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/73.jpg" width="56" height="56" align="left" alt="BJ 73 封面"><strong>BJ&nbsp;73</strong><br><sub>2015&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/72.jpg" width="56" height="56" align="left" alt="BJ 72 封面"><strong>BJ&nbsp;72</strong><br><sub>2015&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/75.jpg" width="56" height="56" alt="BJ 75 封面"><br><strong>75</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/74.jpg" width="56" height="56" alt="BJ 74 封面"><br><strong>74</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/73.jpg" width="56" height="56" alt="BJ 73 封面"><br><strong>73</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/72.jpg" width="56" height="56" alt="BJ 72 封面"><br><strong>72</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2014</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/71.jpg" width="56" height="56" align="left" alt="BJ 71 封面"><strong>BJ&nbsp;71</strong><br><sub>2014&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bj/70.jpg" width="56" height="56" align="left" alt="BJ 70 封面"><strong>BJ&nbsp;70</strong><br><sub>2014&nbsp;Q3</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/71.jpg" width="56" height="56" alt="BJ 71 封面"><br><strong>71</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bj/70.jpg" width="56" height="56" alt="BJ 70 封面"><br><strong>70</strong></td>
     <td align="center" valign="middle">&mdash;</td>
     <td align="center" valign="middle">&mdash;</td>
   </tr>
@@ -421,32 +421,32 @@
 </details>
 
 <details>
-<summary><strong>BODYPUMP（BP）</strong> · 11 套</summary>
+<summary><strong>BP</strong> · 11 套</summary>
 
 <table>
 <thead>
-  <tr><th scope="col" width="68">年份</th><th scope="col" width="152">Q4</th><th scope="col" width="152">Q3</th><th scope="col" width="152">Q2</th><th scope="col" width="152">Q1</th></tr>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="116">Q4</th><th scope="col" width="116">Q3</th><th scope="col" width="116">Q2</th><th scope="col" width="116">Q1</th></tr>
 </thead>
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bp/139.jpg" width="56" height="56" align="left" alt="BP 139 封面"><strong>BP&nbsp;139</strong><br><sub>2026&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bp/138.jpg" width="56" height="56" align="left" alt="BP 138 封面"><strong>BP&nbsp;138</strong><br><sub>2026&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bp/137.jpg" width="56" height="56" align="left" alt="BP 137 封面"><strong>BP&nbsp;137</strong><br><sub>2026&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bp/136.jpg" width="56" height="56" align="left" alt="BP 136 封面"><strong>BP&nbsp;136</strong><br><sub>2026&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bp/139.jpg" width="56" height="56" alt="BP 139 封面"><br><strong>139</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bp/138.jpg" width="56" height="56" alt="BP 138 封面"><br><strong>138</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bp/137.jpg" width="56" height="56" alt="BP 137 封面"><br><strong>137</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bp/136.jpg" width="56" height="56" alt="BP 136 封面"><br><strong>136</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2025</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bp/135.jpg" width="56" height="56" align="left" alt="BP 135 封面"><strong>BP&nbsp;135</strong><br><sub>2025&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bp/134.jpg" width="56" height="56" align="left" alt="BP 134 封面"><strong>BP&nbsp;134</strong><br><sub>2025&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bp/133.jpg" width="56" height="56" align="left" alt="BP 133 封面"><strong>BP&nbsp;133</strong><br><sub>2025&nbsp;Q2</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bp/132.jpg" width="56" height="56" align="left" alt="BP 132 封面"><strong>BP&nbsp;132</strong><br><sub>2025&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bp/135.jpg" width="56" height="56" alt="BP 135 封面"><br><strong>135</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bp/134.jpg" width="56" height="56" alt="BP 134 封面"><br><strong>134</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bp/133.jpg" width="56" height="56" alt="BP 133 封面"><br><strong>133</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bp/132.jpg" width="56" height="56" alt="BP 132 封面"><br><strong>132</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2024</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bp/131.jpg" width="56" height="56" align="left" alt="BP 131 封面"><strong>BP&nbsp;131</strong><br><sub>2024&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bp/130.jpg" width="56" height="56" align="left" alt="BP 130 封面"><strong>BP&nbsp;130</strong><br><sub>2024&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bp/129.jpg" width="56" height="56" align="left" alt="BP 129 封面"><strong>BP&nbsp;129</strong><br><sub>2024&nbsp;Q2</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bp/131.jpg" width="56" height="56" alt="BP 131 封面"><br><strong>131</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bp/130.jpg" width="56" height="56" alt="BP 130 封面"><br><strong>130</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bp/129.jpg" width="56" height="56" alt="BP 129 封面"><br><strong>129</strong></td>
     <td align="center" valign="middle">&mdash;</td>
   </tr>
 </tbody>
@@ -455,23 +455,23 @@
 </details>
 
 <details>
-<summary><strong>BODYSTEP（BS）</strong> · 4 套</summary>
+<summary><strong>BS</strong> · 4 套</summary>
 
 <table>
 <thead>
-  <tr><th scope="col" width="68">年份</th><th scope="col" width="152">Q4</th><th scope="col" width="152">Q3</th><th scope="col" width="152">Q2</th><th scope="col" width="152">Q1</th></tr>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="116">Q4</th><th scope="col" width="116">Q3</th><th scope="col" width="116">Q2</th><th scope="col" width="116">Q1</th></tr>
 </thead>
 <tbody>
   <tr>
     <th scope="row" valign="middle">2025</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bs/141.jpg" width="56" height="56" align="left" alt="BS 141 封面"><strong>BS&nbsp;141</strong><br><sub>2025&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bs/140.jpg" width="56" height="56" align="left" alt="BS 140 封面"><strong>BS&nbsp;140</strong><br><sub>2025&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><strong>BS&nbsp;139</strong><br><sub>2025&nbsp;Q2 · 暂缺</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bs/138.jpg" width="56" height="56" align="left" alt="BS 138 封面"><strong>BS&nbsp;138</strong><br><sub>2025&nbsp;Q1</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bs/141.jpg" width="56" height="56" alt="BS 141 封面"><br><strong>141</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bs/140.jpg" width="56" height="56" alt="BS 140 封面"><br><strong>140</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="BS 139 · 暂缺"><br><strong>139</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bs/138.jpg" width="56" height="56" alt="BS 138 封面"><br><strong>138</strong></td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2024</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/bs/137.jpg" width="56" height="56" align="left" alt="BS 137 封面"><strong>BS&nbsp;137</strong><br><sub>2024&nbsp;Q4</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/bs/137.jpg" width="56" height="56" alt="BS 137 封面"><br><strong>137</strong></td>
     <td align="center" valign="middle">&mdash;</td>
     <td align="center" valign="middle">&mdash;</td>
     <td align="center" valign="middle">&mdash;</td>
@@ -485,9 +485,18 @@
 <summary><strong>CORE</strong> · 1 套</summary>
 
 <table>
-  <tbody><tr>
-    <td width="170" nowrap valign="middle"><img src="assets/routine-covers/core/63.jpg" width="56" height="56" align="left" alt="CORE 63 封面"><strong>CORE&nbsp;63</strong><br><sub>2026&nbsp;Q3</sub></td>
-  </tr></tbody>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="116">Q4</th><th scope="col" width="116">Q3</th><th scope="col" width="116">Q2</th><th scope="col" width="116">Q1</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2026</th>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="CORE 64 · 未发布"><br><strong>64</strong><br><sub>未发布</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/core/63.jpg" width="56" height="56" alt="CORE 63 封面"><br><strong>63</strong></td>
+    <td align="center" valign="middle">&mdash;</td>
+    <td align="center" valign="middle">&mdash;</td>
+  </tr>
+</tbody>
 </table>
 
 </details>
@@ -496,9 +505,18 @@
 <summary><strong>DANCE</strong> · 1 套</summary>
 
 <table>
-  <tbody><tr>
-    <td width="170" nowrap valign="middle"><img src="assets/routine-covers/dance/13.jpg" width="56" height="56" align="left" alt="DANCE 13 封面"><strong>DANCE&nbsp;13</strong><br><sub>2026&nbsp;Q3</sub></td>
-  </tr></tbody>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="116">Q4</th><th scope="col" width="116">Q3</th><th scope="col" width="116">Q2</th><th scope="col" width="116">Q1</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2026</th>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="DANCE 14 · 未发布"><br><strong>14</strong><br><sub>未发布</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/dance/13.jpg" width="56" height="56" alt="DANCE 13 封面"><br><strong>13</strong></td>
+    <td align="center" valign="middle">&mdash;</td>
+    <td align="center" valign="middle">&mdash;</td>
+  </tr>
+</tbody>
 </table>
 
 </details>
@@ -507,9 +525,18 @@
 <summary><strong>GRIT</strong> · 1 套</summary>
 
 <table>
-  <tbody><tr>
-    <td width="170" nowrap valign="middle"><img src="assets/routine-covers/grit/57.jpg" width="56" height="56" align="left" alt="GRIT 57 封面"><strong>GRIT&nbsp;57</strong><br><sub>2026&nbsp;Q3</sub></td>
-  </tr></tbody>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="116">Q4</th><th scope="col" width="116">Q3</th><th scope="col" width="116">Q2</th><th scope="col" width="116">Q1</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2026</th>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="GRIT 58 · 未发布"><br><strong>58</strong><br><sub>未发布</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/grit/57.jpg" width="56" height="56" alt="GRIT 57 封面"><br><strong>57</strong></td>
+    <td align="center" valign="middle">&mdash;</td>
+    <td align="center" valign="middle">&mdash;</td>
+  </tr>
+</tbody>
 </table>
 
 </details>
@@ -518,9 +545,18 @@
 <summary><strong>RPM</strong> · 1 套</summary>
 
 <table>
-  <tbody><tr>
-    <td width="170" nowrap valign="middle"><img src="assets/routine-covers/rpm/111.jpg" width="56" height="56" align="left" alt="RPM 111 封面"><strong>RPM&nbsp;111</strong><br><sub>2026&nbsp;Q3</sub></td>
-  </tr></tbody>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="116">Q4</th><th scope="col" width="116">Q3</th><th scope="col" width="116">Q2</th><th scope="col" width="116">Q1</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2026</th>
+    <td align="center" valign="middle"><img src="assets/routine-covers/missing.png" width="56" height="56" alt="RPM 112 · 未发布"><br><strong>112</strong><br><sub>未发布</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/rpm/111.jpg" width="56" height="56" alt="RPM 111 封面"><br><strong>111</strong></td>
+    <td align="center" valign="middle">&mdash;</td>
+    <td align="center" valign="middle">&mdash;</td>
+  </tr>
+</tbody>
 </table>
 
 </details>
@@ -530,14 +566,14 @@
 
 <table>
 <thead>
-  <tr><th scope="col" width="68">年份</th><th scope="col" width="152">Q4</th><th scope="col" width="152">Q3</th><th scope="col" width="152">Q2</th><th scope="col" width="152">Q1</th></tr>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="116">Q4</th><th scope="col" width="116">Q3</th><th scope="col" width="116">Q2</th><th scope="col" width="116">Q1</th></tr>
 </thead>
 <tbody>
   <tr>
     <th scope="row" valign="middle">2025</th>
-    <td nowrap valign="middle"><img src="assets/routine-covers/sprint/41.jpg" width="56" height="56" align="left" alt="SPRINT 41 封面"><strong>SPRINT&nbsp;41</strong><br><sub>2025&nbsp;Q4</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/sprint/40.jpg" width="56" height="56" align="left" alt="SPRINT 40 封面"><strong>SPRINT&nbsp;40</strong><br><sub>2025&nbsp;Q3</sub></td>
-    <td nowrap valign="middle"><img src="assets/routine-covers/sprint/39.jpg" width="56" height="56" align="left" alt="SPRINT 39 封面"><strong>SPRINT&nbsp;39</strong><br><sub>2025&nbsp;Q2</sub></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/sprint/41.jpg" width="56" height="56" alt="SPRINT 41 封面"><br><strong>41</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/sprint/40.jpg" width="56" height="56" alt="SPRINT 40 封面"><br><strong>40</strong></td>
+    <td align="center" valign="middle"><img src="assets/routine-covers/sprint/39.jpg" width="56" height="56" alt="SPRINT 39 封面"><br><strong>39</strong></td>
     <td align="center" valign="middle">&mdash;</td>
   </tr>
 </tbody>
@@ -545,7 +581,7 @@
 
 </details>
 
-发行季按原套路发布资料归类，各地区上线时间可能不同。BJ NINA 按 2018 年 9 月的官方抢先公开时间归为 Q3。[2026 Q3 发行资料](https://www.lesmills.com.au/news/instructors/2026/08/q3-26-release-highlights) · [2026 Q4 发行资料](https://www.lesmillsgroupfit.com/index.html) · [UNITED 特别版](https://www.lesmills.com/us/articles/q320-release) · [NINA 特别版](https://www.lesmills.com/articles/dance-likenina)
+发行季按原套路发布资料归类，各地区上线时间可能不同。BJ NINA 按 2018 年 9 月的官方抢先公开时间归为 Q3。[2026 Q3 发行资料](https://www.lesmills.com.au/news/instructors/2026/08/q3-26-release-highlights) · [2026 Q4 发行资料](https://www.lesmills.com/de/articles/les-mills-q4-26-release-highlights-whats-new) · [2026 Q4 配发公告](https://www.lesmills.com/jp/articles/q4-26-releases-highlights-by-jp-trainers-jp) · [UNITED 特别版](https://www.lesmills.com/us/articles/q320-release) · [NINA 特别版](https://www.lesmills.com/articles/dance-likenina)
 
 ## 快速开始
 

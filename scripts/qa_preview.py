@@ -26,10 +26,11 @@ from media_analysis import (SAMPLE_POSITIONS, alignment_module, extract_cues, ma
                             mismatched_rpm_parameters, original_peak_notice, probe, rpm_preview_rows,
                             timing_failure_detail, timing_windows, video_info)
 from qa_phone import (FONT_PATHS, PhonePreview, clock, cycling_reading, level_rgb, score_metadata,
-                      section_title, select_preview_tracks, sprint_phase, timeline_sample, video_position, wrapped_lines)
+                      section_title, select_preview_tracks, timeline_sample, video_position, wrapped_lines)
 from report_html import write_html
 from ssroutine import (MAGIC, MAX_PACKAGE, RejectAudioEdit, check_class_template_sources, consume, container_digest,
-                       grit_interval_proposals, read_class_template_document, read_manifest, require, validate_manifest,
+                       cycling_layout, grit_interval_proposals, read_class_template_document, read_manifest, require,
+                       validate_manifest,
                        verify_source_chapter_limits)
 from subtitle_check import inspect_screen_subtitles, read_frame, subtitle_summary
 
@@ -373,7 +374,7 @@ def measured_offsets(track):
     return {sample["position"]: sample["offsetMS"] for sample in track["windows"]}
 
 
-def video_seek_card(card, routine, pair, files, report, *, cycling_program=None):
+def video_seek_card(card, routine, pair, files, report, *, layout=None):
     picture = report.get("videoInfo")
     song, track = pair or (None, None)
     position = None
@@ -386,13 +387,12 @@ def video_seek_card(card, routine, pair, files, report, *, cycling_program=None)
         except (ValueError, OSError):
             add_issue(report, "video", "包内视频的抽查帧无法解码。")
             absent = "视频帧解码需复查"
-    cycling_layout = cycling_program in {"RPM", "SPRINT"}
     phone = PhonePreview(card, routine, section_title(song) if song else None,
-                         "Video" if cycling_layout else "视频", 0,
-                         frame=frame, unavailable_video=None if frame else absent, english=cycling_layout)
+                         "Video" if layout else "视频", 0,
+                         frame=frame, unavailable_video=None if frame else absent, english=bool(layout))
     if frame and position:
         if position.uses_music_clock and song.get("cues"):
-            phone.timeline(song["cues"], position.local_seconds, cycling_program=cycling_program)
+            phone.timeline(song["cues"], position.local_seconds, layout=layout)
         elif track and track["status"] == "review":
             phone.empty("音画对位需复核", "画面取自包内声明的章节")
         elif not track:
@@ -435,8 +435,7 @@ def video_seek_card(card, routine, pair, files, report, *, cycling_program=None)
     return position
 
 
-def action_timeline_card(card, routine, pair, video_pair, position, tracks, *, cycling_program=None):
-    cycling_layout = cycling_program in {"RPM", "SPRINT"}
+def action_timeline_card(card, routine, pair, video_pair, position, tracks, *, layout=None):
     if not pair:
         phone = PhonePreview(card, routine, None, "音乐", 0)
         phone.empty("本包未附动作时间线")
@@ -450,47 +449,46 @@ def action_timeline_card(card, routine, pair, video_pair, position, tracks, *, c
     rows = song["cues"]
     linked = pair == video_pair and position is not None and position.uses_music_clock
     at = position.local_seconds if linked else timeline_sample(song)
-    phone = PhonePreview(card, routine, section_title(song), "Music" if cycling_layout else "音乐", 0,
-                         english=cycling_layout)
-    focus = phone.timeline(rows, at, cycling_program=cycling_program)
+    phone = PhonePreview(card, routine, section_title(song), "Music" if layout else "音乐", 0,
+                         english=bool(layout))
+    focus = phone.timeline(rows, at, layout=layout)
     phone.transport(at, song["duration"])
     cue = rows[focus] if focus is not None else rows[0]
     card.text(511, 143, section_title(song), 24, ACCENT)
     card.text(511, 181, song.get("title") or song["section"], 40, limit=620)
-    clock_label = "Track" if cycling_layout else "小节内"
+    clock_label = "Track" if layout else "小节内"
     card.text(511, 253, f"{clock_label} {clock(at)}  /  {clock(song['duration'])}", 28)
     if linked:
-        card.text(511, 295, "Same time as the video preview" if cycling_layout else "与视频定位预览为同一时点",
+        card.text(511, 295, "Same time as the video preview" if layout else "与视频定位预览为同一时点",
                   23, SECONDARY)
     card.draw.rounded_rectangle((511, 353, 1135, 663), 15, fill=PANEL)
-    caption = (("Current cue" if focus is not None else "First cue") if cycling_layout
+    caption = (("Current cue" if focus is not None else "First cue") if layout
                else ("当前动作" if focus is not None else "首个动作"))
     card.text(535, 374, f"{caption}   {clock(cue['time'])}", 26, ACCENT)
     y = 432
-    for line in wrapped_lines(card.draw, cue["action"], card.font(26), 573, 3 if cycling_layout else 5):
+    for line in wrapped_lines(card.draw, cue["action"], card.font(26), 573, 3 if layout else 5):
         card.text(535, y, line, 26, limit=573)
         y += 33
-    if cycling_layout:
-        sprint = cycling_program == "SPRINT"
+    if layout:
+        sprint = layout == "load-tempo"
         columns, _ = cycling_reading(cue, sprint=sprint)
-        phase, phase_color = sprint_phase(cue) if sprint else (None, None)
-        columns["phase"] = phase
-        for x, label, key, width in ((535, "Load" if sprint else "Resistance", "resistance", 217),
-                                     (770, "Tempo" if sprint else "Pace", "pace", 202),
-                                     (984, "Phase" if sprint else "PI", "phase" if sprint else "intensity", 120)):
+        fields = ((535, "Load", "resistance", 216), (770, "Tempo", "pace", 330)) if sprint else (
+            (535, "Resistance", "resistance", 217), (770, "Pace", "pace", 202), (984, "PI", "intensity", 120))
+        for x, label, key, width in fields:
             card.text(x, 536, label, 19, SECONDARY)
-            card.text(x, 568, columns.get(key) or "—", 23, limit=width)
-        if color := phase_color or level_rgb(cue):
+            card.text(x, 568, columns.get(key) or "—", 23,
+                      ACCENT if label in {"Load", "PI"} and columns.get(key) else PRIMARY, limit=width)
+        if not sprint and (color := level_rgb(cue)):
             card.draw.rounded_rectangle((1118, 530, 1124, 603), 3, fill=color)
-    details = [f"Score p. {cue['page']}" if cycling_layout else f"原谱第 {cue['page']} 页"]
+    details = [f"Score p. {cue['page']}" if layout else f"原谱第 {cue['page']} 页"]
     if counts := score_metadata(cue.get("counts")):
-        details.append(counts if cycling_layout else f"{counts} 拍")
+        details.append(counts if layout else f"{counts} 拍")
     if repetitions := score_metadata(cue.get("repetitions")):
         details.append(f"REPS {repetitions}")
     card.text(535, 620, "  ·  ".join(details), 23, SECONDARY, 573)
     with_cues = sum(row["cueRows"] > 0 for row in tracks)
     total = sum(row["cueRows"] for row in tracks)
-    coverage = f"{with_cues} tracks · {total} cues" if cycling_layout else f"{with_cues} 首 · 共 {total} 条动作"
+    coverage = f"{with_cues} tracks · {total} cues" if layout else f"{with_cues} 首 · 共 {total} 条动作"
     card.text(511, 693, coverage, 24, SECONDARY)
     return at, cue["page"]
 
@@ -593,8 +591,8 @@ def screenshot_cards(manifest, files, report, font_path):
 
     video_pair, timeline_pair = select_preview_tracks(manifest["music"], tracks)
     video = preview_card(4, "视频定位")
-    cycling_program = manifest["program"]
-    position = video_seek_card(video, art, video_pair, files, report, cycling_program=cycling_program)
+    layout = cycling_layout(manifest)
+    position = video_seek_card(video, art, video_pair, files, report, layout=layout)
     decorate(video, 33, "video", reason_x=511)
     yield "04-video-seek.png", video.image
 
@@ -619,11 +617,10 @@ def screenshot_cards(manifest, files, report, font_path):
     decorate(timing, 85, "video", show_note=bool(delivery_display(manifest, report, "video")[1]["blockers"]))
     yield "05-timing.png", timing.image
 
-    cycling_layout = cycling_program in {"RPM", "SPRINT"}
-    cues = preview_card(6, "Action Timeline" if cycling_layout else "动作时间线")
+    cues = preview_card(6, "Action Timeline" if layout else "动作时间线")
     cue_position = action_timeline_card(cues, art, timeline_pair, video_pair, position, tracks,
-                                        cycling_program=cycling_program)
-    if not cycling_layout:
+                                        layout=layout)
+    if not layout:
         decorate(cues, 33, "timeline", reason_x=511)
     yield "06-action-timeline.png", cues.image
 

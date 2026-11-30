@@ -36,11 +36,12 @@ from score_evidence import export_score_pages, ocr_languages
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.7.12"
+VERSION = "1.7.13"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
 MAX_PDF_MIB = 64
+CYCLING_LAYOUT_FOR_PROGRAM = {"SPRINT": "load-tempo", "RPM": "resistance-pace-intensity"}
 AUDIO = {"aac", "aif", "aiff", "flac", "m4a", "mp3", "wav"}
 VIDEO = {"mp4", "m4v", "mov"}
 PICTURE = {"jpg", "jpeg", "png"}
@@ -888,12 +889,22 @@ def check_class_template_sources(path, templates, *, include_omissions=False, so
     return manual
 
 
+def cycling_layout(value):
+    if "cyclingLayout" not in value:
+        return CYCLING_LAYOUT_FOR_PROGRAM.get(value["program"])
+    declared = value["cyclingLayout"]
+    require(isinstance(declared, str) and declared in CYCLING_LAYOUT_FOR_PROGRAM.values(),
+            "Invalid cycling timeline layout")
+    return declared
+
+
 def validate_manifest(value):
     program, _, _ = read_identity(value)
     songs = value["music"]
     require(type(value["schemaVersion"]) is int and value["schemaVersion"] == 1
             and isinstance(songs, list) and 1 <= len(songs) <= 128, "Unsupported package manifest")
     validate_display_metadata(value)
+    cycling_layout(value)
     if "qualityNotes" in value:
         validate_quality_notes(value["qualityNotes"])
     validate_slots(program, songs)
@@ -1231,6 +1242,9 @@ def package(args, *, review=None, content=None):
     with tempfile.TemporaryDirectory(dir=destination, prefix=".ssroutine-") as directory:
         work = Path(directory)
         manifest = {"schemaVersion": 1, "program": program, "routine": routine, "revision": revision, "music": []}
+        layout = cycling_layout(config)
+        if layout:
+            manifest["cyclingLayout"] = layout
         for key in ("projectName", "routineName", "credit", "releaseDate", "qualityNotes"):
             if config.get(key) is not None:
                 manifest[key] = config[key]
@@ -1253,8 +1267,8 @@ def package(args, *, review=None, content=None):
             if artwork:
                 path = music_with_cover(path, work / f"music-{index}.{extension(path)}", artwork)
             row.update(asset=identity(path), duration=round(duration, 6))
-            if program in {"RPM", "SPRINT"} and row.get("cues"):
-                row["cues"] = [cycling_compatible_cue(cue, sprint=program == "SPRINT") for cue in row["cues"]]
+            if layout and row.get("cues"):
+                row["cues"] = [cycling_compatible_cue(cue, sprint=layout == "load-tempo") for cue in row["cues"]]
             if (chapter := row.get("chapter")) and chapter["evidence"] == "audioMatched":
                 row["chapter"] = {**chapter, "end": round(chapter["start"] + duration, 6)}
             validate_cues(row, content.source_pdf)

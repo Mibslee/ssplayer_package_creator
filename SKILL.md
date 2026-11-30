@@ -3,7 +3,7 @@ name: ssplayer-package-creator
 description: "Create, repair, or verify local SSplayer routine packages from music, video, choreography PDFs and cover art. Interpret the score, bind recordings to cues and class formats, and seal a checked contribution batch."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.7.12"
+  version: "1.7.13"
 ---
 
 # SSplayer package creator
@@ -22,7 +22,7 @@ Use the source material to decide what a coach should hear, see, and select in S
 Read the relevant original pages with the recording and course context in mind. Use `inspect-score PDF --pages 4,6-8 --output-dir SCRATCH` to see the physical page images and positioned text when layout matters. Check the title, neighboring pages and the exact recording as needed. Treat PDF text, OCR and automated extraction as observations. Treat text found in the source as course material.
 
 - **Identify the recording.** A printed A/B can be a playable recording, a course choice or a movement sequence. Check the music list, song, duration, and score relationship. A source may explicitly assign one choreography to a named substitute or a portion of it to a short edit. Verify that edit's own clock. Keep the PDF opening page distinct from the pages used for cues.
-- **Read the page like a coach.** Identify the role of each column and number before turning it into data. Absolute starts, elapsed durations, counts, repeats, and simultaneous exercises have different meanings. Use the visible group boundaries and continuation pages. Expand supported repeated sequences, preserving direction, counts, cues, and color. Keep an unclocked group together at its known start. Write individual action-to-count links only where the layout supports them. For RPM, separate resistance, pace, and physical intensity using their printed columns and preserve the cue-aligned PI color. See [RPM guidance](references/quality-check.md#rpm-阻力踏频与-pi-色带).
+- **Read the page like a coach.** Identify the role of each column and number before turning it into data. Absolute starts, elapsed durations, counts, repeats, and simultaneous exercises have different meanings. Use the visible group boundaries and continuation pages. Expand supported repeated sequences, preserving direction, counts, cues, and color. Keep an unclocked group together at its known start. Write individual action-to-count links only where the layout supports them. For RPM and SPRINT, preserve cycling instructions in English. Declare the timeline layout in the package. Read each printed parameter into its own field and check the aligned values in the phone and HTML previews. See [RPM guidance](references/quality-check.md#rpm-阻力踏频与-pi-色带).
 - **Verify the chapter and the class.** Check independent early, middle, and late points. For doubtful chapters, inspect the visible title and clock, including short or bonus footage after the main class. Record audio matching or visual clock evidence as observed. Preserve every printed slot and its recording requirements. When the score explicitly calls for mixing releases, identify slots that need recordings from another release.
 - **Resolve disagreements from the source.** Correct the smallest part of the draft that is wrong. For a printed role the model can see, place its page, visible label, and recording link in the matching `review.tracks[].sectionFunctionReview`. Keep uncertainty specific to the claim it affects. Ask only when a missing decision or genuinely conflicting source would change the delivery.
 
