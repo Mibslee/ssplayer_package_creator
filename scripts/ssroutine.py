@@ -33,10 +33,11 @@ from media_analysis import (alignment_module, audio_packet_hash, class_format_su
                             timing_failure_detail, timing_windows, unresolved_repeat_times, verify_video_conversion,
                             video_info, video_quality_samples)
 from score_evidence import export_score_pages, ocr_languages
+from sprint_score import sprint_source_mismatches
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.7.13"
+VERSION = "1.7.14"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -1168,6 +1169,16 @@ def inspect_review_sources(review, *, for_delivery=False):
             for (song, _), observation in zip(claimed, observations, strict=True):
                 mismatches = mismatched_rpm_parameters(observation["rows"], song["cues"])
                 require(not mismatches, f"{song['section']} · 阻力、踏频或 PI 无法对应原谱，请核对时间与物理页。")
+    if program == "SPRINT" and pdf_path:
+        timed = [(song, sorted({cue["page"] for cue in song["cues"]})) for song in songs if song.get("cues")]
+        if timed:
+            pages = sorted({page for _, pinned in timed for page in pinned})
+            _, observations, _ = extract_cues(pdf_path, [{**song, "pdfPages": pinned}
+                                                        for song, pinned in timed], page_numbers=pages)
+            for (song, _), observation in zip(timed, observations, strict=True):
+                if mismatches := sprint_source_mismatches(observation["rows"], song["cues"]):
+                    require(False, f"{song['section']} · 原谱可读的页码、时点、间歇、动作或骑行参数与审核不符："
+                                   + str(mismatches[:4]))
     verify_source_chapter_limits(pdf_path, songs, source_video)
     grit = grit_source_evidence(pdf_path, config["music"], routine) if pdf_path and program == "GRIT" else None
     checked_functions = section_function_checks(pdf_path, songs, grit)

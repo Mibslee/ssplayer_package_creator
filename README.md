@@ -759,6 +759,8 @@
 <details>
 <summary><strong>RPM</strong> · 1 套</summary>
 
+111 R4 按原谱补齐重复段的 PI 色带。
+
 <table>
 <thead>
   <tr><th scope="col" width="68">年份</th><th scope="colgroup" colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Q4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th scope="colgroup" colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Q3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th scope="colgroup" colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Q2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th scope="colgroup" colspan="2">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Q1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th></tr>
@@ -780,6 +782,8 @@
 
 <details>
 <summary><strong>SPRINT</strong> · 3 套</summary>
+
+39–41 R2 已按原谱复核 Intro、间歇、动作时点、Load 和 Tempo。
 
 <table>
 <thead>
@@ -823,7 +827,7 @@
 
 包内小节功能可用于选曲筛选和搜索。不同课时、替选、连续 A+B 与 Express 专用录音来自已核对的原谱，课型模板导入从 SSplayer 2.5.1（2611.25.2）起可用。质检图列出需要复核的课型和需要从其他套路补齐的录音。
 
-RPM 和 SPRINT 的动作时间线沿用原谱英文。RPM 单列 Resistance 和 Pace，并显示原版 PI 色带。SPRINT 按原谱显示 Position、Load 和 Tempo，在预览中标出 Work、Recovery 和 Setup。[单车制包说明](references/quality-check.md#sprint-间歇负荷与训练方式)
+RPM 和 SPRINT 的动作时间线沿用原谱英文。RPM 单列 Resistance 和 Pace，显示原谱 PI 色带。相邻同色动作连续显示，原谱留白仍留白。SPRINT 将 Intro、编号间歇和动作按时间纵向排列，Position、Load 和 Tempo 分列。[单车制包说明](references/quality-check.md#sprint-间歇负荷与训练方式)
 
 同功能、同顺序的课型沿用一致的名称。仍按每套原谱写入曲号、A/B 段、备选位置和版本要求，供 App 合并展示时按当前套路预填。
 

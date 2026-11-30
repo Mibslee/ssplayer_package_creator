@@ -6,7 +6,7 @@ from io import BytesIO
 from PIL import Image
 
 from delivery_policy import CHECK_NAMES
-from qa_phone import cycling_headers, cycling_reading, level_rgb, repeat_title
+from qa_phone import cycling_headers, cycling_reading, has_sprint_intro, level_rgb, repeat_title
 from ssroutine import cycling_layout
 from subtitle_check import subtitle_summary
 
@@ -41,8 +41,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}.cues{padding-left:22px
 .rpm-pace,.rpm-pi{overflow-wrap:anywhere}
 .rpm-cues .rpm-pi{position:relative;padding-right:15px}
 .rpm-cues .cycling-focus{color:var(--primary);font-weight:700}
-.rpm-pi span{position:absolute;right:5px;top:7px;bottom:7px;width:4px;border-radius:2px;
-border:1px solid #0003;background:var(--pi-color)}
+.rpm-pi span{position:absolute;right:5px;top:0;bottom:-1px;width:4px;background:var(--pi-color)}
 .rpm-block td{background:var(--page);font-size:.9em;font-weight:650;vertical-align:middle}
 .note{padding:12px 14px;border-radius:8px;background:#fff6e8;color:#773600;margin-bottom:9px}
 .note.blocked{background:#fff0f0;color:#91232b}.delivery{margin-top:12px;font-weight:700}
@@ -76,6 +75,8 @@ def card(label, value):
 def cycling_cue_table(cues, *, sprint=False):
     labels = [label for label, _ in cycling_headers(sprint)]
     entries = []
+    if sprint and has_sprint_intro(cues):
+        entries.append(f'<tr class="rpm-block"><td colspan="{len(labels)}">Intro</td></tr>')
     for cue in cues:
         if cue.get("block") is not None:
             title = repeat_title(cue, sprint=sprint, english=True)

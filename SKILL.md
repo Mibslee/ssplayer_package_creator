@@ -3,7 +3,7 @@ name: ssplayer-package-creator
 description: "Create, repair, or verify local SSplayer routine packages from music, video, choreography PDFs and cover art. Interpret the score, bind recordings to cues and class formats, and seal a checked contribution batch."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.7.13"
+  version: "1.7.14"
 ---
 
 # SSplayer package creator

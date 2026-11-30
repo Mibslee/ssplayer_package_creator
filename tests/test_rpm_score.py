@@ -4,12 +4,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from media_analysis import mismatched_rpm_parameters, rpm_preview_rows
-from qa_phone import PhonePreview, RED, cycling_reading
+from media_analysis import mismatched_rpm_parameters, rpm_preview_rows, rpm_repeat_parameter_rows
+from qa_phone import PhonePreview, RED, cycling_reading, level_rgb
 from qa_preview import Card
 from report_html import cycling_cue_table
 from rpm_score import read_rpm_rows
-from sprint_score import read_sprint_rows
+from sprint_score import read_sprint_rows, sprint_source_mismatches
 from ssroutine import cycling_compatible_cue, cycling_layout, validate_cues, validate_manifest
 
 
@@ -77,6 +77,35 @@ class RPMScoreTests(unittest.TestCase):
         self.assertEqual(mismatched_rpm_parameters(source, preview), [173])
         conflicting = [*source, {**source[0], "level": {"red": 1, "green": 0, "blue": 0}}]
         self.assertNotIn("level", rpm_preview_rows(conflicting, verified)[0])
+
+    def test_mid_block_repeat_only_carries_evidenced_colors_at_matching_row_times(self):
+        green = {"red": 0.0, "green": 0.65, "blue": 0.316}
+        yellow = {"red": 1.0, "green": 0.949, "blue": 0.0}
+        start = {"time": 104, "page": 12, "action": "RIDE EASY", "block": 2,
+                 "music": "V2 / When it’s said", "counts": "8x8",
+                 "cycling": {"intensity": "E"}, "level": green}
+        end = {"time": 180, "page": 12, "action": "RACING", "music": "(Drop)",
+               "counts": "8x8", "cycling": {"intensity": "M"}, "level": yellow}
+        transition = {"time": 210, "page": 12, "action": "TRANSITION to Ride Easy",
+                      "block": 3, "counts": "½x8", "level": green}
+        directive = {"time": 213, "page": 12, "action": "REPEAT Block 2",
+                     "music": "V3 / When it’s said", "counts": "8x8"}
+        source = [start, end, transition, directive]
+        cues = [transition, {**start, "time": 213, "music": directive["music"]}, {**end, "time": 289}]
+        self.assertEqual(rpm_repeat_parameter_rows(source, cues), {(12, 213): start, (12, 289): end})
+        self.assertEqual(mismatched_rpm_parameters(source, cues), [])
+        plain = [{key: value for key, value in row.items() if key not in {"level", "cycling"}} for row in cues]
+        hydrated = rpm_preview_rows(source, plain)
+        self.assertEqual([row["level"] for row in hydrated], [green, green, yellow])
+        self.assertEqual([row["time"] for row in hydrated], [210, 213, 289])
+        for field, value in (("time", 290), ("action", "STANDING CLIMB"), ("counts", "4x8"),
+                             ("page", 13)):
+            with self.subTest(field=field):
+                malformed = cues[:2] + [{**cues[2], field: value}]
+                self.assertEqual(rpm_repeat_parameter_rows(source, malformed), {})
+                self.assertNotEqual(mismatched_rpm_parameters(source, malformed), [])
+        self.assertEqual(rpm_repeat_parameter_rows(source[:-1], cues), {})
+        self.assertEqual(mismatched_rpm_parameters(source, cues[:2]+[{**cues[2], "level": green}]), [289])
 
     def test_optional_parameters_validate_and_render_without_color_guess(self):
         cue = {"time": 5, "page": 12, "action": "RIDE EASY", "repetitions": "",
@@ -184,3 +213,69 @@ class RPMScoreTests(unittest.TestCase):
                 self.assertEqual(len({positions[value][0][0] for value in first_fields.values()}), len(first_fields))
                 self.assertEqual(len(positions["—"]), len(first_fields))
                 self.assertFalse({"Time", "Position", "Load", "Tempo", "Resistance", "Pace", "PI"} & positions.keys())
+
+
+    def test_sprint_source_comparison_verifies_intro_position_and_columns_independently(self):
+        original = [
+            {"time": 5, "page": 8, "action": "SIT – Build", "cycling": {"resistance": "M–H"}},
+            {"time": 49, "page": 8, "block": 1, "action": "STAND 10secs",
+             "cycling": {"resistance": "M–H", "pace": "Power"}},
+            {"time": 60, "page": 8, "action": "SIT – ésecs", "cycling": {"pace": "Power"}},
+        ]
+        rows = [original[0],
+                {**original[1], "action": "STAND – 10secs", "coaching": "Keep the rhythm"},
+                {**original[2], "action": "SIT – 6secs", "cycling": {"resistance": "H", "pace": "Power"}}]
+        self.assertEqual(sprint_source_mismatches(original, rows), [])
+        self.assertEqual(sprint_source_mismatches(original, [{**rows[0], "block": 1}, *rows[1:]]),
+                         [(8, 5, "interval")])
+        for field, value, expected in (
+            ("time", 49.25, ["time"]), ("page", 9, ["time"]), ("block", 2, ["interval"]),
+            ("action", "SIT – 10secs", ["position"]), ("action", "STAND – 6secs", ["position"]),
+            ("cycling", {"resistance": "L", "pace": "Sprint", "intensity": "E"}, ["load", "tempo", "PI"]),
+        ):
+            with self.subTest(field=field, value=value):
+                changed = [rows[0], {**rows[1], field: value}, rows[2]]
+                self.assertEqual([reason for _, _, reason in sprint_source_mismatches(original, changed)], expected)
+
+    def test_sprint_intro_and_reviewed_notes_share_the_vertical_timeline(self):
+        rows = [
+            {"time": 5, "page": 8, "action": "SIT – Build"},
+            {"time": 49, "page": 8, "action": "STAND – 10secs", "block": 1, "coaching": "Keep the rhythm",
+             "cycling": {"resistance": "M–H", "pace": "Power"}},
+            {"time": 60, "page": 8, "action": "SIT – 10secs"},
+        ]
+        card = Card(None, None, None)
+        phone = PhonePreview(card, "SPRINT 41", "T1", "Video", 0, english=True)
+        y = {}
+        render_text = phone.text
+
+        def record(x, pos, value, *args, **kwargs):
+            y[value] = pos
+            render_text(x, pos, value, *args, **kwargs)
+
+        phone.text = record
+        phone.timeline(rows, 49, layout="load-tempo")
+        self.assertLess(y["Intro"], y["0:05"])
+        self.assertLess(y["0:05"], y["Interval 1"])
+        self.assertLess(y["Interval 1"], y["0:49"])
+        self.assertLess(y["0:49"], y["Keep the rhythm"])
+        self.assertLess(y["Keep the rhythm"], y["1:00"])
+        table = cycling_cue_table(rows, sprint=True)
+        self.assertIn(">Intro<", table)
+        self.assertIn("Keep the rhythm", table)
+        self.assertNotIn(">Intro<", cycling_cue_table(rows[1:], sprint=True))
+
+    def test_rpm_pi_band_connects_equal_colors_and_stops_at_printed_blank(self):
+        green = {"red": 0.0, "green": 0.65, "blue": 0.316}
+        yellow = {"red": 1.0, "green": 0.949, "blue": 0.0}
+        rows = [{"time": index * 10, "page": 12, "action": "RIDE EASY", **({"level": level} if level else {})}
+                for index, level in enumerate((green, green, None, yellow))]
+        card = Card(None, None, None)
+        phone = PhonePreview(card, "RPM 111", "T1", "Video", 0, english=True)
+        axis, start, row_height = phone.right - 6, phone.content_y, 41
+        phone.timeline(rows, 10, layout="resistance-pace-intensity")
+        pixels = card.image
+        self.assertEqual(pixels.getpixel((axis, start + row_height - 1)), level_rgb(rows[0]))
+        self.assertEqual(pixels.getpixel((axis, start + row_height)), level_rgb(rows[1]))
+        self.assertNotEqual(pixels.getpixel((axis, start + row_height * 2)), level_rgb(rows[1]))
+        self.assertEqual(pixels.getpixel((axis, start + row_height * 3)), level_rgb(rows[3]))

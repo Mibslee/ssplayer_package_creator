@@ -55,9 +55,16 @@ def active_row(rows, seconds):
 
 
 def repeat_title(row, *, sprint=False, english=False):
+    if sprint and row.get("block") is None:
+        return "Intro"
     title = f"{'Interval' if sprint else 'Block'} {row['block']}"
     repeat = "Repeat" if english else "重复"
     return f"{title} · {repeat} Block {row['repeatsBlock']}" if row.get("repeatsBlock") is not None else title
+
+
+def has_sprint_intro(rows):
+    return bool(rows and rows[0].get("block") is None
+                and next((row["block"] for row in rows if row.get("block") is not None), None) == 1)
 
 
 def score_metadata(value):
@@ -368,6 +375,8 @@ class PhonePreview:
         block = next((index for index in range(first, -1, -1) if rows[index].get("block") is not None), None)
         if block is not None and block < first:
             y = self.block_header(rows[block], y, sprint=sprint, english=True)
+        elif block is None and sprint and has_sprint_intro(rows):
+            y = self.block_header(rows[0], y, sprint=True, english=True)
         for index in range(first, len(rows)):
             row = rows[index]
             current = index == focus
@@ -377,7 +386,7 @@ class PhonePreview:
                 break
             if has_header:
                 y = self.block_header(row, y, sprint=sprint, english=True)
-            self.timeline_row_background(row, y, height, current, shows_level=not sprint)
+            self.timeline_row_background(row, y, height, current, shows_level=not sprint, connected_level=True)
             self.text(slots[0][1], y + 10, clock(row["time"]), 15, RED if current else MUTED)
             detail_y = y + 10
             for line in action:
@@ -411,7 +420,7 @@ class PhonePreview:
             first += 1
         return first
 
-    def timeline_row_background(self, row, y, height, current, *, shows_level=True):
+    def timeline_row_background(self, row, y, height, current, *, shows_level=True, connected_level=False):
         if current:
             self.draw.rounded_rectangle((self.left + 2, y, self.right - 2, y + height), 10, fill=HIGHLIGHT)
             self.draw.polygon([(self.left + 5, y + 14), (self.left + 5, y + 22), (self.left + 11, y + 18)],
@@ -419,7 +428,10 @@ class PhonePreview:
         else:
             self.draw.line((self.left + 13, y + height, self.right - 13, y + height), fill=SEPARATOR)
         if shows_level and (color := level_rgb(row)):
-            self.draw.rounded_rectangle((self.right - 8, y + 5, self.right - 4, y + height - 5), 2, fill=color)
+            if connected_level:
+                self.draw.rectangle((self.right - 8, y, self.right - 4, y + height - 1), fill=color)
+            else:
+                self.draw.rounded_rectangle((self.right - 8, y + 5, self.right - 4, y + height - 5), 2, fill=color)
 
     def block_header(self, row, y, *, sprint=False, english=False):
         self.text(self.left + 13, y + 7, repeat_title(row, sprint=sprint, english=english),

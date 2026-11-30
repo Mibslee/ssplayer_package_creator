@@ -43,21 +43,73 @@ def unresolved_repeat_times(rows):
     )]
 
 
-def rpm_parameter_rows(source_rows):
-    """Only an unambiguous physical page and clock supplies cycling fields."""
+def rpm_repeat_parameter_rows(source_rows, authored_rows):
+    """Find literal prior rows for an explicitly printed, fully aligned repeat."""
+    block_starts = {}
+    repeats = {}
+
+    def text(row, field):
+        return " ".join((row.get(field) or "").casefold().split())
+
+    def phrase(row):
+        # A repeated verse may advance from V2 to V3 with the same cue.
+        return re.sub(r"^([a-z]+)\d+(?=\s*/)", r"\1", text(row, "music"))
+
+    for index, marker in enumerate(source_rows):
+        if (block := marker.get("block")) is not None:
+            block_starts.setdefault(block, []).append(index)
+        directive = re.fullmatch(r"repeat block ([1-9]\d*)", text(marker, "action"))
+        if not directive or not text(marker, "counts") or not text(marker, "music"):
+            continue
+        starts = block_starts.get(int(directive[1]), ())
+        if len(starts) != 1 or starts[0] >= index:
+            continue
+        start = starts[0]
+        end = next((i for i in range(start + 1, index) if source_rows[i].get("block") is not None), index)
+        end_time = source_rows[index + 1]["time"] if index + 1 < len(source_rows) else math.inf
+        target = [row for row in authored_rows if marker["time"] <= row["time"] < end_time]
+        if not target or target[0]["time"] != marker["time"] or text(target[0], "music") != text(marker, "music"):
+            continue
+
+        # The score may restart from the middle of the source block. A unique
+        # suffix has to explain every authored row, including its own clock.
+        source = source_rows[end - len(target):end] if start + len(target) <= end else []
+        if not source or text(source[0], "counts") != text(marker, "counts") or phrase(source[0]) != phrase(marker):
+            continue
+        offset = marker["time"] - source[0]["time"]
+        if all(before["page"] == after["page"] == marker["page"]
+               and text(before, "action") == text(after, "action")
+               and text(before, "counts") == text(after, "counts")
+               and phrase(before) == phrase(after)
+               and abs(before["time"] + offset - after["time"]) < 1e-6
+               for before, after in zip(source, target, strict=True)):
+            repeats.update(((row["page"], row["time"]), original)
+                           for original, row in zip(source, target, strict=True))
+    return repeats
+
+
+def rpm_parameter_rows(source_rows, authored_rows=()):
+    """Use a physical row, or its proven source in a printed repeat."""
     result = {}
+
+    def parameters(row):
+        return {field: row[field] for field in ("cycling", "level") if row.get(field)}
+
     for row in source_rows:
         key = (row["page"], row["time"])
-        params = {field: row[field] for field in ("cycling", "level") if row.get(field)}
+        params = parameters(row)
         if key in result and result[key] != params:
             result[key] = None
         else:
             result[key] = params
+    for key, original in rpm_repeat_parameter_rows(source_rows, authored_rows).items():
+        if key not in result or result[key] == {}:
+            result[key] = result.get((original["page"], original["time"]))
     return result
 
 
 def mismatched_rpm_parameters(source_rows, authored_rows):
-    evidence = rpm_parameter_rows(source_rows)
+    evidence = rpm_parameter_rows(source_rows, authored_rows)
     mismatches = []
     for row in authored_rows:
         claimed = {field: row[field] for field in ("cycling", "level") if row.get(field)}
@@ -72,7 +124,7 @@ def mismatched_rpm_parameters(source_rows, authored_rows):
 
 def rpm_preview_rows(source_rows, packaged_rows):
     """Apply verified source details to old cues in memory, preserving their clock and action."""
-    evidence = rpm_parameter_rows(source_rows)
+    evidence = rpm_parameter_rows(source_rows, packaged_rows)
     return [dict(evidence.get((row["page"], row["time"])) or {}, **row) for row in packaged_rows]
 
 

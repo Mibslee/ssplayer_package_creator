@@ -32,6 +32,7 @@ from ssroutine import (MAGIC, MAX_PACKAGE, RejectAudioEdit, check_class_template
                        cycling_layout, grit_interval_proposals, read_class_template_document, read_manifest, require,
                        validate_manifest,
                        verify_source_chapter_limits)
+from sprint_score import sprint_source_mismatches
 from subtitle_check import inspect_screen_subtitles, read_frame, subtitle_summary
 
 SIZE = (1200, 810)
@@ -907,6 +908,10 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                         if mismatched := mismatched_action_counts(source["rows"], song["cues"]):
                             points = "、".join(clock(time) for time in mismatched[:4])
                             add_issue(report, "timeline", f"{song['section']} 的逐行动作拍数与原谱不符（{points}）。")
+                    if manifest["program"] == "SPRINT" and song.get("cues"):
+                        if mismatched := sprint_source_mismatches(source["rows"], song["cues"]):
+                            details = "、".join(f"p{page} {clock(time)} {field}" for page, time, field in mismatched[:5])
+                            add_issue(report, "timeline", f"{song['section']} 的原谱时点、间歇或动作参数不符（{details}）。")
                     if manifest["program"] == "RPM" and song.get("cues"):
                         if mismatched := mismatched_rpm_parameters(source["rows"], song["cues"]):
                             points = "、".join(clock(time) for time in mismatched[:4])

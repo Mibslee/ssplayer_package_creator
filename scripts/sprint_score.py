@@ -87,3 +87,60 @@ def read_sprint_rows(page, words, page_number, parse_time):
             cue["cycling"] = cycling
         rows.append(cue)
     return rows
+
+
+def sprint_source_mismatches(source_rows, authored_rows):
+    """Compare authored cues against independently readable source fields."""
+    authored = {(row["page"], row["time"]): row for row in authored_rows}
+    readings = {}
+    for row in source_rows:
+        readings.setdefault((row["page"], row["time"]), []).append(row)
+
+    def normalize(value):
+        return " ".join((value or "").casefold().split())
+
+    def action_tokens(value):
+        # Scanned tables can lose a dash or misread the value in “6secs”.
+        # Only a legible suffix can contradict the reviewed action duration.
+        return re.sub(r"\s*[-–—]+\s*", " ", normalize(value)).split()
+
+    def score_fields(cue):
+        parameters = dict(cue.get("cycling") or {})
+        for part in (cue.get("coaching") or "").split(" · "):
+            label, _, value = part.partition(" ")
+            if label.casefold() == "load" and _LOAD.fullmatch(value):
+                parameters.setdefault("resistance", value)
+            elif label.casefold() == "tempo" and value:
+                parameters.setdefault("pace", value)
+        return parameters
+
+    known = [copies[0] for copies in readings.values() if len(copies) == 1]
+    known.sort(key=lambda row: row["time"])
+    first_interval = next((row for row in known if row.get("block") is not None), None)
+    mismatches = []
+    for row in known:
+        page, time = row["page"], row["time"]
+        if (cue := authored.get((page, time))) is None:
+            mismatches.append((page, time, "time"))
+            continue
+        if (row.get("block") is not None and cue.get("block") != row.get("block")
+                or first_interval and first_interval.get("block") == 1 and time < first_interval["time"]
+                and cue.get("block") is not None):
+            mismatches.append((page, time, "interval"))
+        printed_action = action_tokens(row["action"])
+        reviewed_action = action_tokens(cue["action"])
+        bad_duration = bool(re.search(r"[^\W\d_]+secs?\b", row["action"], re.I))
+        if (printed_action != reviewed_action and (not printed_action or not reviewed_action
+                or printed_action[0] != reviewed_action[0]
+                or len(printed_action) > 1 and not bad_duration)):
+            mismatches.append((page, time, "position"))
+        fields = score_fields(cue)
+        for field, label in (("resistance", "load"), ("pace", "tempo"), ("intensity", "PI")):
+            printed = (row.get("cycling") or {}).get(field)
+            value = fields.get(field)
+            if field == "resistance":
+                printed = re.sub(r"\s*[-–—]\s*", "–", printed) if printed else None
+                value = re.sub(r"\s*[-–—]\s*", "–", value) if value else None
+            if (printed and normalize(value) != normalize(printed)) or field == "intensity" and value:
+                mismatches.append((page, time, label))
+    return mismatches
