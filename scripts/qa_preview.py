@@ -24,7 +24,7 @@ from grit_evidence import check_grit_section_function, grit_source_evidence
 from grit_intervals import validate_interval_review
 from media_analysis import (SAMPLE_POSITIONS, alignment_module, extract_cues, map_recordings, measure,
                             mismatched_rpm_parameters, original_peak_notice, probe, rpm_preview_rows,
-                            timing_failure_detail, timing_windows, video_info)
+                            recheck_visual_action_clock, timing_failure_detail, timing_windows, video_info)
 from qa_phone import (FONT_PATHS, PhonePreview, clock, cycling_reading, level_rgb, score_metadata,
                       section_title, select_preview_tracks, timeline_sample, video_position, wrapped_lines)
 from report_html import write_html
@@ -191,6 +191,10 @@ def inspect_tracks(manifest, paths, optional):
         except (ValueError, OSError):
             timing = {"status": "review", "windows": []}
         rows = len(song.get("cues") or [])
+        if timing["status"] == "visuallyConfirmed":
+            proof = recheck_visual_action_clock(song, path, optional["video"], alignment)
+            if proof:
+                timing["recoverableActionSeek"] = proof
         return {"section": song["section"], "variant": song["variant"], "title": song.get("title"),
                 "duration": song["duration"], "pdfPage": song.get("pdfPage")
                 or (song["cues"][0]["page"] if rows else None), "cueRows": rows,
@@ -609,8 +613,10 @@ def screenshot_cards(manifest, files, report, font_path):
             result = "保留音乐与原谱 · 未附可靠视频定位"
         elif row.get("supplementary") and not row["chapter"]:
             result = "收尾曲 · 仅音乐"
+        elif row.get("recoverableActionSeek"):
+            result = "可校准 · 待更新包内证据"
         elif row.get("visualClockSightings"):
-            result = "画面时钟已核实"
+            result = "视频章节已核实 · 动作仅供参照" if row["cueRows"] else "视频章节已核实"
         else:
             result = TIMING_STATES[row["status"]]
         timing_rows.append((section_title(row), values + " ms" if values else result))
@@ -751,6 +757,9 @@ def generate(args, *, sealed_copy=None, overview_only=False):
             add_condition(report, "video", f"{sections_for(missing_chapters)} 无可靠小节定位。可按整段视频观看。")
         if uncertain_chapters:
             add_condition(report, "video", f"{sections_for(uncertain_chapters)} 仅有近似或画面位置，音画时钟未对齐。")
+        if recoverable := [track for track in tracks if track.get("recoverableActionSeek")]:
+            add_issue(report, "video", f"{sections_for(recoverable)} 已复测到同钟，包仍只有章节定位。"
+                      "核对边界并补录音频校准后，动作可用于视频跳转。")
         if "cover" in optional and prominent_qr(optional["cover"].read_bytes()):
             add_issue(report, "contents", "套路封面主体包含二维码，须换成经确认的官方同版图。")
         for code, message in {
@@ -765,7 +774,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                       else f"{sections_for(missing_cues)} 未提供可用动作时间线。")
             add_source_limitation(report, "timeline", "no_timed_source", detail + "音乐仍可播放和排课。")
         for code, detail in (
-            ("visualClockSightings", "画面时钟已逐段核实。在视频备课中按画面定位。"),
+            ("visualClockSightings", "可以打开已核实的视频小节。动作时间仅供参照，点按动作无法跳转视频。"),
             ("sourceVariantWithoutVideo", "备选录音仅供音乐备课和排课，原教学视频无对应片段。"),
         ):
             if affected := [track for track in tracks if track.get(code)]:

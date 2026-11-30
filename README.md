@@ -569,7 +569,7 @@
 <details>
 <summary><strong>SPRINT</strong> · 3 套</summary>
 
-39–41 R2 已按原谱复核 Intro、间歇、动作时点、Load 和 Tempo。
+39、40 使用 R2，41 使用 R3。各套已按原谱复核 Intro、间歇、动作时点、Load 和 Tempo。41 R3 重新核验 T3、T5 的视频对位，已在 SSplayer 2.5.4 覆盖导入并测试点按动作跳转。
 
 <table>
 <thead>

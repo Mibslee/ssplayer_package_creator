@@ -28,16 +28,16 @@ from delivery_policy import class_recording_findings
 from grit_evidence import check_grit_section_function, grit_source_evidence
 from grit_intervals import parse_grit_intervals, validate_interval_review
 from media_analysis import (alignment_module, audio_packet_hash, class_format_suggestions,
-                            efficient_video, extract_cues, inspect_section_functions, locate_chapters,
+                            efficient_video, extract_cues, has_visual_action_chapter, inspect_section_functions, locate_chapters,
                             map_recordings, measure, mismatched_rpm_parameters, optimize_video, original_peak_notice, probe, run,
-                            timing_failure_detail, timing_windows, unresolved_repeat_times, verify_video_conversion,
+                            recheck_visual_action_clock, timing_failure_detail, timing_windows, unresolved_repeat_times, verify_video_conversion,
                             video_info, video_quality_samples)
 from score_evidence import export_score_pages, ocr_languages
 from sprint_score import sprint_source_mismatches
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.7.14"
+VERSION = "1.7.16"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -1065,7 +1065,8 @@ def verify_source_chapter_limits(path, songs, video):
 
 def chapter_preflight(songs, paths, video, video_duration):
     matches = [(song, path) for song, path in zip(songs, paths, strict=True)
-               if song.get("chapter", {}).get("evidence") == "audioMatched"]
+               if (song.get("chapter") or {}).get("evidence") == "audioMatched"
+               or has_visual_action_chapter(song)]
     if not matches:
         return []
     alignment = alignment_module()
@@ -1077,6 +1078,10 @@ def chapter_preflight(songs, paths, video, video_duration):
         start, end = chapter["start"], chapter["end"]
         if not 0 <= start < end <= video_duration + 0.05:
             return f"{label} · 音画章节超出视频时长。"
+        if has_visual_action_chapter(song):
+            if recheck_visual_action_clock(song, path, video, alignment):
+                return f"{label} · 已复测到同钟，包仍只有章节定位。核对边界并补录音频校准后再制作。"
+            return None
         try:
             evidence = timing_windows(song, path, video, alignment)
         except (ValueError, OSError) as error:
@@ -1696,9 +1701,14 @@ def check_review(args):
         songs, paths = [], []
         for song, record in zip(review["plan"]["music"], review["tracks"], strict=True):
             chapter = record.get("chapter") or {}
-            if chapter.get("approved") is True and chapter.get("evidence") == "audioMatched":
+            if chapter.get("approved") is not True:
+                continue
+            cues = record.get("cues") or {}
+            candidate = {**song, "duration": record["duration"], "chapter": chapter,
+                         "cues": cues.get("rows") if cues.get("approved") is True else None}
+            if chapter.get("evidence") == "audioMatched" or has_visual_action_chapter(candidate):
                 paths.append(same_source(song["file"], record["source"]))
-                songs.append({**song, "duration": record["duration"], "chapter": chapter})
+                songs.append(candidate)
         blockers.extend(chapter_preflight(songs, paths, video, review["video"]["duration"]))
     print(json.dumps({"readyToBuild": not blockers, "blockers": blockers}, ensure_ascii=False, indent=2))
     if blockers:

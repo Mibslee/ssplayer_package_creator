@@ -19,7 +19,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from delivery_policy import assess_delivery
-from media_analysis import optimize_video, picture_stream, stream_hashes, timed_text_packets, video_info
+from media_analysis import (optimize_video, picture_stream, recheck_visual_action_clock, stream_hashes,
+                            timed_text_packets, video_info)
 from qa_preview import inspect_loudness
 from ssroutine import chapter_preflight, digest, identity, package as build_package, read_manifest
 
@@ -297,6 +298,46 @@ class MediaPreflightTests(unittest.TestCase):
         self.assertIn("430.0 ms", messages[0])
         self.assertIn("T7", messages[1])
         self.assertIn("超出视频时长", messages[1])
+
+
+class VisualActionClockTests(unittest.TestCase):
+    def song(self):
+        return {"section": "T3", "variant": "standard", "duration": 177.19, "cues": [{"time": 10}],
+                "chapter": {"start": 583.07, "end": 760.16, "evidence": "visuallyConfirmed"}}
+
+    @patch("media_analysis.timing_windows", return_value={"status": "measured", "windows": []})
+    def test_recheck_proposes_audio_evidence_without_changing_the_package(self, timing):
+        song = self.song()
+        self.assertEqual(recheck_visual_action_clock(song, "music", "video", object())["status"], "measured")
+        proposed = timing.call_args.args[0]
+        self.assertEqual(proposed["chapter"]["evidence"], "audioMatched")
+        self.assertEqual(song["chapter"]["evidence"], "visuallyConfirmed")
+        self.assertEqual(proposed["chapter"]["start"], song["chapter"]["start"])
+        self.assertEqual(proposed["chapter"]["end"], song["chapter"]["end"])
+
+    @patch("media_analysis.timing_windows")
+    def test_recheck_skips_missing_actions_and_an_incompatible_chapter_duration(self, timing):
+        song = self.song()
+        self.assertIsNone(recheck_visual_action_clock({**song, "cues": []}, "music", "video", object()))
+        shortened = {**song, "chapter": {**song["chapter"], "end": 759.0}}
+        self.assertIsNone(recheck_visual_action_clock(shortened, "music", "video", object()))
+        timing.assert_not_called()
+
+    @patch("media_analysis.timing_windows", return_value={"status": "review"})
+    def test_unproved_clock_keeps_the_chapter_only(self, timing):
+        self.assertIsNone(recheck_visual_action_clock(self.song(), "music", "video", object()))
+        timing.assert_called_once()
+
+    @patch("ssroutine.alignment_module", return_value=object())
+    @patch("ssroutine.recheck_visual_action_clock")
+    def test_preflight_flags_only_the_recoverable_chapter(self, recheck, _):
+        song = self.song()
+        recheck.side_effect = [{"status": "measured"}, None]
+        messages = chapter_preflight([song, {**song, "section": "T5"}], ["music", "music-5"], "video", 800)
+        self.assertEqual(len(messages), 1)
+        self.assertIn("T3", messages[0])
+        self.assertIn("已复测到同钟", messages[0])
+
 
 
 if __name__ == "__main__":

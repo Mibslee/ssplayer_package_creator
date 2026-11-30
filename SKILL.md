@@ -3,7 +3,7 @@ name: ssplayer-package-creator
 description: "Create, repair, or verify local SSplayer routine packages from music, video, choreography PDFs and cover art. Interpret the score, bind recordings to cues and class formats, and seal a checked contribution batch."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.7.14"
+  version: "1.7.16"
 ---
 
 # SSplayer package creator
@@ -30,7 +30,7 @@ Use [the score review guide](references/quality-check.md#模型如何复核原�
 
 ## Verify, build and deliver
 
-- Run `check-review` before encoding and use its actual exit status. Use `--measure-video` for fresh alignment measurements. Record genuine source limits separately from contradictory recording, action, and class evidence. Continue independent routines while a specific one needs work.
+- Run `check-review` before encoding and use its actual exit status. Use `--measure-video` for fresh alignment measurements, including visually confirmed chapters with timed actions. When available, import the signed package in SSplayer and tap actions in different intervals to verify the video position. Record genuine source limits separately from contradictory recording, action, and class evidence. Continue independent routines while a specific one needs work.
 - Use `finish` for reviewed material and `--keep-going` for a batch. Preserve the audio packets, original dynamics, and selected video timing. Cover tag repairs use the confirmed artwork and leave the audio packets intact. Validate H.265, frame timing, audio/subtitle streams, and sampled quality. Apply an explicitly requested alternate video preset when relevant.
 - Open `qa_preview.py PACKAGE --strict` on blocked packages and repair the failing layer. Use `submit` or `finish --include-package` to reuse verified packages. Check existing encoders before restarting. See [local repairs](references/agent-setup.md#失败恢复与局部修订) and [subtitle evidence](references/agent-setup.md#字幕与交付范围).
 - Deliver one project folder with `套路资源包`, one 3×3 PNG per routine under `质检图`, and a single `<project>.ssfingerprints.json` covering the exact set. Reseal the complete selected set when updating a project. Read back the delivered checksums. Report which routines and checks passed, the material limitations, and any separate App verification.

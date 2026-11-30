@@ -110,6 +110,11 @@ def track_panel(track, song, has_video, *, layout=None):
     title = track["title"] or track["section"]
     status = STATES[track["status"]]
     needs_review = track["status"] == "review" or (has_video and track["chapter"] is None) or not track["decoded"]
+    if track.get("recoverableActionSeek"):
+        needs_review = True
+        status = "可校准 · 待更新包内证据"
+    elif track["status"] == "visuallyConfirmed" and track["cueRows"]:
+        status = "视频章节可打开 · 动作仅供参照"
     if not track["decoded"]:
         status = "解码待核对"
     rows = [("音乐时长", clock(track["duration"])),

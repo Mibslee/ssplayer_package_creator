@@ -421,12 +421,15 @@ def map_recordings(function, recordings):
         return list(pool.map(function, recordings))
 
 
-def decoded_window(path, start, seconds, *, band=(170, 1650), audio_stream=0):
+def decoded_window(path, start, seconds, *, band=(170, 1650), audio_stream=0, stereo_difference=False):
     import numpy as np
 
+    filters = f"highpass=f={band[0]},lowpass=f={band[1]}"
+    if stereo_difference:
+        filters = "pan=mono|c0=c0-c1," + filters
     data = run("ffmpeg", "-nostdin", "-v", "error", "-ss", f"{start:.6f}", "-i", str(path),
                "-t", f"{seconds:.6f}", "-map", f"0:a:{audio_stream}", "-ac", "1", "-ar", "4000", "-af",
-               f"highpass=f={band[0]},lowpass=f={band[1]}", "-f", "f32le", "-")
+               filters, "-f", "f32le", "-")
     return np.frombuffer(data, dtype="<f4").astype(np.float64)
 
 
@@ -579,17 +582,85 @@ def match_clock_on_stream(song, audio, video, alignment, *, audio_stream=0):
     return {"status": "review", "windows": windows}
 
 
+def stereo_difference_clock(song, audio, video, alignment, *, audio_stream=0):
+    """Verify six nonoverlapping stereo phrases under centered voiceover."""
+    start = song["chapter"]["start"]
+    duration = song["duration"]
+    width = min(8.0, duration * 0.08)
+    margin = 5.0
+    options = {"band": (45, 1700), "stereo_difference": True}
+    windows = []
+    for part in (.06, .16, .28, .37, .46, .58, .69, .80, .90):
+        time = duration * part
+        expected = start + time
+        search = min(expected, margin)
+        music = decoded_window(audio, time, width, **options)
+        picture = decoded_window(video, expected - search, width + 2 * search, audio_stream=audio_stream, **options)
+        if len(music) < 600 or len(picture) < len(music):
+            continue
+        try:
+            scores = alignment.normalized_waveform_correlation(picture, music)
+            peak = alignment.best_alignment_peak(scores, exclusion_frames=600)
+        except alignment.AlignmentError:
+            continue
+        offset = (peak.offset_frames / 4000 - search) * 1000
+        gap = peak.score_gap or 0.0
+        # Honor well-separated opposing evidence in any independent phrase.
+        if abs(offset) > 25 and peak.score >= .13 and gap >= .07:
+            return None
+        if abs(offset) <= 25 and peak.score >= .06 and gap >= .035:
+            windows.append({"position": part, "offsetMS": round(offset, 1),
+                            "correlation": round(peak.score, 4), "runnerUpGap": round(gap, 4)})
+    # Two independent phrases in every third and the existing 12ms voiceover
+    # drift gate protect against periodic beats and chapter changes.
+    if any(sum(min(2, int(row["position"] * 3)) == third for row in windows) < 2 for third in range(3)):
+        return None
+    offsets = [row["offsetMS"] for row in windows]
+    if max(offsets) - min(offsets) > 12 or sum(row["correlation"] >= .13 for row in windows) < 3:
+        return None
+    return {"status": "measured", "windows": windows, "method": "stereoDifference"}
+
+
 def timing_windows(song, audio, video, alignment):
     first = match_clock_on_stream(song, audio, video, alignment)
     if first["status"] != "review" or not Path(video).is_file():
         return first
     _, metadata = probe(Path(video), "video")
-    audio_count = sum(stream["codec_type"] == "audio" for stream in metadata["streams"])
-    for stream in range(1, audio_count):
+    streams = [stream for stream in metadata["streams"] if stream["codec_type"] == "audio"]
+    for stream in range(1, len(streams)):
         result = match_clock_on_stream(song, audio, video, alignment, audio_stream=stream)
         if result["status"] == "measured":
             return {**result, "videoAudioStream": stream}
+    if song["duration"] >= 100 and any(stream.get("channels") == 2 for stream in streams):
+        _, music = probe(Path(audio), "audio")
+        music_stream = next((stream for stream in music["streams"] if stream["codec_type"] == "audio"), None)
+        if music_stream and music_stream.get("channels") == 2:
+            for index, stream in enumerate(streams):
+                if stream.get("channels") == 2:
+                    result = stereo_difference_clock(song, audio, video, alignment, audio_stream=index)
+                    if result:
+                        return {**result, "videoAudioStream": index}
     return first
+
+
+def has_visual_action_chapter(song):
+    chapter = song.get("chapter") or {}
+    return chapter.get("evidence") == "visuallyConfirmed" and bool(song.get("cues"))
+
+
+def recheck_visual_action_clock(song, audio, video, alignment):
+    """See whether a chapter-only score can be calibrated without changing its evidence."""
+    if not has_visual_action_chapter(song):
+        return None
+    chapter = song["chapter"]
+    if abs(chapter["end"] - chapter["start"] - song["duration"]) > 0.25:
+        return None
+    proposed = {**song, "chapter": {**chapter, "evidence": "audioMatched"}}
+    try:
+        evidence = timing_windows(proposed, audio, video, alignment)
+    except (ValueError, OSError):
+        return None
+    return evidence if evidence["status"] == "measured" else None
 
 
 def timing_failure_detail(evidence):
