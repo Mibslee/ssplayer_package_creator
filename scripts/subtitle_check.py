@@ -31,11 +31,43 @@ def ocr_languages(executable):
     return tuple(language for language in PREFERRED_LANGUAGES if language in installed)
 
 
-def caption_text(executable, languages, frame):
+def normalized_heading(text):
+    return "".join(character for character in text.casefold() if character.isalnum())
+
+
+def caption_candidates(output, width, headings):
+    lines = defaultdict(list)
+    for row in csv.DictReader(StringIO(output), delimiter="\t"):
+        if row.get("level") != "5" or float(row["conf"]) < 68 or not row["text"].strip():
+            continue
+        left, word_width = int(row["left"]), int(row["width"])
+        lines[(row["block_num"], row["par_num"], row["line_num"])].append(
+            (row["text"].strip(), left, left + word_width))
+    detected = []
+    for words in lines.values():
+        sentence = " ".join(word[0] for word in words)
+        letters = [letter for letter in sentence if letter.isalpha()]
+        cjk = sum(unicodedata.east_asian_width(letter) in {"W", "F"} for letter in letters)
+        if cjk < 5 and (len(letters) < 12 or len(words) < 3):
+            continue
+        left, right = min(word[1] for word in words), max(word[2] for word in words)
+        centered = width * .36 <= (left + right) / 2 <= width * .64
+        labels = [normalized_heading(part) for part in sentence.split("/")]
+        known_exact = all(label in headings for label in labels)
+        known_combined = (len(labels) > 1 and all(label in headings for label in labels[:-1])
+                          and len(labels[-1]) >= 4
+                          and any(heading.startswith(labels[-1]) for heading in headings))
+        if not centered and (known_exact or known_combined):
+            continue
+        detected.append((sentence[:120], centered))
+    return detected
+
+
+def caption_text(executable, languages, frame, headings):
     width, height = frame.size
-    # Use the centered lower subtitle area. Keep full frames for visual review so
-    # captions elsewhere and text in languages absent from OCR can be checked.
-    region = frame.crop((width // 8, int(height * .60), width * 7 // 8, int(height * .98)))
+    # Preserve the horizontal context: cropping an overlay at the left edge
+    # can produce several distinct OCR strings from the same title.
+    region = frame.crop((0, int(height * .60), width, int(height * .98)))
     region = ImageOps.autocontrast(ImageOps.grayscale(region))
     region = region.resize((region.width * 2, region.height * 2), Image.Resampling.LANCZOS)
     data = BytesIO()
@@ -43,19 +75,7 @@ def caption_text(executable, languages, frame):
     output = subprocess.run((executable, "stdin", "stdout", "-l", "+".join(languages),
                              "--psm", "11", "tsv"), input=data.getvalue(), capture_output=True,
                             check=True, timeout=15).stdout.decode(errors="replace")
-    lines = defaultdict(list)
-    for row in csv.DictReader(StringIO(output), delimiter="\t"):
-        if row.get("level") != "5" or float(row["conf"]) < 68:
-            continue
-        lines[(row["block_num"], row["par_num"], row["line_num"])].append(row["text"].strip())
-    detected = []
-    for words in lines.values():
-        sentence = " ".join(words).strip()
-        letters = [letter for letter in sentence if letter.isalpha()]
-        cjk = sum(unicodedata.east_asian_width(letter) in {"W", "F"} for letter in letters)
-        if cjk >= 5 or (len(letters) >= 12 and len(words) >= 3):
-            detected.append(sentence[:120])
-    return detected
+    return caption_candidates(output, region.width, headings)
 
 
 def write_samples(samples, destination):
@@ -71,7 +91,7 @@ def write_samples(samples, destination):
     sheet.save(destination, format="JPEG", quality=92)
 
 
-def inspect_screen_subtitles(path, duration, sample_file=None, observation=None):
+def inspect_screen_subtitles(path, duration, sample_file=None, observation=None, *, section_names=()):
     executable = shutil.which("tesseract")
     try:
         languages = ocr_languages(executable) if observation is None else ()
@@ -79,6 +99,7 @@ def inspect_screen_subtitles(path, duration, sample_file=None, observation=None)
         languages = ()
     # Midpoints span the final file, including intros and unlocated tracks.
     positions = [duration * (index + .5) / SAMPLE_COUNT for index in range(SAMPLE_COUNT)]
+    headings = {normalized_heading(name) for name in section_names if name}
 
     def sample(seconds):
         try:
@@ -88,7 +109,7 @@ def inspect_screen_subtitles(path, duration, sample_file=None, observation=None)
         text = None
         if languages:
             try:
-                text = caption_text(executable, languages, frame)
+                text = caption_text(executable, languages, frame, headings)
             except (ValueError, OSError, subprocess.SubprocessError):
                 pass
         return seconds, frame, text
@@ -97,15 +118,16 @@ def inspect_screen_subtitles(path, duration, sample_file=None, observation=None)
     if samples and sample_file:
         write_samples(samples, Path(sample_file))
     reviewed = [text for _, _, text in samples if text is not None]
-    unique_lines = {line.casefold() for frame_lines in reviewed for line in frame_lines}
+    centered = [[line for line, is_centered in frame_lines if is_centered] for frame_lines in reviewed]
+    unique_lines = {normalized_heading(line) for frame_lines in centered for line in frame_lines}
     if observation and samples:
         result = "present" if observation == "present" else "notDetected"
         method = "visual"
-    elif len(unique_lines) >= 3 and sum(bool(lines) for lines in reviewed) >= 3:
+    elif len(unique_lines) >= 3 and sum(bool(lines) for lines in centered) >= 3:
         # Several different sentence-like lines in the subtitle region are
         # stronger evidence than an isolated title or fixed channel label.
         result, method = "present", "ocr"
-    elif unique_lines:
+    elif any(reviewed):
         result, method = "candidate", "ocr"
     elif len(reviewed) == SAMPLE_COUNT:
         result, method = "notDetected", "ocr"

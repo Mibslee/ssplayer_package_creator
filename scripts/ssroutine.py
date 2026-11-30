@@ -17,13 +17,14 @@ import sys
 import tempfile
 import unicodedata
 from collections import Counter
+from contextlib import closing
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 from time import perf_counter
 
 from cover_artwork import music_with_cover, prominent_qr
-from delivery_policy import class_recording_conditions
+from delivery_policy import class_recording_findings
 from grit_evidence import check_grit_section_function, grit_source_evidence
 from grit_intervals import parse_grit_intervals, validate_interval_review
 from media_analysis import (alignment_module, audio_packet_hash, class_format_suggestions,
@@ -35,7 +36,7 @@ from score_evidence import export_score_pages, ocr_languages
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.7.10"
+VERSION = "1.7.11"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -264,7 +265,7 @@ def select_cover(args):
         validate_confirmation(config)
     asset = set_cover_selection(config, args.cover)
     if confirmed:
-        config["identityConfirmation"] = confirmation_values(config)
+        config["identityConfirmation"].update(confirmation_values(config))
     if config is not document:
         if asset:
             document["cover"] = asset
@@ -332,7 +333,7 @@ def confirm_plan(args):
         set_cover_selection(config, args.cover)
     require(config.get("coverSelection"), "Confirm the artwork or use --without-cover.")
     selected_cover(config)
-    config["identityConfirmation"] = confirmation_values(config)
+    config["identityConfirmation"] = confirm_recording_plan(config)
     write_json(args.output, config)
     if args.remember_credit:
         save_default_credit(config["credit"] or "")
@@ -473,7 +474,7 @@ def plan(args):
     else:
         value["coverCandidates"] = list_cover_candidates(cover_images, value["music"], embedded, args.output)
     if args.project_name and args.routine_name and args.credit is not None and value.get("coverSelection"):
-        value["identityConfirmation"] = confirmation_values(value)
+        value["identityConfirmation"] = confirm_recording_plan(value)
     value["reviewSources"] = review
     value["musicWarnings"] = warnings
     write_json(args.output, value)
@@ -522,6 +523,7 @@ def analyze(args):
         return {**row, "file": path, "duration": duration, "source": identity(path)}
 
     audio = map_recordings(inspect_audio, songs)
+    validate_confirmed_recordings(config, audio)
     review = {"plan": config, "programRoutine": [config["program"], config["routine"]],
               "tracks": [{"source": row["source"], "duration": row["duration"], "selection": source_selection(row)}
                          for row in audio]}
@@ -602,6 +604,28 @@ def source_selection(song):
     return {key: song[key] for key in ("section", "variant", "catalogTrackID", "pdfPages") if key in song}
 
 
+def reviewed_recording_roster(config, reviewed):
+    return [
+        {
+            "selection": {key: song[key] for key in ("section", "variant", "catalogTrackID") if key in song},
+            "source": track["source"],
+        }
+        for song, track in zip(config["music"], reviewed, strict=True)
+    ]
+
+
+def validate_confirmed_recordings(config, reviewed):
+    confirmation = config.get("identityConfirmation") or {}
+    if "recordings" in confirmation:
+        require(confirmation["recordings"] == reviewed_recording_roster(config, reviewed),
+                "曲目清单与已确认计划不符。保留已确认的音乐；若交付范围有变，请重新确认原计划。")
+
+
+def confirm_recording_plan(config):
+    reviewed = [{"source": identity(Path(song["file"]).resolve(strict=True))} for song in config["music"]]
+    return {**confirmation_values(config), "recordings": reviewed_recording_roster(config, reviewed)}
+
+
 def confirmed_visual_clock(chapter, sightings, duration):
     """Accept distinct early, middle and late sightings of the printed video clock."""
     if not chapter or chapter.get("evidence") != "visuallyConfirmed" or not isinstance(sightings, list):
@@ -671,7 +695,9 @@ def confirmation_values(value):
 
 def validate_confirmation(value):
     if "identityConfirmation" in value:
-        require(value["identityConfirmation"] is not None and value["identityConfirmation"] == confirmation_values(value),
+        observed = value["identityConfirmation"]
+        require(isinstance(observed, dict)
+                and {key: item for key, item in observed.items() if key != "recordings"} == confirmation_values(value),
                 "Confirm project and routine names and the credit choice with confirm-plan before analysis or build.")
     else:
         validate_display_metadata(value)  # Existing review files remain usable.
@@ -744,6 +770,10 @@ def validate_class_templates(templates, pdf):
                 and type(minutes) is int and 5 <= minutes <= 180 and type(page) is int and 1 <= page <= pdf["pageCount"]
                 and isinstance(slots, list) and 1 <= len(slots) <= 64, "Invalid class template identity, duration, or source page.")
         keys.add(key)
+        if "selectionScope" in template:
+            require(template["selectionScope"] == "crossRelease"
+                    and ("跨套路" in name or re.search(r"\bcross[- ]release\b", name, re.I)),
+                    f"课型 {name} 的跨套路范围须在 App 中可见。")
         for slot in slots:
             numbers = slot["sectionNumbers"]
             edition = slot.get("requiredDurationMinutes")
@@ -803,6 +833,8 @@ def check_class_template_sources(path, templates, *, include_omissions=False, so
             original = expected[template["key"]]
             require(template["page"] in verified_pages[template["key"]]
                     and template["minutes"] == original["minutes"]
+                    and (not template.get("selectionScope")
+                         or template.get("selectionScope") == original.get("selectionScope"))
                     and list(map(rule, template["slots"])) == list(map(rule, original["slots"])),
                     f"{template['name']} · 课长、来源页或课型顺序与原谱不符。")
             continue
@@ -825,11 +857,15 @@ def check_class_template_sources(path, templates, *, include_omissions=False, so
             manual.append(f"{template['name']} · 原谱第 {template['page']} 页按来源课型核对曲目映射 · {references}")
             continue
         if not choices:
+            require(not template.get("selectionScope"),
+                    f"{template['name']} · 原谱第 {template['page']} 页未核实跨套路范围。")
             manual.append(f"{template['name']} · 原谱第 {template['page']} 页需人工核对课型。")
             continue
         template_rules = list(map(rule, template["slots"]))
         matching = [index for index, item in choices if not item.get("sourceReview")
-                    and item["minutes"] == template["minutes"] and list(map(rule, item["slots"])) == template_rules]
+                    and item["minutes"] == template["minutes"] and list(map(rule, item["slots"])) == template_rules
+                    and (not template.get("selectionScope")
+                         or item.get("selectionScope") == template["selectionScope"])]
         if not matching and any(item["minutes"] == template["minutes"] and item.get("sourceReview") for _, item in choices):
             raise ValueError(f"{template['name']} · 原谱第 {template['page']} 页有当前模板无法完整表达的组合选曲。")
         require(matching, f"{template['name']} · 课长、选曲顺序或指定版本与原谱第 {template['page']} 页不符。")
@@ -909,46 +945,105 @@ def validate_manifest(value):
                     and item.get("sectionFunction")
                     and item["variant"] in {"alternative", "bonus", "combo45Alternative", "combo45Bonus"},
                     "Only a reviewed alternate recording may omit its chapter")
-        rows = item.get("cues")
-        require(rows is None or (pdf and isinstance(rows, list) and 1 <= len(rows) <= 4096),
-                "Cues require a bounded source PDF")
-        previous = -1
-        previous_block, block_time = 0, None
-        known_blocks = set()
-        for cue in rows or []:
-            require(previous <= cue["time"] <= item["duration"] and cue["time"] >= 0 and
-                    type(cue["page"]) is int and 1 <= cue["page"] <= pdf["pageCount"] and
-                    cue["action"].strip(), f"Invalid cue for {item['section']}")
-            repeated = cue.get("repeatsBlock")
-            if (block := cue.get("block")) is not None:
-                require(type(block) is int and previous_block < block <= 128 and previous < cue["time"],
-                        f"Invalid block boundary for {item['section']}")
-                require(repeated is None or (type(repeated) is int and repeated in known_blocks),
-                        f"The repeat in {item['section']} must refer to an earlier marked block")
-                known_blocks.add(block)
-                previous_block, block_time = block, cue["time"]
-            else:
-                require(cue["time"] != block_time, f"Combine cues sharing a block's opening clock in {item['section']}")
-                require(repeated is None, f"Add the repeat reference only at the opening of {item['section']}'s block")
-            previous = cue["time"]
-            for key in ("action", "music", "counts", "repetitions", "coaching"):
-                if (text := cue.get(key)) is not None:
-                    require(valid_text(text, 4096), f"Invalid cue field for {item['section']}")
-            if (action_rows := cue.get("actionRows")) is not None:
-                counts = [line.strip() for line in (cue.get("counts") or "").splitlines() if line.strip()]
-                require(type(action_rows) is list and 0 < len(action_rows) == len(counts) <= 256,
-                        f"Invalid action counts for {item['section']}")
-                actions = cue["action"].splitlines()
-                previous_line = -1
-                for row, count in zip(action_rows, counts):
-                    require(type(row) is dict and type(row.get("actionLine")) is int
-                            and previous_line < row["actionLine"] < len(actions)
-                            and actions[row["actionLine"]].strip() and row.get("counts") == count,
-                            f"Action count does not match a source line in {item['section']}")
-                    previous_line = row["actionLine"]
-            if level := cue.get("level"):
-                require(all(0 <= level[channel] <= 1 for channel in ("red", "green", "blue")), "Invalid PDF level color")
+        validate_source_chapter_limit(item, video, pdf)
+        validate_cues(item, pdf)
     return assets
+
+
+def validate_cues(item, pdf):
+    rows = item.get("cues")
+    require(rows is None or (pdf and isinstance(rows, list) and 1 <= len(rows) <= 4096),
+            "Cues require a bounded source PDF")
+    previous = -1
+    previous_block, block_time = 0, None
+    known_blocks = set()
+    for cue in rows or []:
+        require(type(cue["time"]) in (int, float) and previous <= cue["time"] <= item["duration"] and cue["time"] >= 0 and
+                type(cue["page"]) is int and 1 <= cue["page"] <= pdf["pageCount"] and
+                isinstance(cue["action"], str) and cue["action"].strip(), f"Invalid cue for {item['section']}")
+        repeated = cue.get("repeatsBlock")
+        if (block := cue.get("block")) is not None:
+            require(type(block) is int and previous_block < block <= 128 and previous < cue["time"],
+                    f"Invalid block boundary for {item['section']}")
+            require(repeated is None or (type(repeated) is int and repeated in known_blocks),
+                    f"The repeat in {item['section']} must refer to an earlier marked block")
+            known_blocks.add(block)
+            previous_block, block_time = block, cue["time"]
+        else:
+            require(cue["time"] != block_time, f"Combine cues sharing a block's opening clock in {item['section']}")
+            require(repeated is None, f"Add the repeat reference only at the opening of {item['section']}'s block")
+        previous = cue["time"]
+        for key in ("action", "music", "counts", "repetitions", "coaching"):
+            if (text := cue.get(key)) is not None:
+                require(valid_text(text, 4096), f"Invalid cue field for {item['section']}")
+        if (action_rows := cue.get("actionRows")) is not None:
+            counts = [line.strip() for line in (cue.get("counts") or "").splitlines() if line.strip()]
+            require(type(action_rows) is list and 0 < len(action_rows) == len(counts) <= 256,
+                    f"Invalid action counts for {item['section']}")
+            actions = cue["action"].splitlines()
+            previous_line = -1
+            for row, count in zip(action_rows, counts):
+                require(type(row) is dict and type(row.get("actionLine")) is int
+                        and previous_line < row["actionLine"] < len(actions)
+                        and actions[row["actionLine"]].strip() and row.get("counts") == count,
+                        f"Action count does not match a source line in {item['section']}")
+                previous_line = row["actionLine"]
+        if level := cue.get("level"):
+            require(all(0 <= level[channel] <= 1 for channel in ("red", "green", "blue")), "Invalid PDF level color")
+
+def validate_source_chapter_limit(song, video, pdf):
+    if "sourceWithoutChapter" not in song:
+        return
+    evidence = song["sourceWithoutChapter"]
+    label = song["section"]
+    require(type(evidence) is dict and video and pdf and not song.get("chapter")
+            and type(evidence.get("pdfPage")) is int and 1 <= evidence["pdfPage"] <= pdf["pageCount"]
+            and song.get("sectionFunction", {}).get("page") == evidence["pdfPage"],
+            f"{label} · 无定位说明须对应原谱功能页，且不能与视频定位并存。")
+    fields = {"reason", "pdfPage"}
+    if evidence.get("reason") == "videoTailTooShort":
+        require(set(evidence) == fields | {"referenceSection"} and song["variant"] == "standard"
+                and isinstance(evidence.get("referenceSection"), str)
+                and re.fullmatch(r"T[1-9][0-9]{0,2}", evidence["referenceSection"])
+                and re.fullmatch(r"T[1-9][0-9]{0,2}", label)
+                and int(label[1:]) == int(evidence["referenceSection"][1:]) + 1,
+                f"{label} · 片尾不足须以相邻正曲为时间依据。")
+    else:
+        require(set(evidence) == fields and evidence.get("reason") == "supplementaryOutro"
+                and song["variant"] in {"standard", "outro"}
+                and song["sectionFunction"]["name"].casefold() == "outro" and bool(song.get("title")),
+                f"{label} · 仅接受原谱明确列出的附加收尾曲。")
+
+
+def verify_source_chapter_limits(path, songs, video):
+    marked = [(index, song) for index, song in enumerate(songs) if song.get("sourceWithoutChapter")]
+    if not marked:
+        return
+    import pypdfium2
+
+    def words(value):
+        return " ".join(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", value).casefold()))
+
+    if hasattr(path, "seek"):
+        path.seek(0)
+    with pypdfium2.PdfDocument(path) as pdf:
+        for index, song in marked:
+            evidence = song["sourceWithoutChapter"]
+            with closing(pdf[evidence["pdfPage"] - 1]) as page, closing(page.get_textpage()) as text_page:
+                source_text = words(text_page.get_text_bounded())
+            if evidence["reason"] == "supplementaryOutro":
+                title = words(song["title"])
+                require(index == len(songs) - 1 and re.search(rf"\boutro\b.{{0,90}}\b{re.escape(title)}\b", source_text),
+                        f"{song['section']} · 原谱未证实该附加收尾曲。")
+            else:
+                earlier = songs[index - 1] if index else {}
+                chapter = earlier.get("chapter") or {}
+                function = words(song["sectionFunction"]["name"])
+                require(earlier.get("section") == evidence["referenceSection"] and earlier.get("variant") == "standard"
+                        and chapter.get("evidence") == "audioMatched" and 0 < chapter["end"] <= video["duration"]
+                        and video["duration"] - chapter["end"] + 0.25 < song["duration"]
+                        and re.search(rf"\b0*{song['section'][1:]} {re.escape(function)}\b", source_text),
+                        f"{song['section']} · 未证实该正曲片尾不足，或原谱功能页与曲目不符。")
 
 
 def chapter_preflight(songs, paths, video, video_duration):
@@ -980,13 +1075,49 @@ def chapter_preflight(songs, paths, video, video_duration):
 @dataclass(frozen=True)
 class ReviewedContent:
     identity: tuple
-    timelines: list
+    songs: list
     source_pdf: dict | None
     pdf_path: Path | None
-    functions: list
     manual_functions: list
     templates: list
     cover: dict | None
+
+
+def reviewed_song(song, findings, pdf, video):
+    row = {key: song[key] for key in ("section", "variant", "catalogTrackID", "title", "pdfPage") if key in song}
+    row["duration"] = findings["duration"]
+    require(type(row["duration"]) in (int, float) and 0 < row["duration"] <= 43200, "Invalid music duration")
+    if "pdfPage" not in row and findings.get("pdfOpeningPage") is not None:
+        row["pdfPage"] = findings["pdfOpeningPage"]
+    if (page := row.get("pdfPage")) is not None:
+        require(pdf and type(page) is int and 1 <= page <= pdf["pageCount"],
+                f"Invalid original PDF opening page for {row['section']}")
+    if (edition := findings.get("classEdition")) and edition.get("approved") is True:
+        row["classDurationMinutes"] = edition["minutes"]
+        require(type(edition["minutes"]) is int and 5 <= edition["minutes"] <= 180, "Invalid recording edition.")
+    if (chapter := findings.get("chapter")) and chapter.get("approved") is True:
+        row["chapter"] = {key: chapter[key] for key in ("start", "end", "evidence")}
+        require(video and 0 <= chapter["start"] < chapter["end"] <= video["duration"] + 0.05
+                and chapter["evidence"] in {"audioMatched", "visuallyConfirmed", "approximate"},
+                f"{row['section']} · 音画章节超出视频时长或未经核实。")
+        if chapter["evidence"] == "audioMatched":
+            row["chapter"]["end"] = round(chapter["start"] + row["duration"], 6)
+        elif confirmed_visual_clock(chapter, findings.get("visualClockSightings"), row["duration"]):
+            row["visualClockSightings"] = findings["visualClockSightings"]
+    if audio_only_score_variant(song, findings):
+        row["sourceVariantWithoutVideo"] = True
+    if "sourceWithoutChapter" in findings:
+        row["sourceWithoutChapter"] = findings["sourceWithoutChapter"]
+    if timeline := approved_timeline(song, findings):
+        row["cues"] = timeline
+    if function := approved_section_function(song, findings, pdf):
+        row["sectionFunction"] = function
+        if evidence := findings.get("sectionFunctionReview"):
+            validate_section_function_review(evidence, function, song["section"])
+            row["sectionFunctionReview"] = evidence
+    validate_source_chapter_limit(row, video, pdf)
+    validate_cues(row, pdf)
+    return row
 
 
 def inspect_review_sources(review, *, for_delivery=False):
@@ -995,28 +1126,25 @@ def inspect_review_sources(review, *, for_delivery=False):
     require((program, routine) == author_identity(program, routine),
             "Use canonical project and routine identifiers in the plan.")
     validate_confirmation(config)
+    validate_display_metadata(config)
+    if "qualityNotes" in config:
+        validate_quality_notes(config["qualityNotes"])
     require(len(config["music"]) == len(review["tracks"]), "Review does not cover every music file")
+    validate_confirmed_recordings(config, review["tracks"])
     validate_slots(program, config["music"])
     require(review.get("programRoutine", [program, routine]) == [program, routine],
             "Project or routine changed. Update the plan and run analyze again.")
     for song, findings in zip(config["music"], review["tracks"]):
         require(findings.get("selection", source_selection(song)) == source_selection(song),
                 f"Section, variant, catalogue slot or cue pages changed for {song['section']}. Run analyze again.")
-    timelines = [approved_timeline(song, findings) for song, findings in zip(config["music"], review["tracks"])]
     source_pdf = review["pdf"] if config.get("pdf") else None
-    functions = [approved_section_function(song, findings, source_pdf)
-                 for song, findings in zip(config["music"], review["tracks"])]
+    source_video = review["video"] if config.get("video") else None
     pdf_path = same_source(checked_pdf_path(config["pdf"]), source_pdf["source"]) if source_pdf else None
-    declared_sections = []
-    for song, findings, function in zip(config["music"], review["tracks"], functions, strict=True):
-        if function:
-            entry = {**song, "sectionFunction": function}
-            if evidence := findings.get("sectionFunctionReview"):
-                validate_section_function_review(evidence, function, song["section"])
-                entry["sectionFunctionReview"] = evidence
-            declared_sections.append(entry)
+    songs = [reviewed_song(song, findings, source_pdf, source_video)
+             for song, findings in zip(config["music"], review["tracks"], strict=True)]
+    verify_source_chapter_limits(pdf_path, songs, source_video)
     grit = grit_source_evidence(pdf_path, config["music"], routine) if pdf_path and program == "GRIT" else None
-    checked_functions = section_function_checks(pdf_path, declared_sections, grit)
+    checked_functions = section_function_checks(pdf_path, songs, grit)
     manual_functions = require_matching_section_functions(checked_functions)
     approved_templates = [item for item in review.get("classTemplates", []) if item.get("approved") is True]
     require(not any(item.get("sourceReview") for item in approved_templates),
@@ -1027,20 +1155,12 @@ def inspect_review_sources(review, *, for_delivery=False):
     format_notes = check_class_template_sources(pdf_path, templates, include_omissions=for_delivery,
                                                 source_evidence=grit) if pdf_path else []
     if for_delivery:
-        songs = []
-        for song, findings, function in zip(config["music"], review["tracks"], functions, strict=True):
-            entry = {**song, "duration": findings["duration"]}
-            if "pdfPage" not in entry and findings.get("pdfOpeningPage") is not None:
-                entry["pdfPage"] = findings["pdfOpeningPage"]
-            if function is not None:
-                entry["sectionFunction"] = function
-            if (edition := findings.get("classEdition")) and edition.get("approved") is True:
-                entry["classDurationMinutes"] = edition["minutes"]
-            songs.append(entry)
-        recording_notes = [note for template in templates for note in class_recording_conditions(template, songs)]
+        recording_notes = [note for template in templates for note in class_recording_findings(
+            template, songs, cross_release_verified=template.get("selectionScope") == "crossRelease")[0]]
         source_notes = manual_functions + format_notes + recording_notes
-        untimed = [index for index, (timeline, track) in enumerate(zip(timelines, review["tracks"], strict=True))
-                   if not timeline and track.get("supplementary") is not True]
+        untimed = [index for index, (song, track) in enumerate(zip(songs, review["tracks"], strict=True))
+                   if not song.get("cues") and track.get("supplementary") is not True
+                   and (song.get("sourceWithoutChapter") or {}).get("reason") != "supplementaryOutro"]
         if pdf_path and untimed and not source_notes:
             _, proposals, _ = extract_cues(pdf_path, songs)
             source_notes.extend(f"{songs[index]['section']} · 原谱无法证明这首没有动作计时，需回看动作页与续页。"
@@ -1049,8 +1169,8 @@ def inspect_review_sources(review, *, for_delivery=False):
     cover = selected_cover(config)
     if cover:
         require(review.get("cover") == cover, "Review no longer matches the confirmed cover image.")
-    return ReviewedContent((program, routine, revision), timelines, source_pdf, pdf_path,
-                           functions, manual_functions, templates, cover)
+    return ReviewedContent((program, routine, revision), songs, source_pdf, pdf_path,
+                           manual_functions, templates, cover)
 
 
 def package(args, *, review=None, content=None):
@@ -1084,41 +1204,26 @@ def package(args, *, review=None, content=None):
         preflight_problems = []
         video_quality = None
         preflight_seconds = 0.0
-        print(f"{name} · 检查并保留 {len(content.timelines)} 首原始音乐", file=sys.stderr, flush=True)
+        print(f"{name} · 检查并保留 {len(content.songs)} 首原始音乐", file=sys.stderr, flush=True)
 
         artwork = same_source(config["cover"], content.cover) if content.cover else None
 
         def prepare_audio(item):
-            index, (song, findings, timeline, function) = item
+            index, (song, findings, projected) = item
             path = same_source(song["file"], findings["source"])
             lufs, peak = measure(path)
             duration, _ = probe(path, "audio")
             levels = {"inputLUFS": lufs, "outputLUFS": lufs, "truePeakDBTP": peak, "gainDB": 0}
-            row = {key: song[key] for key in ("section", "variant", "catalogTrackID", "title", "pdfPage") if key in song}
-            if "pdfPage" not in row and findings.get("pdfOpeningPage") is not None:
-                row["pdfPage"] = findings["pdfOpeningPage"]
+            row = dict(projected)
             if artwork:
                 path = music_with_cover(path, work / f"music-{index}.{extension(path)}", artwork)
             row.update(asset=identity(path), duration=round(duration, 6))
-            if (edition := findings.get("classEdition")) and edition.get("approved") is True:
-                row["classDurationMinutes"] = edition["minutes"]
-            if (chapter := findings.get("chapter")) and chapter.get("approved") is True:
-                row["chapter"] = {key: chapter[key] for key in ("start", "end", "evidence")}
-                if chapter["evidence"] == "audioMatched":
-                    row["chapter"]["end"] = round(chapter["start"] + duration, 6)
-                elif confirmed_visual_clock(chapter, findings.get("visualClockSightings"), duration):
-                    row["visualClockSightings"] = findings["visualClockSightings"]
-            if audio_only_score_variant(song, findings):
-                row["sourceVariantWithoutVideo"] = True
-            if timeline:
-                row["cues"] = timeline
-            if function:
-                row["sectionFunction"] = function
-                if evidence := findings.get("sectionFunctionReview"):
-                    row["sectionFunctionReview"] = evidence
+            if (chapter := row.get("chapter")) and chapter["evidence"] == "audioMatched":
+                row["chapter"] = {**chapter, "end": round(chapter["start"] + duration, 6)}
+            validate_cues(row, content.source_pdf)
             return path, row, levels
 
-        tracks = zip(config["music"], review["tracks"], content.timelines, content.functions, strict=True)
+        tracks = zip(config["music"], review["tracks"], content.songs, strict=True)
         for path, song, levels in map_recordings(prepare_audio, enumerate(tracks)):
             files.append(path)
             manifest["music"].append(song)
@@ -1130,6 +1235,7 @@ def package(args, *, review=None, content=None):
         if config.get("video"):
             path = same_source(config["video"], review["video"]["source"])
             original_picture = video_info(path)
+            verify_source_chapter_limits(content.pdf_path, manifest["music"], original_picture)
             print(f"{name} · 编码前复测各小节音画时钟", file=sys.stderr, flush=True)
             check_started = perf_counter()
             preflight_problems.extend(chapter_preflight(manifest["music"], files, path, original_picture["duration"]))
@@ -1245,7 +1351,8 @@ def verify(path, *, manual_functions=None):
         assets = validate_manifest(manifest)
         template_asset = manifest.get("classTemplatesFile")
         checks_functions = manual_functions is None and any(item.get("sectionFunction") for item in manifest["music"])
-        pdf_asset = manifest["pdf"]["asset"] if checks_functions or template_asset else None
+        has_chapter_limits = any(song.get("sourceWithoutChapter") for song in manifest["music"])
+        pdf_asset = manifest["pdf"]["asset"] if checks_functions or template_asset or has_chapter_limits else None
         for asset in assets:
             mirror = pdf if asset is pdf_asset else class_file if asset is template_asset else None
             consume(stream, asset, package_digest=package_digest, mirror=mirror)
@@ -1255,6 +1362,7 @@ def verify(path, *, manual_functions=None):
             class_file.seek(0)
             templates = read_class_template_document(class_file, manifest["pdf"])
         if pdf_asset is not None:
+            verify_source_chapter_limits(pdf, manifest["music"], manifest.get("video"))
             pdf.seek(0)
             grit = grit_source_evidence(pdf, manifest["music"], manifest["routine"]) if manifest["program"] == "GRIT" else None
             pdf.seek(0)
@@ -1410,7 +1518,15 @@ def doctor():
     for name in ("ffmpeg", "ffprobe"):
         require(shutil.which(name), f"Install {name} and add it to the agent terminal's PATH")
     alignment_module()
-    print(json.dumps({"version": VERSION, "python": sys.version.split()[0], "numpy": numpy.__version__,
+    root = Path(__file__).resolve().parents[1]
+    fingerprints = hashlib.sha256()
+    files = [root / "SKILL.md", root / "requirements.txt", *root.glob("scripts/*.py"),
+             *root.glob("references/*.md")]
+    for path in sorted(files):
+        fingerprints.update(path.relative_to(root).as_posix().encode("utf-8") + b"\0")
+        fingerprints.update(hashlib.sha256(path.read_bytes()).digest())
+    print(json.dumps({"version": VERSION, "implementationSHA256": fingerprints.hexdigest(),
+                      "python": sys.version.split()[0], "numpy": numpy.__version__,
                       "pdfplumber": pdfplumber.__version__,
                       "ocr": bool(shutil.which("tesseract")), "ocrLanguages": ocr_languages(),
                       "screenSubtitleOCR": bool(shutil.which("tesseract"))}))
@@ -1463,11 +1579,12 @@ def review_problems(review, *, source_limited=False):
             problems.append("未选视频。若原始资料确实没有，请先确认课程的交付范围。")
     for song, record in zip(plan["music"], review["tracks"], strict=True):
         section = song["section"] if song["variant"] == "standard" else f"{song['section']} ({song['variant']})"
-        supplement = record.get("supplementary") is True
+        source_limit = record.get("sourceWithoutChapter") or {}
+        supplement = record.get("supplementary") is True or source_limit.get("reason") == "supplementaryOutro"
         chapter = record.get("chapter") or {}
         video_clock = chapter.get("approved") is True and (chapter.get("evidence") == "audioMatched"
             or confirmed_visual_clock(chapter, record.get("visualClockSightings"), record["duration"]))
-        if video and not supplement and not audio_only_score_variant(song, record) and not video_clock:
+        if video and not supplement and not source_limit and not audio_only_score_variant(song, record) and not video_clock:
             problems.append(f"{section} · 教学视频的曲内时钟未核实。")
         if pdf and (record.get("sectionFunction") or {}).get("approved") is not True:
             problems.append(f"{section} · 尚未核实小节功能。")
