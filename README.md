@@ -6,7 +6,7 @@
 
 ## 已完成资源包
 
-截至 **2026-11-30**，收录 **10 个项目**。
+截至 **2026-11-30**，收录 **11 个项目**。
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
@@ -20,7 +20,8 @@
 | DANCE | **1** | 13 | — |
 | GRIT | **1** | 57 | — |
 | RPM | **1** | 111 | — |
-| **合计** | **201** | | |
+| SPRINT | **3** | 39–41 | — |
+| **合计** | **204** | | |
 
 展开项目，按发行年份与季度浏览。标为「暂缺」的套路尚未收录。
 
@@ -524,6 +525,26 @@
 
 </details>
 
+<details>
+<summary><strong>SPRINT</strong> · 3 套</summary>
+
+<table>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="152">Q4</th><th scope="col" width="152">Q3</th><th scope="col" width="152">Q2</th><th scope="col" width="152">Q1</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2025</th>
+    <td nowrap valign="middle"><img src="assets/routine-covers/sprint/41.jpg" width="56" height="56" align="left" alt="SPRINT 41 封面"><strong>SPRINT&nbsp;41</strong><br><sub>2025&nbsp;Q4</sub></td>
+    <td nowrap valign="middle"><img src="assets/routine-covers/sprint/40.jpg" width="56" height="56" align="left" alt="SPRINT 40 封面"><strong>SPRINT&nbsp;40</strong><br><sub>2025&nbsp;Q3</sub></td>
+    <td nowrap valign="middle"><img src="assets/routine-covers/sprint/39.jpg" width="56" height="56" align="left" alt="SPRINT 39 封面"><strong>SPRINT&nbsp;39</strong><br><sub>2025&nbsp;Q2</sub></td>
+    <td align="center" valign="middle">&mdash;</td>
+  </tr>
+</tbody>
+</table>
+
+</details>
+
 发行季按原套路发布资料归类，各地区上线时间可能不同。BJ NINA 按 2018 年 9 月的官方抢先公开时间归为 Q3。[2026 Q3 发行资料](https://www.lesmills.com.au/news/instructors/2026/08/q3-26-release-highlights) · [2026 Q4 发行资料](https://www.lesmillsgroupfit.com/index.html) · [UNITED 特别版](https://www.lesmills.com/us/articles/q320-release) · [NINA 特别版](https://www.lesmills.com/articles/dance-likenina)
 
 ## 快速开始
@@ -545,6 +566,8 @@
 在支持签注的 SSplayer 中，打开项目菜单的「从资源包导入」，从正式导入页选择本机或百度网盘。可以同时选发布者给的 `.ssapproval` 和资源包。也可以先打开签注，再补选资源包。App 按包内项目代码建议归属。Pro 用户确认后，点「查看套路」核对分节和原谱，再用录音排课。
 
 包内小节功能可用于选曲筛选和搜索。不同课时、替选、连续 A+B 与 Express 专用录音来自已核对的原谱，课型模板导入从 SSplayer 2.5.1（2611.25.2）起可用。质检图列出需要复核的课型和需要从其他套路补齐的录音。
+
+RPM 和 SPRINT 的动作时间线沿用原谱英文。RPM 单列 Resistance 和 Pace，并显示原版 PI 色带。SPRINT 按原谱显示 Position、Load 和 Tempo，在预览中标出 Work、Recovery 和 Setup。[单车制包说明](references/quality-check.md#sprint-间歇负荷与训练方式)
 
 同功能、同顺序的课型沿用一致的名称。仍按每套原谱写入曲号、A/B 段、备选位置和版本要求，供 App 合并展示时按当前套路预填。
 

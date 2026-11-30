@@ -35,7 +35,11 @@ def phrase_words(words, top, exercise):
     return near_clock or (candidates if len(candidates) == 1 else [])
 
 
-def block_boundaries(page, words, marks, exercise, *, split_lanes=False):
+def red_rule(color):
+    return color[0] > color[1] + .25 and color[0] > color[2] + .25
+
+
+def block_boundaries(page, words, marks, exercise, *, split_lanes=False, rule_color=red_rule):
     """Read vector dividers. A centred printed numeral identifies the block, not its clock."""
     if not marks:
         return {}
@@ -52,8 +56,7 @@ def block_boundaries(page, words, marks, exercise, *, split_lanes=False):
     rules = defaultdict(list)
     for line in page.lines:
         color = line.get("stroking_color")
-        if (isinstance(color, tuple) and len(color) == 3
-                and (color[0] > color[1] + .25 and color[0] > color[2] + .25)
+        if (isinstance(color, tuple) and len(color) == 3 and rule_color(color)
                 and abs(line["bottom"] - line["top"]) <= .5
                 and marks[0][0] < line["top"] < marks[-1][0]):
             rules[round(line["top"], 1)].append((line["x0"], line["x1"]))

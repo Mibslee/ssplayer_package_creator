@@ -29,14 +29,14 @@ from grit_evidence import check_grit_section_function, grit_source_evidence
 from grit_intervals import parse_grit_intervals, validate_interval_review
 from media_analysis import (alignment_module, audio_packet_hash, class_format_suggestions,
                             efficient_video, extract_cues, inspect_section_functions, locate_chapters,
-                            map_recordings, measure, optimize_video, original_peak_notice, probe, run,
+                            map_recordings, measure, mismatched_rpm_parameters, optimize_video, original_peak_notice, probe, run,
                             timing_failure_detail, timing_windows, unresolved_repeat_times, verify_video_conversion,
                             video_info, video_quality_samples)
 from score_evidence import export_score_pages, ocr_languages
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.7.11"
+VERSION = "1.7.12"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -976,6 +976,11 @@ def validate_cues(item, pdf):
         for key in ("action", "music", "counts", "repetitions", "coaching"):
             if (text := cue.get(key)) is not None:
                 require(valid_text(text, 4096), f"Invalid cue field for {item['section']}")
+        if (cycling := cue.get("cycling")) is not None:
+            require(type(cycling) is dict and 0 < len(cycling) <= 3
+                    and set(cycling) <= {"resistance", "pace", "intensity"}
+                    and all(valid_text(value, 96, single_line=True) and value.strip() == value and value
+                            for value in cycling.values()), f"Invalid RPM cue fields for {item['section']}")
         if (action_rows := cue.get("actionRows")) is not None:
             counts = [line.strip() for line in (cue.get("counts") or "").splitlines() if line.strip()]
             require(type(action_rows) is list and 0 < len(action_rows) == len(counts) <= 256,
@@ -1142,6 +1147,16 @@ def inspect_review_sources(review, *, for_delivery=False):
     pdf_path = same_source(checked_pdf_path(config["pdf"]), source_pdf["source"]) if source_pdf else None
     songs = [reviewed_song(song, findings, source_pdf, source_video)
              for song, findings in zip(config["music"], review["tracks"], strict=True)]
+    if program == "RPM":
+        claimed = [(song, sorted({cue["page"] for cue in song["cues"]}))
+                   for song in songs if any(cue.get("cycling") or cue.get("level") for cue in song.get("cues", ()))]
+        if claimed:
+            pages = sorted({page for _, pinned in claimed for page in pinned})
+            _, observations, _ = extract_cues(pdf_path, [{**song, "pdfPages": pinned}
+                                                        for song, pinned in claimed], page_numbers=pages)
+            for (song, _), observation in zip(claimed, observations, strict=True):
+                mismatches = mismatched_rpm_parameters(observation["rows"], song["cues"])
+                require(not mismatches, f"{song['section']} · 阻力、踏频或 PI 无法对应原谱，请核对时间与物理页。")
     verify_source_chapter_limits(pdf_path, songs, source_video)
     grit = grit_source_evidence(pdf_path, config["music"], routine) if pdf_path and program == "GRIT" else None
     checked_functions = section_function_checks(pdf_path, songs, grit)
@@ -1171,6 +1186,26 @@ def inspect_review_sources(review, *, for_delivery=False):
         require(review.get("cover") == cover, "Review no longer matches the confirmed cover image.")
     return ReviewedContent((program, routine, revision), songs, source_pdf, pdf_path,
                            manual_functions, templates, cover)
+
+
+def cycling_compatible_cue(cue, *, sprint=False):
+    """Keep the three fields readable in installed App versions using the coaching note."""
+    cycling = cue.get("cycling")
+    if not cycling:
+        return cue
+    labels = {"resistance": "Load", "pace": "Tempo"} if sprint else {
+        "resistance": "Resistance", "pace": "Pace", "intensity": "PI"}
+    aliases = {"负荷": "resistance", "训练": "pace", "训练节奏": "pace"} if sprint else {
+        "阻力": "resistance", "踏频": "pace", "强度": "intensity"}
+    aliases.update({label: key for key, label in labels.items()})
+    note = cue.get("coaching") or ""
+    parts = []
+    for part in note.split(" · ") if note else ():
+        label, _, text = part.partition(" ")
+        if label not in aliases or cycling.get(aliases[label]) != text:
+            parts.append(part)
+    formatted = [f"{label} {cycling[key]}" for key, label in labels.items() if key in cycling]
+    return {**cue, "coaching": " · ".join([*formatted, *parts])}
 
 
 def package(args, *, review=None, content=None):
@@ -1218,6 +1253,8 @@ def package(args, *, review=None, content=None):
             if artwork:
                 path = music_with_cover(path, work / f"music-{index}.{extension(path)}", artwork)
             row.update(asset=identity(path), duration=round(duration, 6))
+            if program in {"RPM", "SPRINT"} and row.get("cues"):
+                row["cues"] = [cycling_compatible_cue(cue, sprint=program == "SPRINT") for cue in row["cues"]]
             if (chapter := row.get("chapter")) and chapter["evidence"] == "audioMatched":
                 row["chapter"] = {**chapter, "end": round(chapter["start"] + duration, 6)}
             validate_cues(row, content.source_pdf)

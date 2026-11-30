@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 from score_evidence import header_labels, numbered_ocr_heading
+from sprint_score import sprint_header
 
 
 SCHEMA_VERSION = 2
@@ -338,6 +339,8 @@ def _has_cue_table_header(
     their choreography prose contains words such as "sequence" or "position".
     """
 
+    if sprint_header(words):
+        return True
     music_headers = [
         word
         for word in words
@@ -477,10 +480,16 @@ def parse_cue_page_words(
     segment = next(iter(heading_segments)) if len(heading_segments) == 1 else None
 
     time_column_limit = page_width * 0.20
+    sprint = sprint_header(words)
     positioned_times: list[tuple[float, float]] = []
     for word in words:
         x0 = float(word.get("x0", page_width))
-        if x0 > time_column_limit:
+        if sprint:
+            _, music, position, _, _ = sprint
+            if (not music["x0"] - 12 <= (x0 + word["x1"]) / 2 < position["x0"] - 7
+                    or word["top"] <= music["top"] + 5):
+                continue
+        elif x0 > time_column_limit:
             continue
         seconds = parse_timestamp(_word_text(word))
         if seconds is None:

@@ -19,6 +19,8 @@ import unicodedata
 from pathlib import Path
 
 from bodypump import block_boundaries, expand_blocks, phrase_size, phrase_words, mirror
+from rpm_score import read_rpm_rows
+from sprint_score import read_sprint_rows
 from score_evidence import (ScorePageReader, header_labels, normalized_label, numbered_ocr_heading,
                             row_lines)
 
@@ -39,6 +41,39 @@ def unresolved_repeat_times(rows):
     return [row["time"] for row in rows if any(
         STRUCTURAL_REPEAT.search(row.get(key) or "") for key in ("action", "coaching")
     )]
+
+
+def rpm_parameter_rows(source_rows):
+    """Only an unambiguous physical page and clock supplies cycling fields."""
+    result = {}
+    for row in source_rows:
+        key = (row["page"], row["time"])
+        params = {field: row[field] for field in ("cycling", "level") if row.get(field)}
+        if key in result and result[key] != params:
+            result[key] = None
+        else:
+            result[key] = params
+    return result
+
+
+def mismatched_rpm_parameters(source_rows, authored_rows):
+    evidence = rpm_parameter_rows(source_rows)
+    mismatches = []
+    for row in authored_rows:
+        claimed = {field: row[field] for field in ("cycling", "level") if row.get(field)}
+        if claimed:
+            match = evidence.get((row["page"], row["time"])) or {}
+            if ("level" in claimed and claimed["level"] != match.get("level")
+                    or any(value != (match.get("cycling") or {}).get(field)
+                           for field, value in (claimed.get("cycling") or {}).items())):
+                mismatches.append(row["time"])
+    return mismatches
+
+
+def rpm_preview_rows(source_rows, packaged_rows):
+    """Apply verified source details to old cues in memory, preserving their clock and action."""
+    evidence = rpm_parameter_rows(source_rows)
+    return [dict(evidence.get((row["page"], row["time"])) or {}, **row) for row in packaged_rows]
 
 
 def run(*args):
@@ -667,6 +702,12 @@ def score_action_rows(actions, count_lines):
 
 
 def read_page_rows(page, words, page_number, parse_time, definitions=None):
+    rpm_rows = read_rpm_rows(page, words, page_number, parse_time)
+    if rpm_rows is not None:
+        return rpm_rows
+    sprint_rows = read_sprint_rows(page, words, page_number, parse_time)
+    if sprint_rows is not None:
+        return sprint_rows
     if definitions is None:
         definitions = {}
     bodypump_score = any(
