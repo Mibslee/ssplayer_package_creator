@@ -1156,13 +1156,18 @@ def class_format_suggestions(path, pages=None):
 
     def read_table_column(column, page, tables, current):
         previous = row_left = unnumbered = None
+        cross_release = False
         for raw in join_wrapped_track_labels(column):
             line = unicodedata.normalize("NFKC", raw.text).strip()
             preceding, previous = previous, raw
-            if header := format_header(line):
+            if re.match(r"^MIX[\s‐‑–—-]+AND[\s‐‑–—-]+MATCH\s+FORMATS?\b", line, re.I):
+                cross_release, current = True, None
+            elif header := format_header(line):
                 minutes, kind, option = header
                 current = {"minutes": minutes, "page": page, "slots": [],
                            "_kind": kind, "_option": option, "_top": raw.top}
+                if cross_release:
+                    current["selectionScope"] = "crossRelease"
                 tables.append(current)
                 row_left = unnumbered = None
             elif current is not None and not current["slots"] and (option := re.fullmatch(
@@ -1171,6 +1176,7 @@ def class_format_suggestions(path, pages=None):
             elif re.match(r"^(?:Approx\.?\s*Time|PLEASE NOTE|TECHNICAL TEAM CREDIT|RELEASE FEEDBACK|"
                           r"GENERAL FEEDBACK|KEY|CLAVE|DANOS TU FEEDBACK|NOTA|TENGA EN CUENTA)\b|^请注意|^套路反馈", line, re.I):
                 current = None
+                cross_release = False
             elif current is not None and TOTAL_LINE.match(line):
                 current["_total"] = True
                 unnumbered = None
@@ -1337,6 +1343,8 @@ def class_format_suggestions(path, pages=None):
             suffix = ""
         if option and sum(t["minutes"] == minutes for t in guesses) <= 1:
             suffix = f"方案 {option}"
+        if template.get("selectionScope") == "crossRelease":
+            label += "（跨套路混排）"
         template.update(key=f"{minutes}-{counts[minutes]}", name=f"{label} {suffix}".strip(), approved=False)
     return sorted([*guesses, *named], key=lambda item: item["page"])
 

@@ -19,7 +19,7 @@ import pypdfium2
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from cover_artwork import inspect_music_artwork, prominent_qr
-from delivery_policy import assess_delivery, class_recording_conditions, class_slot_label
+from delivery_policy import assess_delivery, class_recording_conditions, class_recording_findings, class_slot_label
 from grit_evidence import check_grit_section_function, grit_source_evidence
 from grit_intervals import validate_interval_review
 from media_analysis import (SAMPLE_POSITIONS, alignment_module, extract_cues, map_recordings, measure,
@@ -28,7 +28,8 @@ from qa_phone import (FONT_PATHS, PhonePreview, clock, score_metadata, section_t
                       timeline_sample, video_position, wrapped_lines)
 from report_html import write_html
 from ssroutine import (MAGIC, MAX_PACKAGE, RejectAudioEdit, check_class_template_sources, consume, container_digest,
-                       grit_interval_proposals, read_class_template_document, read_manifest, require, validate_manifest)
+                       grit_interval_proposals, read_class_template_document, read_manifest, require, validate_manifest,
+                       verify_source_chapter_limits)
 from subtitle_check import inspect_screen_subtitles, read_frame, subtitle_summary
 
 SIZE = (1200, 810)
@@ -193,6 +194,7 @@ def inspect_tracks(manifest, paths, optional):
                 "sectionFunction": song.get("sectionFunction"), "chapter": chapter,
                 "artworkProblem": artwork_problem,
                 "sourceVariantWithoutVideo": song.get("sourceVariantWithoutVideo"),
+                "sourceWithoutChapter": song.get("sourceWithoutChapter"),
                 "visualClockSightings": song.get("visualClockSightings"), **measured, **timing}
 
     return map_recordings(inspect, zip(manifest["music"], paths))
@@ -581,6 +583,8 @@ def screenshot_cards(manifest, files, report, font_path):
         values = " / ".join(f"{window['offsetMS']:+.1f}" for window in row["windows"])
         if row.get("sourceVariantWithoutVideo"):
             result = "备选录音 · 仅音乐"
+        elif row.get("sourceWithoutChapter"):
+            result = "保留音乐与原谱 · 未附可靠视频定位"
         elif row.get("supplementary") and not row["chapter"]:
             result = "收尾曲 · 仅音乐"
         elif row.get("visualClockSightings"):
@@ -699,9 +703,11 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                 add_issue(report, "pdf", "无法读取原谱，不能核实小节资料的覆盖范围。")
         supplemental = {section for section, record in grit["tracks"].items() if record["supplement"]} if grit else set()
         def is_supplement(track):
-            return track["variant"] == "standard" and track["section"] in supplemental
+            return ((track.get("sourceWithoutChapter") or {}).get("reason") == "supplementaryOutro"
+                    or track["variant"] == "standard" and track["section"] in supplemental)
 
         missing_chapters = [track for track in tracks if not track["chapter"] and not is_supplement(track)
+                            and not track.get("sourceWithoutChapter")
                             and not track.get("sourceVariantWithoutVideo")]
         uncertain_chapters = [track for track in tracks if track["status"] in {"approximate", "visuallyConfirmed"}
                               and not track.get("visualClockSightings")]
@@ -741,6 +747,9 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                 report["advisories"].append({"check": "video", "code": code,
                     "detail": f"{sections_for(affected)} · {detail}"})
         for track in tracks:
+            if (track.get("sourceWithoutChapter") or {}).get("reason") == "videoTailTooShort":
+                add_source_limitation(report, "video", "source_chapter_unavailable",
+                                      f"{section_title(track)} 教学视频片尾不足以核实整首定位，保留音乐和原谱。")
             if is_supplement(track):
                 track["supplementary"] = True
                 label = section_title(track)
@@ -772,11 +781,17 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                 add_issue(report, "video", "视频流无法读取，或实际视频时长与清单不符。")
             else:
                 report["videoInfo"] = picture
+                try:
+                    verify_source_chapter_limits(optional.get("pdf"), manifest["music"],
+                                                 {**manifest["video"], "duration": picture["duration"]})
+                except (ValueError, OSError) as error:
+                    add_issue(report, "video", str(error))
                 if (not getattr(args, "allow_non_hevc", False)
                         and (picture["codec"] != "hevc" or picture["codecTag"] != "hvc1")):
                     add_issue(report, "contents", f"成品视频为 {picture['codec'].upper()}，交付要求为 H.265（hvc1）。")
                 screen = inspect_screen_subtitles(optional["video"], picture["duration"],
-                    None if overview_only else output / "subtitle-samples.jpg", getattr(args, "screen_subtitles", None))
+                    None if overview_only else output / "subtitle-samples.jpg", getattr(args, "screen_subtitles", None),
+                    section_names=((song.get("sectionFunction") or {}).get("name") for song in manifest["music"]))
                 report["screenSubtitles"] = screen
                 if screen["result"] in {"candidate", "review"}:
                     explanation = ("抽查发现疑似画面字幕。请看采样帧确认字幕、课程标题或水印。"
@@ -817,15 +832,21 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                     with source_file.open("rb") as stream:
                         templates = read_class_template_document(stream, manifest["pdf"])
                     report["classTemplates"] = templates
+                source_formats_verified = False
                 try:
                     for note in check_class_template_sources(optional["pdf"], templates, include_omissions=True,
                                                              source_evidence=grit):
                         add_condition(report, "formats", note)
+                    source_formats_verified = True
                 except ValueError as error:
                     add_issue(report, "formats", str(error))
                 for template in templates:
-                    for note in class_recording_conditions(template, manifest["music"]):
+                    blockers, limitations = class_recording_findings(template, manifest["music"],
+                        cross_release_verified=source_formats_verified and template.get("selectionScope") == "crossRelease")
+                    for note in blockers:
                         add_condition(report, "formats", note)
+                    for note in limitations:
+                        add_source_limitation(report, "formats", "source_cross_release_format", note)
                 for song, source, track in zip(manifest["music"], proposals, tracks):
                     grit_record = grit["tracks"].get(song["section"]) if grit and song["variant"] == "standard" else None
                     if grit_record and track["pdfPage"] is not None and track["pdfPage"] not in grit_record["openingPages"]:
