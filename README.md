@@ -6,7 +6,7 @@
 
 ## 已完成资源包
 
-截至 **2026-11-30**，收录 **11 个项目**。
+截至 **2026-12-01**，收录 **11 个项目**。
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
@@ -19,9 +19,9 @@
 | CORE | **1** | 63 | — |
 | DANCE | **1** | 13 | — |
 | GRIT | **1** | 57 | — |
-| RPM | **1** | 111 | — |
+| RPM | **6** | 106–111 | — |
 | SPRINT | **3** | 39–41 | — |
-| **合计** | **204** | | |
+| **合计** | **209** | | |
 
 展开项目，按年份和季度查看。浅蓝日历表示「未发布」，灰色图框表示「暂缺」，淡虚线框表示该季度暂无收录。
 
@@ -545,9 +545,9 @@
 </details>
 
 <details>
-<summary><strong>RPM</strong> · 1 套</summary>
+<summary><strong>RPM</strong> · 6 套</summary>
 
-111 R4 按原谱补齐重复段的 PI 色带。
+106–110 使用 R2，已按原谱补回 OUTRO。导入这五套请使用 SSplayer 2.5.5 或更新版本。111 使用 R4，已按原谱补齐重复段的 PI 色带。
 
 <table>
 <thead>
@@ -558,7 +558,14 @@
     <th scope="row" valign="middle">2026</th>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-upcoming.png" width="60" height="60" align="absmiddle" alt="RPM 112 · 未发布">&#8288;&numsp;&numsp;<strong>112</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/111.jpg" width="60" height="60" align="absmiddle" alt="RPM 111 封面">&#8288;&numsp;&numsp;<strong>111</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/110.jpg" width="60" height="60" align="absmiddle" alt="RPM 110 封面">&#8288;&numsp;&numsp;<strong>110</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/109.jpg" width="60" height="60" align="absmiddle" alt="RPM 109 封面">&#8288;&numsp;&numsp;<strong>109</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2025</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/108.jpg" width="60" height="60" align="absmiddle" alt="RPM 108 封面">&#8288;&numsp;&numsp;<strong>108</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/107.jpg" width="60" height="60" align="absmiddle" alt="RPM 107 封面">&#8288;&numsp;&numsp;<strong>107</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/106.jpg" width="60" height="60" align="absmiddle" alt="RPM 106 封面">&#8288;&numsp;&numsp;<strong>106</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
   </tr>
 </tbody>
@@ -606,7 +613,7 @@
 
 同一时点内有多行动作时，按原谱版面把拍数对应到动作行。无法确认对应关系时，保留原有拍数顺序。缺失的发行时间可按出版社公告补到有证据的精度，查不到时留空。
 
-在支持签注的 SSplayer 中，打开项目菜单的「从资源包导入」，从正式导入页选择本机或百度网盘。可以同时选发布者给的 `.ssapproval` 和资源包。也可以先打开签注，再补选资源包。App 按包内项目代码建议归属。Pro 用户确认后，点「查看套路」核对分节和原谱，再用录音排课。
+在支持签注的 SSplayer 中，打开项目菜单的「从资源包导入」，从正式导入页选择本机或百度网盘。可以同时选发布者给的 `.ssapproval` 和资源包。也可以先打开签注，再补选资源包。App 按包内项目代码建议归属。新制资源包也可建议项目图标和主题色。新建项目时会预填这些选项，导入前可调整。Pro 用户确认后，点「查看套路」核对分节和原谱，再用录音排课。
 
 包内小节功能可用于选曲筛选和搜索。不同课时、替选、连续 A+B 与 Express 专用录音来自已核对的原谱，课型模板导入从 SSplayer 2.5.1（2611.25.2）起可用。质检图列出需要复核的课型和需要从其他套路补齐的录音。
 

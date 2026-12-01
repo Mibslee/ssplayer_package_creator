@@ -32,12 +32,13 @@ from media_analysis import (alignment_module, audio_packet_hash, class_format_su
                             map_recordings, measure, mismatched_rpm_parameters, optimize_video, original_peak_notice, probe, run,
                             recheck_visual_action_clock, timing_failure_detail, timing_windows, unresolved_repeat_times, verify_video_conversion,
                             video_info, video_quality_samples)
+from rpm_score import read_rpm_outros, rpm_outro_roster_issues, rpm_title_key
 from score_evidence import export_score_pages, ocr_languages
 from sprint_score import sprint_source_mismatches
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.7.16"
+VERSION = "1.7.18"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -56,6 +57,15 @@ PROGRAM_ALIASES = {**PROGRAM_ALBUMS, **{f"LESMILLS{name}": code for name, code i
                    "莱美核心": "CORE", "莱美核心训练": "CORE", "莱美GRIT": "GRIT", "莱美TONE": "TONE",
                    "莱美有氧": "BA", "莱美有氧训练": "BA"}
 NATIVE_PROGRAMS = {"BC", "BJ", "BP", "RPM"}
+# CustomProjectIcon raw values accepted by SSplayer, including legacy choices.
+PROJECT_ICONS = frozenset({
+    "battleRopes", "trampoline", "dance", "rowing", "boxing", "strength", "cycling", "running",
+    "yoga", "swimming", "hiit", "music", "pilates", "core", "elliptical", "stairs", "climbing",
+    "martialArts", "tennis", "badminton", "tableTennis", "basketball", "soccer", "volleyball",
+    "skiing", "skating", "suspension", "medicineBall", "sled", "skiErg", "taiChi", "kettlebell",
+    "stepAerobics", "jumpRope", "stretching", "barre", "functional", "crossTraining", "cooldown",
+    "mindBody", "treadmill",
+})
 VIDEO_PROFILES = {"efficient": (None, None), "ipad": (1080, 1800), "compact": (720, 950)}
 
 
@@ -324,6 +334,17 @@ def confirm_plan(args):
     config = read_json(args.input)
     config["projectName"] = args.project_name.strip()
     config["routineName"] = args.routine_name.strip()
+    appearance = {}
+    if args.project_icon is not None:
+        appearance["icon"] = args.project_icon
+    if args.project_color is not None:
+        color = args.project_color
+        appearance["colorHex"] = color.upper() if color.isascii() else color
+    if appearance:
+        require(not args.without_project_appearance, "Choose project appearance or --without-project-appearance.")
+        config["projectAppearance"] = appearance
+    elif args.without_project_appearance:
+        config.pop("projectAppearance", None)
     if args.credit is not None:
         config["credit"] = args.credit.strip() or None
     elif "credit" not in config and (credit := default_credit()) is not None:
@@ -388,16 +409,32 @@ def plan(args):
         value["qualityNotes"] = notes
     read_identity(value)
     recognized = {}
-    assets = {"video": [], "pdf": []}
+    files = [file for file in sorted(root.rglob("*")) if file.is_file() and not file.is_symlink()
+             and not any(part.startswith(".") for part in file.relative_to(root).parts)]
+    assets = {"video": [], "pdf": [str(file) for file in files if extension(file) == "pdf"]}
+    explicit_pdf = getattr(args, "score_pdf", None)
+    if explicit_pdf:
+        selected = checked_pdf_path(explicit_pdf)
+        require(str(selected) in assets["pdf"], "Choose a score PDF from the selected source folder.")
+        value["pdf"] = str(selected)
+    elif len(assets["pdf"]) == 1:
+        value["pdf"] = assets["pdf"][0]
+
+    outros = (read_rpm_outros(checked_pdf_path(value["pdf"]))
+              if program == "RPM" and value.get("pdf") else [])
+    titles = {rpm_title_key(title): title for _, title in outros}
+    outro_title = next(iter(titles.values())) if len(titles) == 1 else None
+
     cover_images, embedded = [], {}
     review = []
     warnings = []
-    for file in sorted(root.rglob("*")):
-        if not file.is_file() or file.is_symlink() or any(part.startswith(".") for part in file.relative_to(root).parts):
-            continue
+    for file in files:
         suffix = extension(file)
         if suffix in AUDIO:
             stem = track_stem(file.stem, program, routine)
+            if (outro_title and (named_outro := re.fullmatch(r"OUTRO[ ._-]+(.+)", stem, re.I))
+                    and rpm_title_key(named_outro[1]) == rpm_title_key(outro_title)):
+                stem = f"T9 {outro_title}"
             match = re.match(r"^(?:(ALTERNATIVE|ALT|EXPRESS|BNS|BONUS|替换曲|替换|备选|A|B|E)[ ._-]*)?(?:T[ ._-]*)?(\d{1,3})([A-Z]?)(?:[ ._-]+(.*)|$)",
                              stem, re.I)
             if not match or not 1 <= int(match[2]) <= 128:
@@ -419,6 +456,9 @@ def plan(args):
                     continue
                 variant, title = explicit, suffix[2]
             section = f"T{int(number)}{letter.upper()}"
+            if (outro_title and section == "T9" and variant == "standard"
+                    and rpm_title_key(title or "") == rpm_title_key(outro_title)):
+                variant, title = "outro", outro_title
             if value["program"] in NATIVE_PROGRAMS - {"BJ"} and letter:
                 review.append(str(file))
                 warnings.append({"file": file.name, "section": section,
@@ -438,8 +478,6 @@ def plan(args):
                 embedded[str(file)] = attached
         elif suffix in VIDEO:
             assets["video"].append(str(file))
-        elif suffix == "pdf":
-            assets["pdf"].append(str(file))
         elif suffix in PICTURE:
             cover_images.append(file)
     for items in recognized.values():
@@ -455,11 +493,9 @@ def plan(args):
         section = re.fullmatch(r"T(\d+)([A-Z]?)", row["section"])
         return (row["variant"] != "standard", int(section[1]), section[2], row["variant"])
     value["music"].sort(key=song_key)
-    explicit_pdf = getattr(args, "score_pdf", None)
-    if explicit_pdf:
-        selected = checked_pdf_path(explicit_pdf)
-        require(str(selected) in assets["pdf"], "Choose a score PDF from the selected source folder.")
-        value["pdf"] = str(selected)
+    if outros:
+        warnings.extend({"file": Path(value["pdf"]).name, "section": "T9", "reason": issue}
+                        for issue in rpm_outro_roster_issues(outros, value["music"]))
     for name, paths in assets.items():
         if name in value:
             continue
@@ -624,8 +660,9 @@ def validate_confirmed_recordings(config, reviewed):
 
 
 def confirm_recording_plan(config):
+    confirmed = confirmation_values(config)
     reviewed = [{"source": identity(Path(song["file"]).resolve(strict=True))} for song in config["music"]]
-    return {**confirmation_values(config), "recordings": reviewed_recording_roster(config, reviewed)}
+    return {**confirmed, "recordings": reviewed_recording_roster(config, reviewed)}
 
 
 def confirmed_visual_clock(chapter, sightings, duration):
@@ -685,6 +722,17 @@ def validate_display_metadata(value):
                     f"Invalid {key}. Use a single line of up to 68 characters and 240 UTF-8 bytes.")
     if (credit := value.get("credit")) is not None:
         require(valid_text(credit, 128, single_line=True) and credit, "Invalid contributor credit")
+    if "projectAppearance" in value:
+        appearance = value["projectAppearance"]
+        require(isinstance(appearance, dict) and appearance and appearance.keys() <= {"icon", "colorHex"},
+                "projectAppearance must contain an icon or a colorHex.")
+        if "icon" in appearance:
+            icon = appearance["icon"]
+            require(isinstance(icon, str) and icon in PROJECT_ICONS, "Invalid projectAppearance icon.")
+        if "colorHex" in appearance:
+            color = appearance["colorHex"]
+            require(isinstance(color, str) and re.fullmatch(r"[0-9A-Fa-f]{6}", color) is not None,
+                    "projectAppearance colorHex requires six hexadecimal digits without #.")
 
 
 def confirmation_values(value):
@@ -692,7 +740,10 @@ def confirmation_values(value):
     validate_display_metadata(value)
     require(value.get("projectName") and value.get("routineName"), "Confirm both display names.")
     fields = ("program", "routine", "revision", "projectName", "routineName", "credit", "releaseDate", "coverSelection")
-    return {key: value.get(key) for key in fields}
+    confirmed = {key: value.get(key) for key in fields}
+    if "projectAppearance" in value:
+        confirmed["projectAppearance"] = dict(value["projectAppearance"])
+    return confirmed
 
 
 def validate_confirmation(value):
@@ -700,7 +751,7 @@ def validate_confirmation(value):
         observed = value["identityConfirmation"]
         require(isinstance(observed, dict)
                 and {key: item for key, item in observed.items() if key != "recordings"} == confirmation_values(value),
-                "Confirm project and routine names and the credit choice with confirm-plan before analysis or build.")
+                "Confirm display names, project appearance and credit with confirm-plan before analysis or build.")
     else:
         validate_display_metadata(value)  # Existing review files remain usable.
 
@@ -1162,6 +1213,9 @@ def inspect_review_sources(review, *, for_delivery=False):
     source_pdf = review["pdf"] if config.get("pdf") else None
     source_video = review["video"] if config.get("video") else None
     pdf_path = same_source(checked_pdf_path(config["pdf"]), source_pdf["source"]) if source_pdf else None
+    if program == "RPM" and pdf_path:
+        outro_issues = rpm_outro_roster_issues(read_rpm_outros(pdf_path), config["music"])
+        require(not outro_issues, "\n".join(outro_issues))
     songs = [reviewed_song(song, findings, source_pdf, source_video)
              for song, findings in zip(config["music"], review["tracks"], strict=True)]
     if program == "RPM":
@@ -1261,7 +1315,7 @@ def package(args, *, review=None, content=None):
         layout = cycling_layout(config)
         if layout:
             manifest["cyclingLayout"] = layout
-        for key in ("projectName", "routineName", "credit", "releaseDate", "qualityNotes"):
+        for key in ("projectName", "routineName", "credit", "releaseDate", "qualityNotes", "projectAppearance"):
             if config.get(key) is not None:
                 manifest[key] = config[key]
         files = []
@@ -1443,6 +1497,7 @@ def verify(path, *, manual_functions=None):
     return {"file": path.name, "bytes": before.st_size, "sha256": package_digest.hexdigest(),
             "manifestSHA256": hashlib.sha256(encoded).hexdigest(),
             "releaseDate": manifest.get("releaseDate"),
+            **({"projectAppearance": manifest["projectAppearance"]} if "projectAppearance" in manifest else {}),
             "music": len(manifest["music"]), "video": bool(manifest.get("video")), "pdf": bool(manifest.get("pdf")),
             "cover": bool(manifest.get("cover")), "chapters": sum("chapter" in m for m in manifest["music"]),
             "pdfOpeningPages": sum(m.get("pdfPage") is not None for m in manifest["music"]),
@@ -1804,10 +1859,13 @@ def main():
     cover.add_argument("--cover", type=Path, help="A JPEG or PNG confirmed by the creator")
     cover.add_argument("--without-cover", action="store_true")
     p.add_argument("--output", required=True, type=Path)
-    p = commands.add_parser("confirm-plan", help="Record approved display names, attribution and artwork")
+    p = commands.add_parser("confirm-plan", help="Record approved display names, appearance, attribution and artwork")
     p.add_argument("input", type=Path)
     p.add_argument("--project-name", required=True)
     p.add_argument("--routine-name", required=True)
+    p.add_argument("--project-icon", choices=sorted(PROJECT_ICONS), help="Reviewed SSplayer icon for a new project")
+    p.add_argument("--project-color", help="Reviewed project color as six hexadecimal digits without #")
+    p.add_argument("--without-project-appearance", action="store_true", help="Clear any proposed icon and color")
     credit = p.add_mutually_exclusive_group()
     credit.add_argument("--credit", type=public_credit, help="Use this public creator name for this package")
     credit.add_argument("--no-credit", dest="credit", action="store_const", const="")

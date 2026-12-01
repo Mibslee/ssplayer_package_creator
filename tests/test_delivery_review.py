@@ -1,11 +1,17 @@
+from argparse import Namespace
+from contextlib import redirect_stdout
+from io import StringIO
+import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from delivery_policy import class_recording_findings
+from rpm_score import read_rpm_outros, rpm_outro_roster_issues
 from ssroutine import (check_class_template_sources, class_format_suggestions, confirm_recording_plan,
-                       identity, inspect_review_sources, reviewed_song, validate_confirmed_recordings,
+                       confirmation_values, identity, inspect_review_sources, plan, reviewed_song,
+                       validate_confirmation, validate_confirmed_recordings, validate_manifest,
                        validate_source_chapter_limit, verify_source_chapter_limits)
 from test_mixed_pdf import write_pdf
 
@@ -29,6 +35,36 @@ class ConfirmedRosterTests(unittest.TestCase):
                 validate_confirmed_recordings(short, reviewed[:1])
             with self.assertRaisesRegex(ValueError, "曲目清单"):
                 validate_confirmed_recordings(config, list(reversed(reviewed)))
+
+    def test_project_appearance_must_match_the_confirmed_plan(self):
+        config = {"program": "DANCE", "routine": "13", "revision": 1, "projectName": "Dance",
+                  "routineName": "Dance 13"}
+        config["identityConfirmation"] = confirmation_values(config)
+        validate_confirmation(config)
+        self.assertNotIn("projectAppearance", config["identityConfirmation"])
+        config["projectAppearance"] = {"icon": "dance"}
+        with self.assertRaisesRegex(ValueError, "confirm-plan"):
+            validate_confirmation(config)
+        config["identityConfirmation"] = confirmation_values(config)
+        validate_confirmation(config)
+        config["projectAppearance"]["icon"] = "cycling"
+        with self.assertRaisesRegex(ValueError, "confirm-plan"):
+            validate_confirmation(config)
+
+    def test_v1_manifest_validates_each_optional_project_appearance_field(self):
+        manifest = {"schemaVersion": 1, "program": "DANCE", "routine": "13", "revision": 1,
+                    "music": [{"section": "T1", "variant": "standard", "duration": 20,
+                               "asset": {"ext": "m4a", "bytes": 10, "sha256": "a" * 64}}]}
+        assets = validate_manifest(manifest)
+        for appearance in ({"icon": "dance"}, {"colorHex": "684eb5"},
+                           {"icon": "stepAerobics", "colorHex": "684EB5"}):
+            with self.subTest(appearance=appearance):
+                self.assertEqual(validate_manifest({**manifest, "projectAppearance": appearance}), assets)
+        for appearance in ({}, None, {"icon": "figure.dance"}, {"icon": ["dance"]},
+                           {"colorHex": "#684EB5"}, {"colorHex": "ABC"}, {"colorHex": "ABCDEF\n"},
+                           {"symbol": "dance", "colorHex": "684EB5"}):
+            with self.subTest(appearance=appearance), self.assertRaisesRegex(ValueError, "projectAppearance"):
+                validate_manifest({**manifest, "projectAppearance": appearance})
 
 
 class EncodingPreflightTests(unittest.TestCase):
@@ -59,6 +95,67 @@ class EncodingPreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid quality note"):
             inspect_review_sources({"plan": {"program": "DANCE", "routine": "13", "revision": 1,
                                              "qualityNotes": ["invalid"]}})
+
+
+class RPMOutroRosterTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.source = Path(directory.name).resolve()
+        self.score = self.source / "score.pdf"
+        write_pdf(self.score, [[(100, "MUSIC"), (130, "POSITION", 230), (154, "Outro /"), (166, "2:28")],
+                               [(100, "MUSIC"), (125, "08", 302), (138, "Cooldown (3:18)", 337),
+                                (174, "OUTRO", 302), (187, "Don’t Depend (3:41)", 337)]])
+
+    def test_uses_the_music_list_and_requires_a_unique_matching_recording(self):
+        printed = read_rpm_outros(self.score)
+        self.assertEqual(printed, [(2, "Don’t Depend")])
+        outro = {"section": "T9", "title": "Don't Depend", "variant": "outro"}
+        for tracks in ([], [{**outro, "title": "Another song"}], [{**outro, "section": "T8"}]):
+            self.assertIn("原谱第 2 页列有 OUTRO《Don’t Depend》", rpm_outro_roster_issues(printed, tracks)[0])
+        self.assertEqual(rpm_outro_roster_issues(printed, [outro]), [])
+        legacy = {**outro, "variant": "standard"}
+        self.assertEqual(rpm_outro_roster_issues(printed, [legacy]), [])
+        for extra in (legacy, {**legacy, "title": "A different recording"}):
+            self.assertIn("多份录音冲突", rpm_outro_roster_issues(printed, [outro, extra])[0])
+        self.assertEqual(rpm_outro_roster_issues(printed, [outro, {**legacy, "variant": "bonus"}]), [])
+
+
+    def test_plan_recognizes_numbered_and_named_outro_with_original_score(self):
+        for filename in ("09 Don't Depend.mp3", "OUTRO Don't Depend.mp3", "OUTRO Another song.mp3"):
+            with self.subTest(filename=filename):
+                audio = self.source / filename
+                audio.write_bytes(b"recording")
+                args = Namespace(source=self.source, output=self.source / f"{filename}.json",
+                                 program="RPM", routine="111", revision=1, project_name=None,
+                                 routine_name=None, credit="", release_date=None, cover=None,
+                                 without_cover=True)
+                with patch("ssroutine.labeled_album", return_value=(221, None, [])), redirect_stdout(StringIO()):
+                    plan(args)
+                chosen = json.loads(args.output.read_text())
+                audio.unlink()
+                if "Another song" in filename:
+                    self.assertEqual(chosen["music"], [])
+                    self.assertIn(str(audio), chosen["reviewSources"])
+                    self.assertIn("原谱第 2 页列有 OUTRO", chosen["musicWarnings"][0]["reason"])
+                else:
+                    self.assertEqual(chosen["music"], [{"section": "T9", "variant": "outro",
+                                                        "file": str(audio), "title": "Don’t Depend"}])
+                    self.assertNotIn(str(audio), chosen["reviewSources"])
+                    self.assertEqual(chosen["musicWarnings"], [])
+
+    def test_reconfirmed_incomplete_plan_still_fails_encoding_preflight(self):
+        audio = self.source / "08 Cooldown.mp3"
+        audio.write_bytes(b"cooldown")
+        song = {"section": "T8", "variant": "standard", "file": str(audio)}
+        config = {"program": "RPM", "routine": "111", "revision": 1,
+                  "projectName": "RPM", "routineName": "RPM 111",
+                  "music": [song], "pdf": str(self.score)}
+        config["identityConfirmation"] = confirm_recording_plan(config)
+        review = {"plan": config, "pdf": {"source": identity(self.score), "pageCount": 2},
+                  "tracks": [{"source": identity(audio), "duration": 198}]}
+        with self.assertRaisesRegex(ValueError, "原谱第 2 页列有 OUTRO"):
+            inspect_review_sources(review, for_delivery=True)
 
 
 class SourceLimitTests(unittest.TestCase):

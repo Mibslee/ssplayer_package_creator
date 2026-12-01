@@ -86,13 +86,25 @@ class OriginalAudioCLITests(unittest.TestCase):
                     writer.writeframes(pcm)
                 songs.append({"file": str(audio), "section": f"T{index}", "variant": "standard", "title": f"Test {index}"})
                 findings.append({"source": identity(audio), "duration": 3.0})
+            plan = folder / "plan.json"
+            plan.write_text(json.dumps({"program": "DEMO", "routine": "1", "revision": 1, "music": songs}),
+                            encoding="utf-8")
+            confirmed = folder / "confirmed.json"
+            self.invoke("ssroutine.py", "confirm-plan", plan, "--project-name", "Demo Cycle",
+                        "--routine-name", "Demo Cycle 1", "--project-icon", "cycling", "--project-color", "684eb5",
+                        "--no-credit", "--without-cover", "--output", confirmed)
+            appearance = {"icon": "cycling", "colorHex": "684EB5"}
+            confirmed_plan = json.loads(confirmed.read_text(encoding="utf-8"))
+            self.assertEqual(confirmed_plan["identityConfirmation"]["projectAppearance"], appearance)
             review = folder / "review.json"
-            review.write_text(json.dumps({"plan": {"program": "DEMO", "routine": "1", "revision": 1, "music": songs},
-                                          "tracks": findings}), encoding="utf-8")
+            review.write_text(json.dumps({"plan": confirmed_plan, "tracks": findings}), encoding="utf-8")
 
             def assert_original_music(package):
                 with package.open("rb") as stream:
                     _, manifest = read_manifest(stream)
+                    self.assertEqual(manifest["schemaVersion"], 1)
+                    self.assertEqual(manifest["projectName"], "Demo Cycle")
+                    self.assertEqual(manifest["projectAppearance"], appearance)
                     for found, packaged in zip(findings, manifest["music"], strict=True):
                         self.assertEqual(packaged["asset"], found["source"])
                     for original, packaged in zip(songs, manifest["music"], strict=True):
@@ -101,6 +113,7 @@ class OriginalAudioCLITests(unittest.TestCase):
             kept = folder / "build"
             build = self.invoke("ssroutine.py", "build", review, "--output-dir", kept, "--keep-music")
             receipt = json.loads(build.stdout)
+            self.assertEqual(receipt["projectAppearance"], appearance)
             self.assertEqual(receipt["musicPolicy"], "keepOriginalDynamics")
             self.assertTrue(all(row["gainDB"] == 0 for row in receipt["loudness"]))
             self.assertGreater(receipt["loudness"][0]["truePeakDBTP"], 0)
@@ -161,6 +174,7 @@ class OriginalAudioCLITests(unittest.TestCase):
             self.invoke("qa_preview.py", package, "--output-dir", qa, "--strict", "--source-limited")
             evidence = qa / "DEMO_1_1.qa"
             result = json.loads((evidence / "qa.json").read_text(encoding="utf-8"))
+            self.assertEqual(result["projectAppearance"], appearance)
             self.assertEqual(result["loudnessPolicy"], "keepOriginalDynamics")
             self.assertEqual(result["checks"]["audio"], {"issues": [], "conditions": []})
             self.assertTrue(result["offlineMediaPassed"])

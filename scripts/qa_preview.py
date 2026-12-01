@@ -28,6 +28,7 @@ from media_analysis import (SAMPLE_POSITIONS, alignment_module, extract_cues, ma
 from qa_phone import (FONT_PATHS, PhonePreview, clock, cycling_reading, level_rgb, score_metadata,
                       section_title, select_preview_tracks, timeline_sample, video_position, wrapped_lines)
 from report_html import write_html
+from rpm_score import read_rpm_outros, rpm_outro_roster_issues
 from ssroutine import (MAGIC, MAX_PACKAGE, RejectAudioEdit, check_class_template_sources, consume, container_digest,
                        cycling_layout, grit_interval_proposals, read_class_template_document, read_manifest, require,
                        validate_manifest,
@@ -721,6 +722,8 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                   "blockingIssues": [], "advisories": [], "checks": {
                       key: {"issues": [], "conditions": []} for key in CHECK_LABELS
                   }}
+        if "projectAppearance" in manifest:
+            report["projectAppearance"] = manifest["projectAppearance"]
         output = Path(report_staging) / "evidence"
         output.mkdir()
         tracks = report["tracks"]
@@ -730,6 +733,9 @@ def generate(args, *, sealed_copy=None, overview_only=False):
             try:
                 if manifest["program"] == "GRIT":
                     grit = grit_source_evidence(optional["pdf"], manifest["music"], manifest["routine"])
+                if manifest["program"] == "RPM":
+                    for issue in rpm_outro_roster_issues(read_rpm_outros(optional["pdf"]), manifest["music"]):
+                        add_issue(report, "audio", issue)
             except (ValueError, OSError):
                 add_issue(report, "pdf", "无法读取原谱，不能核实小节资料的覆盖范围。")
         supplemental = {section for section, record in grit["tracks"].items() if record["supplement"]} if grit else set()

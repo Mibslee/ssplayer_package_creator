@@ -1,12 +1,15 @@
 """Read the positions, cycling parameters and intensity band of RPM score rows."""
 
 from collections import defaultdict
+from contextlib import closing
 import re
+import unicodedata
 
 from bodypump import block_boundaries, phrase_words
 
 
 _HEADER_FIELDS = {"MUSIC", "POSITION", "RESISTANCE", "PACE", "PI"}
+_MUSIC_LIST_TITLE = re.compile(r"(.+?)\s+\(\d{1,2}:[0-5]\d\)")
 _RESISTANCE_SYMBOLS = str.maketrans({
     "\uf06c": "●",
     "\uf09f": "●",
@@ -27,6 +30,42 @@ _PACE = re.compile(
 )
 _FUSED_COUNT_ACTION = re.compile(r"((?:\d{1,3}[¼½¾]?|[¼½¾])[x×]8)([A-Za-z].*)", re.IGNORECASE)
 _PI_LABELS = {"E", "M", "H"}
+
+
+def rpm_title_key(value):
+    return "".join(character for character in unicodedata.normalize("NFKC", value).casefold()
+                   if character.isalnum())
+
+
+def read_rpm_outros(path):
+    """Read printed closing recordings from RPM music lists by physical page."""
+    import pypdfium2
+
+    outros = []
+    with pypdfium2.PdfDocument(path) as document:
+        for number in range(len(document)):
+            with closing(document[number]) as page, closing(page.get_textpage()) as text:
+                lines = [line.strip() for line in text.get_text_bounded().splitlines() if line.strip()]
+            rows = list(zip(lines, lines[1:]))
+            if "MUSIC" not in lines or not any(re.fullmatch(r"0[1-8]", label) and _MUSIC_LIST_TITLE.fullmatch(line)
+                                               for label, line in rows):
+                continue
+            for label, line in rows:
+                if label == "OUTRO" and (title := _MUSIC_LIST_TITLE.fullmatch(line)):
+                    outros.append((number + 1, title[1]))
+    return outros
+
+
+def rpm_outro_roster_issues(outros, songs):
+    candidates = [song for song in songs if song["section"] == "T9" and song["variant"] in {"outro", "standard"}]
+    issues = []
+    for page, title in outros:
+        matches = [song for song in candidates if rpm_title_key(song.get("title", "")) == rpm_title_key(title)]
+        if not matches:
+            issues.append(f"原谱第 {page} 页列有 OUTRO《{title}》。请将对应录音保留为 T9 收尾曲。")
+        elif len(candidates) > 1:
+            issues.append(f"原谱第 {page} 页的 OUTRO《{title}》与 T9 的多份录音冲突。请保留对应的一份录音。")
+    return issues
 
 
 def _center(word, start, end):

@@ -3,7 +3,7 @@ name: ssplayer-package-creator
 description: "Create, repair, or verify local SSplayer routine packages from music, video, choreography PDFs and cover art. Interpret the score, bind recordings to cues and class formats, and seal a checked contribution batch."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.7.16"
+  version: "1.7.18"
 ---
 
 # SSplayer package creator
@@ -15,7 +15,9 @@ Use the source material to decide what a coach should hear, see, and select in S
 - Use the source and destination authorized for this project. Work in local scratch space. Use `--workspace` to deliver under the actual project's `交付` folder, or `--output-dir` for an explicitly selected destination. Show the resolved destination.
 - Run `doctor` and `plan`. Compare the candidate recordings with the score, track list, and video. Settle the program, edition, display names, and any real ambiguity in `reviewSources` or `musicWarnings`.
 - Present unresolved cover, attribution, media and destination choices together. Apply choices already given. Check all distinct embedded covers and use one confirmed exact-edition cover throughout the routine. List “音频原样，封面标签统一” and the default H.265 (hvc1). Use a saved byline when appropriate and save a default on request. Use reliable edition-specific sources for any missing release date and keep their precision.
+- Propose a project icon based on the verified program and source score. On the confirmed cover, inspect the routine-number ink and its backing for a recognizable project accent. Carry only reliable choices into `confirm-plan`; honor the maker's overrides and omit any uncertain field. See [project appearance](references/format.md#project-appearance).
 - Run `confirm-plan` and `analyze`. Preserve the confirmed recording roster through delivery. If only one chapter has uncertain video timing, keep its verified music and score and document the video limitation. For an interrupted batch, start at its latest confirmed plan, reviewed files, and verified packages. See [setup and resuming a batch](references/agent-setup.md#批次接手与中断恢复).
+- For RPM, compare the source score's music tracklist with the actual recordings before confirming that roster. Keep a source-listed OUTRO recording even when the video ends after the main class. See [RPM outro checks](references/quality-check.md#rpm-阻力踏频与-pi-色带).
 
 ## Interpret the score and the recordings
 

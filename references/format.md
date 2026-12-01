@@ -13,6 +13,7 @@ Manifest length is at most 4 MiB. The total file is at most 12 GiB. Each asset d
 | schemaVersion | Integer 1 |
 | program, routine, revision | Package identity |
 | projectName, routineName | Optional display names confirmed by the creator. New custom projects and routines use them when available. |
+| projectAppearance | Optional icon and color for creating a custom project. Either field can be omitted. |
 | credit | Optional contributor credit, at most 128 UTF-8 bytes |
 | releaseDate | Optional confirmed YYYY, YYYYQn, YYYY-MM or YYYY-MM-DD |
 | cyclingLayout | Optional timeline presentation. Use `load-tempo` for SPRINT and `resistance-pace-intensity` for RPM. Existing SPRINT and RPM packages can omit it. |
@@ -37,6 +38,12 @@ Music accepts AAC, AIFF, FLAC, M4A, MP3 and WAV. Video accepts MP4, M4V and MOV.
 - Optional pdfPage is the 1-based opening page for that recording, even when cues are unavailable. Use it for source tables containing interval durations and keep the original PDF intact. The App binds it to the exact PDF and recording and preserves a user's manual choice.
 
 Existing package files can omit display names. File names, catalogue matching and review approval continue to use the canonical identity. An existing local project or routine keeps its name. The saved local attribution preference is outside the package. Only the selected public credit can be included.
+
+### Project appearance
+
+`"projectAppearance": {"icon": "cycling", "colorHex": "684EB5"}` supplies visual defaults when SSplayer creates a custom project. The `icon` is a Swift `CustomProjectIcon` raw value, with supported values listed in `confirm-plan --help`. `colorHex` uses six ASCII hex digits without `#`. Omit either field when its source is unclear and omit the object if neither field is available. Existing v1 manifests can omit the object. The package program, association, routine and revision still use the existing identity fields.
+
+Choose the icon using the verified program and training actions in the score. For example, source-confirmed RPM or SPRINT can use `cycling`, dance can use `dance`, and a step class can use `stepAerobics`. Inspect the selected edition cover at a readable size. Use the routine-number ink if it has a recognizable accent, or the intentional backing accent if the number is white, black or neutral. If neither provides a reliable color, use the default by omitting `colorHex`. Review the icon and swatch with the other input decisions. Apply the maker's overrides and use a consistent agreed appearance for packages sharing a project. Recheck a color derived from the cover if the selected artwork changes.
 
 The private plan and review files are local editing inputs. `plan.music` items use `file` for the local source path, optional `pdfPages` for cue extraction, and optional `pdfPage` for a separately verified opening page. An empty `pdfPages` list suppresses ordinary cue extraction. Use it only where the source has no extractable exercise rows. A duration-based exercise table needs the [interval and clock workflow](quality-check.md#分段时长表与曲内时钟). Approve cue rows after comparing the complete actions with the selected source and clock. The generated package contains the portable manifest and selected assets.
 
