@@ -34,7 +34,7 @@
 | BA 130 | 261203a | `BA/套路资源包/BA_130_261203a.ssroutine` |
 | BA 131 | 261203a | `BA/套路资源包/BA_131_261203a.ssroutine` |
 | BA 132 | 261203a | `BA/套路资源包/BA_132_261203a.ssroutine` |
-| BA 133 | 261203c | `BA/套路资源包/BA_133_261203c.ssroutine` |
+| BA 133 | 261204d | `BA/套路资源包/BA_133_261204d.ssroutine` |
 | BA 134 | 261203a | `BA/套路资源包/BA_134_261203a.ssroutine` |
 
 ## BB

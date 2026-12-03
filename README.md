@@ -30,7 +30,7 @@
 <details>
 <summary><strong>BA</strong> · 15 套</summary>
 
-BA 133 最新版为 `261203c`。E5 Block 3 沿用原谱第三段动作，音乐提示对应 T5 Block 5。
+BA 133 最新版为 `261204d`。E5 Block 3 保留原谱第三段动作，将对应 T5 Block 5 的音乐提示并入动作行。
 
 <table>
 <thead>
