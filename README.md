@@ -2,7 +2,7 @@
 
 用本地音乐、视频、原谱和封面制作 SSplayer 资源包。支持 WorkBuddy、DeepSeek Harness、MiniMax Code 和命令行。
 
-**[下载最新版制作技能](https://github.com/Mibslee/ssplayer_package_creator/releases/latest)** · [安装指南](references/agent-setup.md) · [查看套路目录](#已完成资源包)
+**[下载最新版制作技能](https://github.com/Mibslee/ssplayer_package_creator/releases/latest)** · [安装指南](references/agent-setup.md) · [查看套路目录](#已完成资源包) · [网盘发布版与签注](published-library.md)
 
 ## 已完成资源包
 
@@ -23,10 +23,14 @@
 | SPRINT | **3** | 39–41 | — |
 | **合计** | **213** | | |
 
+百度网盘「项目资源包」中的九个项目使用[网盘发布库](published-library.md)所列的文件和签注。BC、BJ 使用各自的发布目录。
+
 展开项目，按年份和季度查看。浅蓝日历表示「未发布」，灰色图框表示「暂缺」，淡虚线框表示该季度暂无收录。
 
 <details>
 <summary><strong>BA</strong> · 15 套</summary>
+
+BA 133 最新版为 `261203c`。E5 Block 3 沿用原谱第三段动作，音乐提示对应 T5 Block 5。
 
 <table>
 <thead>
@@ -637,4 +641,4 @@ RPM 和 SPRINT 的动作时间线沿用原谱英文。RPM 单列 Resistance 和 
 
 本仓库的 Skill 和工具可下载到个人设备或 Agent 工作区。制包和质检在本地运行。仅在确认分享权限和目的地后发送指定批次。原始素材、计划、日志和完整质检报告保留在本地。
 
-审核通过后，正式发布目录包含「套路资源包」「质检图」和项目签注。批次指纹留作本地审核依据。
+网盘发布目录包含当前发布的套路资源包和项目签注。[网盘发布库](published-library.md)记录各套路文件。九宫格质检图随对应版本留在 NAS 备份目录，批次指纹留作本地审核依据。
