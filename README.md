@@ -6,11 +6,11 @@
 
 ## 已完成资源包
 
-截至 **2026-12-01**，收录 **11 个项目**。
+截至 **2026-12-03**，收录 **11 个项目**。
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
-| BA | **11** | 120–133 | 130–132 |
+| BA | **15** | 120–134 | — |
 | BB | **10** | 101–113 | 103–104、106 |
 | BC | **110** | 01–109、UNITED | — |
 | BJ | **51** | 70–118、UNITED、NINA | — |
@@ -21,12 +21,12 @@
 | GRIT | **1** | 57 | — |
 | RPM | **6** | 106–111 | — |
 | SPRINT | **3** | 39–41 | — |
-| **合计** | **209** | | |
+| **合计** | **213** | | |
 
 展开项目，按年份和季度查看。浅蓝日历表示「未发布」，灰色图框表示「暂缺」，淡虚线框表示该季度暂无收录。
 
 <details>
-<summary><strong>BA</strong> · 11 套</summary>
+<summary><strong>BA</strong> · 15 套</summary>
 
 <table>
 <thead>
@@ -35,14 +35,14 @@
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-upcoming.png" width="60" height="60" align="absmiddle" alt="BA 134 · 未发布">&#8288;&numsp;&numsp;<strong>134</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/134.jpg" width="60" height="60" align="absmiddle" alt="BA 134 封面">&#8288;&numsp;&numsp;<strong>134</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/133.jpg" width="60" height="60" align="absmiddle" alt="BA 133 封面">&#8288;&numsp;&numsp;<strong>133</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 132 · 暂缺">&#8288;&numsp;&numsp;<strong>132</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 131 · 暂缺">&#8288;&numsp;&numsp;<strong>131</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/132.jpg" width="60" height="60" align="absmiddle" alt="BA 132 封面">&#8288;&numsp;&numsp;<strong>132</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/131.jpg" width="60" height="60" align="absmiddle" alt="BA 131 封面">&#8288;&numsp;&numsp;<strong>131</strong>&numsp;&numsp;</td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2025</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 130 · 暂缺">&#8288;&numsp;&numsp;<strong>130</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/130.jpg" width="60" height="60" align="absmiddle" alt="BA 130 封面">&#8288;&numsp;&numsp;<strong>130</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/129.jpg" width="60" height="60" align="absmiddle" alt="BA 129 封面">&#8288;&numsp;&numsp;<strong>129</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/128.jpg" width="60" height="60" align="absmiddle" alt="BA 128 封面">&#8288;&numsp;&numsp;<strong>128</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/127.jpg" width="60" height="60" align="absmiddle" alt="BA 127 封面">&#8288;&numsp;&numsp;<strong>127</strong>&numsp;&numsp;</td>
@@ -618,6 +618,8 @@
 包内小节功能可用于选曲筛选和搜索。不同课时、替选、连续 A+B 与 Express 专用录音来自已核对的原谱，课型模板导入从 SSplayer 2.5.1（2611.25.2）起可用。质检图列出需要复核的课型和需要从其他套路补齐的录音。
 
 RPM 和 SPRINT 的动作时间线沿用原谱英文。RPM 单列 Resistance 和 Pace，显示原谱 PI 色带。相邻同色动作连续显示，原谱留白仍留白。SPRINT 将 Intro、编号间歇和动作按时间纵向排列，Position、Load 和 Tempo 分列。[单车制包说明](references/quality-check.md#sprint-间歇负荷与训练方式)
+
+制包时可为每份录音核对原谱、音乐和视频的时钟。遇到明显片头静音，分别核对曲首、中段、曲尾的动作后再填写偏移。原谱另列乐句拍数时，保留歌词、乐句、每个动作的拍数和重复次数各自的含义。新版包使用制作日期加该套路的修订字母，同一套路跨日修订会继续递增。
 
 同功能、同顺序的课型沿用一致的名称。仍按每套原谱写入曲号、A/B 段、备选位置和版本要求，供 App 合并展示时按当前套路预填。
 

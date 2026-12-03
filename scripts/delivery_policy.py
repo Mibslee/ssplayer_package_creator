@@ -9,6 +9,9 @@ SUPPLEMENTARY_CHECKS = {"video", "timeline", "pdf", "structure"}
 
 
 def accepted_limitation(manifest, check, code, source_limited):
+    if code == "alternate_edit_group":
+        return check == "timeline" and any((song.get("scoreClock") or {}).get("groupedEnding")
+                                            for song in manifest.get("music", ()))
     if code == "supplementary_outro":
         return check in SUPPLEMENTARY_CHECKS
     if code in {"source_variant_audio_only", "source_visual_clock", "source_chapter_unavailable"}:

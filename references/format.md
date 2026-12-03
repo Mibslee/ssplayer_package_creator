@@ -12,6 +12,9 @@ Manifest length is at most 4 MiB. The total file is at most 12 GiB. Each asset d
 | --- | --- |
 | schemaVersion | Integer 1 |
 | program, routine, revision | Package identity |
+| revisionLabel | Optional dated edition, for example `261203a`. The numeric revision still determines updates and signing. |
+| music[].scoreClock | Verified mapping from printed seconds to this particular recording. Package cue times are already in playback seconds. |
+| music[].cues[].musicPhraseCounts | Ordered printed music phrases, for example `["4x8","4x8"]`. The compatible music text ends with the same values on a separate line. |
 | projectName, routineName | Optional display names confirmed by the creator. New custom projects and routines use them when available. |
 | projectAppearance | Optional icon and color for creating a custom project. Either field can be omitted. |
 | credit | Optional contributor credit, at most 128 UTF-8 bytes |
@@ -65,7 +68,7 @@ Publishers can reuse previously signed releases by adding a verified `.ssapprova
 ## Correcting an already shared package
 
     python3 scripts/ssroutine.py manifest CORE_63_1.ssroutine --output review-manifest.json
-    python3 scripts/ssroutine.py revise CORE_63_1.ssroutine review-manifest.json --revision 2 --output-dir "/local-work/revised"
+    python3 scripts/ssroutine.py revise CORE_63_1.ssroutine review-manifest.json --output-dir "/local-work/revised"
     python3 scripts/ssroutine.py submit "/local-work/revised/CORE_63_2.ssroutine" --workspace "/current-project"
 
 Between the first two commands, correct the timelines, positions or metadata in `review-manifest.json` against the source. An ordinary revision reuses the original audio, video and PDF byte for byte. Use an explicitly approved `--cover /path/to/artwork.jpg` to change the cover, or `--without-cover` if the creator chooses to omit it.

@@ -19,6 +19,7 @@ import unicodedata
 from pathlib import Path
 
 from bodypump import block_boundaries, expand_blocks, phrase_size, phrase_words, mirror
+from music_phrases import phrase_column
 from rpm_score import read_rpm_rows
 from sprint_score import read_sprint_rows
 from score_evidence import (ScorePageReader, header_labels, normalized_label, numbered_ocr_heading,
@@ -870,6 +871,7 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
         floor = line[0]["top"] + 5
         # Captions and copyright at the bottom are outside the choreography table.
         words = [w for w in words if floor < w["top"] < page.height * 0.92]
+        music_phrases = [] if bp_layout else phrase_column(words, music + 8, min(exercise, counts))
         def source_time(text):
             if bp_layout and re.fullmatch(r"\d{1,2}\.[0-5]\d", text):
                 text = text.replace(".", ":")
@@ -885,13 +887,14 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
             if i == len(marks) - 1:
                 body = detached_score_footer(body, exercise, counts, page)
             phrase = phrase_words(body, top, exercise) if bp_layout else []
-            ba_phrases = ([word for word in body if music <= word["x0"] < exercise
-                           and abs(word["top"] - top) <= 5 and phrase_size(word["text"]) is not None]
-                          if blocks and bodyattack_score else [])
+            source_phrases = [word for word in sorted(body, key=lambda w: (w["top"], w["x0"]))
+                              if word in music_phrases]
+            ba_phrases = [word for word in source_phrases if abs(word["top"] - top) <= 5]
             def column_lines(begin, end, top_bound=None, bottom_bound=None):
                 return row_lines([w for w in body if begin <= w["x0"] < end
                                   and (top_bound is None or w["top"] >= top_bound)
-                                  and (bottom_bound is None or w["top"] < bottom_bound) and w not in phrase])
+                                  and (bottom_bound is None or w["top"] < bottom_bound)
+                                  and w not in phrase and w not in source_phrases])
             def column(begin, end, top_bound=None, bottom_bound=None):
                 return "\n".join(" ".join(w["text"] for w in line)
                                  for line in column_lines(begin, end, top_bound, bottom_bound))
@@ -908,13 +911,18 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                     if (text := column(exercise, action_end, start, end)) and not unresolved_repeat_times(
                             [{"time": time, "action": text}]):
                         definitions[unicodedata.normalize("NFKC", code["text"])] = text
+                lyric_lines = column_lines(music, min(sequence_left, counts))
+                if bodyattack_score:
+                    lyric_lines = [[word for word in line if word not in codes] for line in lyric_lines]
                 cue = {"time": time, "page": page_number, "action": action,
-                       "music": column(music, min(sequence_left, counts)),
+                       "music": "\n".join(" ".join(w["text"] for w in line) for line in lyric_lines if line),
                        "counts": column(counts, count_end),
                        "repetitions": column(reps, level)}
                 if bp_layout and len(phrase) == 1:
                     cue["counts"] = phrase[0]["text"]
-                if len(ba_phrases) == 1:
+                if source_phrases:
+                    cue["musicPhraseCounts"] = [word["text"] for word in source_phrases]
+                if bodyattack_score and len(ba_phrases) == 1:
                     cue["_phraseCounts"] = ba_phrases[0]["text"]
                 if time in blocks:
                     cue["block"] = blocks[time]

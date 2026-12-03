@@ -6,6 +6,7 @@ from io import BytesIO
 from PIL import Image
 
 from delivery_policy import CHECK_NAMES
+from music_phrases import split_legacy_music
 from qa_phone import cycling_headers, cycling_reading, has_sprint_intro, level_rgb, repeat_title
 from ssroutine import cycling_layout
 from subtitle_check import subtitle_summary
@@ -145,6 +146,10 @@ def track_panel(track, song, has_video, *, layout=None):
                 metadata = [f"原谱第 {cue['page']} 页"]
                 if cue.get("block") is not None:
                     metadata.insert(0, f"Block {cue['block']}")
+                if lyric := split_legacy_music(cue):
+                    metadata.append(lyric)
+                if phrases := cue.get("musicPhraseCounts"):
+                    metadata.append("乐句 " + " + ".join(phrases))
                 metadata.extend(str(cue[key]) for key in ("counts", "repetitions") if cue.get(key))
                 details = show(" · ".join(metadata))
                 note = f"<br>{show(cue['coaching'])}" if cue.get("coaching") else ""
@@ -221,7 +226,7 @@ def write_html(folder, manifest, report):
             sample_image = f'<details><summary>查看有取样时间的画面</summary><img alt="字幕采样帧" src="data:image/jpeg;base64,{encoded}"></details>'
         subtitle_panel = (f'<section class="panel"><h2>字幕</h2><p>{show(track_subtitles)}</p>'
                           f'<p>{show(screen_subtitles)}</p>{sample_image}</section>')
-    meta = " · ".join([report["credit"] or "未署名", f"版本 {report['revision']}",
+    meta = " · ".join([report["credit"] or "未署名", f"版本 {report.get('revisionLabel', report['revision'])}",
                        report["releaseDate"] or "发行时间待核对",
                        f"{report['madeAtLabel']} {report['madeAt'][:19].replace('T', ' ')}"])
     html = f"""<!doctype html>

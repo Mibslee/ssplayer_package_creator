@@ -17,6 +17,7 @@ import tempfile
 from ssroutine import MAX_PACKAGE, author_identity, digest, read_json, read_manifest, require, validate_manifest, write_json
 from media_analysis import unresolved_repeat_times
 from delivery_policy import assess_delivery, blocker_lines
+from package_revision import package_stem
 
 
 ITEM_ERRORS = (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError)
@@ -65,7 +66,7 @@ def package_header(source):
     program, routine, revision = (manifest[key] for key in ("program", "routine", "revision"))
     require((program, routine) == author_identity(program, routine),
             f"Rebuild with canonical identifiers: {source.name}")
-    return f"{program}_{routine}_{revision}.ssroutine", encoded, manifest
+    return package_stem(manifest) + ".ssroutine", encoded, manifest
 
 
 def seal_package(source, header, work, font, source_limited, observation, observations, allow_non_hevc):
@@ -100,7 +101,9 @@ def seal_package(source, header, work, font, source_limited, observation, observ
     overview = evidence / "3x3-overview.png"
     require(overview.is_file(), f"Missing 3×3 QA image: {name}")
     return ({
-        "program": program, "routine": routine, "revision": revision, "filename": name,
+        "program": program, "routine": routine, "revision": revision,
+        "filename": f"{program}_{routine}_{revision}.ssroutine",
+        **({"displayFilename": name} if "revisionLabel" in manifest else {}),
         "bytes": report["bytes"], "sha256": report["sha256"],
         "manifestSHA256": report["manifestSHA256"], "overviewSHA256": digest(overview),
     }, package, overview)
@@ -135,9 +138,10 @@ def submit(args, *, blocked=None):
                 entries.append((source, package_header(source)))
             except ITEM_ERRORS as error:
                 record_block(blocked, source, "检查包清单", error, keep_going)
-        counts = Counter(header[0] for _, header in entries)
+        names = Counter(header[0] for _, header in entries)
+        identities = Counter(tuple(header[2][k] for k in ("program", "routine", "revision")) for _, header in entries)
         for source, header in entries:
-            if counts[header[0]] != 1:
+            if names[header[0]] != 1 or identities[tuple(header[2][k] for k in ("program", "routine", "revision"))] != 1:
                 record_block(blocked, source, "检查包清单", ValueError(f"同一项目、套路和修订重复：{header[0]}"), keep_going)
                 continue
             with tempfile.TemporaryDirectory(dir=work, prefix="item-") as item:

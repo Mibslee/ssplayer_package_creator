@@ -35,6 +35,9 @@ from ssroutine import (MAGIC, MAX_PACKAGE, RejectAudioEdit, check_class_template
                        verify_source_chapter_limits)
 from sprint_score import sprint_source_mismatches
 from subtitle_check import inspect_screen_subtitles, read_frame, subtitle_summary
+from package_revision import package_stem
+from score_clock import recording_rows, verify_recordings
+from music_phrases import mismatched_printed_phrases
 
 SIZE = (1200, 810)
 BACKGROUND = "#0b1521"
@@ -99,13 +102,19 @@ def sections_for(tracks):
 
 
 def missing_printed_cue_times(source_rows, packaged_rows):
-    recorded = sorted(cue["time"] for cue in packaged_rows)
+    recorded = {}
+    for cue in packaged_rows:
+        recorded.setdefault(cue.get("page"), []).append(cue["time"])
+    for times in recorded.values():
+        times.sort()
     missed = []
-    for time in sorted({cue["time"] for cue in source_rows}):
-        index = bisect_left(recorded, time - 0.5)
-        if index == len(recorded) or recorded[index] > time + 0.5:
+    for cue in source_rows:
+        time = cue["time"]
+        times = recorded.get(cue.get("page"), [])
+        index = bisect_left(times, time - 0.5)
+        if index == len(times) or times[index] > time + 0.5:
             missed.append(time)
-    return missed
+    return sorted(set(missed))
 
 
 def mismatched_action_counts(source_rows, packaged_rows):
@@ -304,7 +313,7 @@ def routine_overview(card, title, manifest, files, report):
         card.text(466, 202, " · ".join(dict.fromkeys(filter(None, (project, title)))), 25, SECONDARY, limit=686)
     released = report["releaseDate"]
     release_label = f"发行 {released.replace('Q', ' Q')}" if released else "发行时间待核对"
-    meta = [release_label, f"包版本 {manifest['revision']}"]
+    meta = [release_label, f"包版本 {manifest.get('revisionLabel', manifest['revision'])}"]
     picture = report.get("videoInfo")
     if picture:
         meta.append("视频 " + clock(picture["duration"]))
@@ -703,7 +712,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
          tempfile.TemporaryDirectory(dir=root, prefix=".ssroutine-report-") as report_staging:
         work = Path(staging)
         manifest, audio, optional, package_bytes, full_sha, manifest_sha = source_files(args.package, work, sealed_copy)
-        name = f"{manifest['program']}_{manifest['routine']}_{manifest['revision']}.qa"
+        name = package_stem(manifest) + ".qa"
         destination = root / name
         require(not destination.exists(), f"Evidence directory already exists: {name}")
         credit = args.credit if args.credit is not None else manifest.get("credit")
@@ -724,6 +733,12 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                   }}
         if "projectAppearance" in manifest:
             report["projectAppearance"] = manifest["projectAppearance"]
+        if "revisionLabel" in manifest:
+            report["revisionLabel"] = manifest["revisionLabel"]
+        try:
+            verify_recordings(manifest["music"], audio)
+        except ValueError as error:
+            add_issue(report, "timeline", str(error))
         output = Path(report_staging) / "evidence"
         output.mkdir()
         tracks = report["tracks"]
@@ -906,6 +921,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                             else:
                                 add_condition(report, "structure", message)
                     has_printed_timeline = source["rows"] and source["status"] != "unresolved"
+                    expected_rows = source["rows"]
                     if interval := intervals.get(song["section"]):
                         state, detail = validate_interval_review(interval, song.get("cues") or [])
                         if state == "contradiction":
@@ -915,20 +931,41 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                     elif has_printed_timeline and not song.get("cues"):
                         add_condition(report, "timeline", f"{song['section']} 原谱有可读时间表，包内未提供对应的动作时间线。")
                     elif has_printed_timeline:
-                        missing = missing_printed_cue_times(source["rows"], song["cues"])
+                        score_clock = song.get("scoreClock")
+                        try:
+                            expected_rows = recording_rows(source["rows"], score_clock)
+                        except ValueError as error:
+                            add_issue(report, "timeline", f"{song['section']} · {error}")
+                            continue
+                        missing = missing_printed_cue_times(expected_rows, song["cues"])
                         if missing:
                             at = "、".join(clock(time) for time in missing[:4])
                             add_condition(report, "timeline",
                                           f"{song['section']} 缺 {len(missing)} 个原谱动作起点（{at}）。核对时间和动作后补齐。")
-                        if mismatched := mismatched_action_counts(source["rows"], song["cues"]):
+                        if mismatched := mismatched_action_counts(expected_rows, song["cues"]):
                             points = "、".join(clock(time) for time in mismatched[:4])
                             add_issue(report, "timeline", f"{song['section']} 的逐行动作拍数与原谱不符（{points}）。")
+                        if mismatched := mismatched_printed_phrases(expected_rows, song["cues"]):
+                            points = "、".join(f"p{page} {clock(at)}" for page, at in mismatched[:4])
+                            add_issue(report, "timeline", f"{song['section']} 的音乐乐句与原谱独立列不符（{points}）。")
+                        if score_clock:
+                            track["scoreOffsetSeconds"] = score_clock["offsetSeconds"]
+                            grouped = score_clock.get("groupedEnding")
+                            if grouped:
+                                expected = expected_rows[-1]
+                                actual = song["cues"][-1]
+                                if (actual["time"], actual["page"], actual["action"]) != (
+                                        expected["time"], expected["page"], expected["action"]):
+                                    add_issue(report, "timeline", f"{song['section']} · 短版结尾须完整保留原谱动作及次数。")
+                                else:
+                                    add_source_limitation(report, "timeline", "alternate_edit_group",
+                                        f"{section_title(track)} · 从 {clock(actual['time'])} 可跳到剪辑尾段；组内保留原谱动作顺序，逐动作时刻未能核实。")
                     if manifest["program"] == "SPRINT" and song.get("cues"):
-                        if mismatched := sprint_source_mismatches(source["rows"], song["cues"]):
+                        if mismatched := sprint_source_mismatches(expected_rows, song["cues"]):
                             details = "、".join(f"p{page} {clock(time)} {field}" for page, time, field in mismatched[:5])
                             add_issue(report, "timeline", f"{song['section']} 的原谱时点、间歇或动作参数不符（{details}）。")
                     if manifest["program"] == "RPM" and song.get("cues"):
-                        if mismatched := mismatched_rpm_parameters(source["rows"], song["cues"]):
+                        if mismatched := mismatched_rpm_parameters(expected_rows, song["cues"]):
                             points = "、".join(clock(time) for time in mismatched[:4])
                             add_issue(report, "timeline",
                                       f"{song['section']} 的阻力、踏频或 PI 与原谱不符（{points}）。")

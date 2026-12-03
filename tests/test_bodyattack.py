@@ -1,14 +1,40 @@
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from test_mixed_pdf import write_pdf
+from qa_phone import PhonePreview
+from qa_preview import Card
 from media_analysis import class_format_suggestions, expand_sequence, extract_cues, inspect_section_functions
 from ssroutine import check_class_template_sources, section_function_checks, validate_section_function_review
 from delivery_policy import class_recording_conditions
 
 
 class BodyattackTests(unittest.TestCase):
+    def test_phrase_and_reps_columns_align_across_empty_and_multivalue_rows(self):
+        rows = [
+            {"time": 5, "action": "Set up", "musicPhraseCounts": ["4x8"]},
+            {"time": 19, "action": "Lunge", "musicPhraseCounts": ["8x8"], "repetitions": "4x"},
+            {"time": 33, "action": "Repeat", "musicPhraseCounts": ["4x8", "2x8"], "repetitions": "16x"},
+            {"time": 45, "action": "Lift hips", "repetitions": "32x"},
+        ]
+        card = Card(None, None, None)
+        phone = PhonePreview(card, "BA 133", "T5", "Music", 0, english=True)
+        with patch.object(phone, "text", wraps=phone.text) as rendered:
+            phone.timeline(rows, 19)
+        labels = [call.args for call in rendered.call_args_list]
+        phrases = [label for label in labels if label[2] in ("4×8", "8×8", "2×8")]
+        reps = [label for label in labels if label[2].startswith("REPS ")]
+        self.assertEqual([label[2] for label in phrases], ["4×8", "8×8", "4×8", "2×8"])
+        self.assertEqual([label[2] for label in reps], ["REPS 4x", "REPS 16x", "REPS 32x"])
+        self.assertEqual(len({label[0] for label in phrases}), 1)
+        self.assertEqual(len({label[0] for label in reps}), 1)
+        self.assertLess(phrases[0][0], reps[0][0])
+        self.assertGreater(phrases[-1][1], phrases[-2][1])
+        for _, _, value, size, _, width, *_ in phrases + reps:
+            self.assertLessEqual(card.draw.textlength(value, font=card.font(size)), width)
+
     def test_wrapped_express_header_and_track_label_keep_three_distinct_formats(self):
         page = [
             (100, "55-MINUTE FORMAT"),

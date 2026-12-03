@@ -35,10 +35,13 @@ from media_analysis import (alignment_module, audio_packet_hash, class_format_su
 from rpm_score import read_rpm_outros, rpm_outro_roster_issues, rpm_title_key
 from score_evidence import export_score_pages, ocr_languages
 from sprint_score import sprint_source_mismatches
+from music_phrases import PHRASE as MUSIC_PHRASE, legacy_music, split_legacy_music
+from package_revision import label_parts, package_stem, revision_fields
+from score_clock import lead_in_review, recording_rows, validate_clock, verify_recordings
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.7.18"
+VERSION = "1.8.0"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -129,6 +132,8 @@ def read_identity(value):
     require(re.fullmatch(r"[A-Z0-9][A-Z0-9-]{0,15}", routine) is not None
             and (not routine.isdigit() or int(routine) > 0), "Invalid routine number")
     require(type(revision) is int and 0 < revision <= 2147483647, "Revision must be a positive integer")
+    if "revisionLabel" in value:
+        label_parts(value["revisionLabel"])
     if (text := value.get("releaseDate")) is not None:
         match = re.fullmatch(r"([0-9]{4})(?:Q[1-4]|-([0-9]{2})(?:-([0-9]{2}))?)?", text)
         require(match, "Use YYYY, YYYYQn, YYYY-MM or YYYY-MM-DD for the release date")
@@ -388,12 +393,46 @@ def canonical_duplicate(items):
     return None
 
 
+def previous_routine_manifest(program, routine, roots):
+    """Inspect nearby routine deliveries, reading only the candidate manifest headers."""
+    pattern = f"{program}_{routine}_*.ssroutine"
+    paths = set()
+    for root in set(roots):
+        paths.update(root.glob(pattern))
+        paths.update((root / "套路资源包").glob(pattern))
+        delivery = root if root.name == "交付" else root / "交付"
+        paths.update(delivery.glob("*/套路资源包/" + pattern))
+        paths.update((delivery / "套路资源包").glob(pattern))
+    editions = {}
+    for path in sorted(paths):
+        if not path.is_file():
+            continue
+        with path.open("rb") as source:
+            header, manifest = read_manifest(source)
+        if read_identity(manifest)[:2] == (program, routine):
+            editions.setdefault(manifest["revision"], {})[hashlib.sha256(header).digest()] = manifest
+    if editions:
+        latest = editions[max(editions)]
+        require(len(latest) == 1, "Different prior packages share the newest revision. Select the correct --previous-package.")
+        return next(iter(latest.values()))
+    return None
+
+
 def plan(args):
     root = args.source.resolve(strict=True)
     require(root.is_dir(), "Select a source folder")
     require(not args.output.exists(), "Choose a new output path for the plan.")
     program, routine = author_identity(args.program, args.routine)
-    value = {"program": program, "routine": routine, "revision": args.revision, "music": [],
+    if prior_file := getattr(args, "previous_package", None):
+        with prior_file.open("rb") as source:
+            _, previous = read_manifest(source)
+        require(read_identity(previous)[:2] == (program, routine), "Select the previous package for this routine")
+    else:
+        roots = [root, args.output.parent.resolve()]
+        if workspace := getattr(args, "workspace", None):
+            roots.append(workspace.resolve(strict=True))
+        previous = previous_routine_manifest(program, routine, roots)
+    value = {"program": program, "routine": routine, **revision_fields(args.revision, previous), "music": [],
              "projectName": args.project_name or args.program.strip(),
              "routineName": args.routine_name or f"{program} {routine}",
              "identityConfirmation": None}
@@ -582,6 +621,8 @@ def analyze(args):
             if function := rows.pop("sectionFunction", None):
                 record["sectionFunction"] = function
             record["cues"] = rows
+            if lead_in := lead_in_review(song["file"], rows["rows"]):
+                record["leadInReview"] = lead_in
             if grit and song["variant"] == "standard" and (source := grit["tracks"].get(song["section"])):
                 record.update(pdfOpeningPage=source["pdfPage"], supplementary=source["supplement"])
                 if function := source.get("sectionFunction"):
@@ -741,6 +782,8 @@ def confirmation_values(value):
     require(value.get("projectName") and value.get("routineName"), "Confirm both display names.")
     fields = ("program", "routine", "revision", "projectName", "routineName", "credit", "releaseDate", "coverSelection")
     confirmed = {key: value.get(key) for key in fields}
+    if "revisionLabel" in value:
+        confirmed["revisionLabel"] = value["revisionLabel"]
     if "projectAppearance" in value:
         confirmed["projectAppearance"] = dict(value["projectAppearance"])
     return confirmed
@@ -1014,6 +1057,7 @@ def validate_manifest(value):
 
 
 def validate_cues(item, pdf):
+    validate_clock(item)
     rows = item.get("cues")
     require(rows is None or (pdf and isinstance(rows, list) and 1 <= len(rows) <= 4096),
             "Cues require a bounded source PDF")
@@ -1021,6 +1065,11 @@ def validate_cues(item, pdf):
     previous_block, block_time = 0, None
     known_blocks = set()
     for cue in rows or []:
+        if "musicPhraseCounts" in cue:
+            values = cue["musicPhraseCounts"]
+            require(isinstance(values, list) and 1 <= len(values) <= 16
+                    and all(isinstance(v, str) and len(v) <= 16 and MUSIC_PHRASE.fullmatch(v) for v in values),
+                    f"Invalid printed music phrases for {item['section']}")
         require(type(cue["time"]) in (int, float) and previous <= cue["time"] <= item["duration"] and cue["time"] >= 0 and
                 type(cue["page"]) is int and 1 <= cue["page"] <= pdf["pageCount"] and
                 isinstance(cue["action"], str) and cue["action"].strip(), f"Invalid cue for {item['section']}")
@@ -1182,7 +1231,11 @@ def reviewed_song(song, findings, pdf, video):
     if "sourceWithoutChapter" in findings:
         row["sourceWithoutChapter"] = findings["sourceWithoutChapter"]
     if timeline := approved_timeline(song, findings):
-        row["cues"] = timeline
+        if "scoreClock" in findings:
+            row["scoreClock"] = findings["scoreClock"]
+            validate_clock(row)
+        row["cues"] = recording_rows(timeline, row.get("scoreClock"))
+        row["cues"] = [compatible_phrase_cue(cue) for cue in row["cues"]]
     if function := approved_section_function(song, findings, pdf):
         row["sectionFunction"] = function
         if evidence := findings.get("sectionFunctionReview"):
@@ -1191,6 +1244,12 @@ def reviewed_song(song, findings, pdf, video):
     validate_source_chapter_limit(row, video, pdf)
     validate_cues(row, pdf)
     return row
+
+
+def compatible_phrase_cue(cue):
+    if not (phrases := cue.get("musicPhraseCounts")):
+        return cue
+    return {**cue, "music": legacy_music(split_legacy_music(cue), phrases)}
 
 
 def inspect_review_sources(review, *, for_delivery=False):
@@ -1218,6 +1277,9 @@ def inspect_review_sources(review, *, for_delivery=False):
         require(not outro_issues, "\n".join(outro_issues))
     songs = [reviewed_song(song, findings, source_pdf, source_video)
              for song, findings in zip(config["music"], review["tracks"], strict=True)]
+    if any(track.get("scoreClock") for track in songs):
+        verify_recordings(songs, [same_source(Path(song["file"]), evidence["source"])
+                                  for song, evidence in zip(config["music"], review["tracks"], strict=True)])
     if program == "RPM":
         claimed = [(song, sorted({cue["page"] for cue in song["cues"]}))
                    for song in songs if any(cue.get("cycling") or cue.get("level") for cue in song.get("cues", ()))]
@@ -1226,7 +1288,7 @@ def inspect_review_sources(review, *, for_delivery=False):
             _, observations, _ = extract_cues(pdf_path, [{**song, "pdfPages": pinned}
                                                         for song, pinned in claimed], page_numbers=pages)
             for (song, _), observation in zip(claimed, observations, strict=True):
-                mismatches = mismatched_rpm_parameters(observation["rows"], song["cues"])
+                mismatches = mismatched_rpm_parameters(recording_rows(observation["rows"], song.get("scoreClock")), song["cues"])
                 require(not mismatches, f"{song['section']} · 阻力、踏频或 PI 无法对应原谱，请核对时间与物理页。")
     if program == "SPRINT" and pdf_path:
         timed = [(song, sorted({cue["page"] for cue in song["cues"]})) for song in songs if song.get("cues")]
@@ -1235,7 +1297,7 @@ def inspect_review_sources(review, *, for_delivery=False):
             _, observations, _ = extract_cues(pdf_path, [{**song, "pdfPages": pinned}
                                                         for song, pinned in timed], page_numbers=pages)
             for (song, _), observation in zip(timed, observations, strict=True):
-                if mismatches := sprint_source_mismatches(observation["rows"], song["cues"]):
+                if mismatches := sprint_source_mismatches(recording_rows(observation["rows"], song.get("scoreClock")), song["cues"]):
                     require(False, f"{song['section']} · 原谱可读的页码、时点、间歇、动作或骑行参数与审核不符："
                                    + str(mismatches[:4]))
     verify_source_chapter_limits(pdf_path, songs, source_video)
@@ -1306,7 +1368,7 @@ def package(args, *, review=None, content=None):
         require(250 <= args.video_bitrate_kbps <= 12000, "Choose a video bitrate from 250 to 12000 kb/s")
     destination = args.output_dir
     destination.mkdir(parents=True, exist_ok=True)
-    name = f"{program}_{routine}_{revision}.ssroutine"
+    name = package_stem(config) + ".ssroutine"
     output = destination / name
     require(not output.exists(), f"Package already exists: {name}")
     with tempfile.TemporaryDirectory(dir=destination, prefix=".ssroutine-") as directory:
@@ -1315,7 +1377,7 @@ def package(args, *, review=None, content=None):
         layout = cycling_layout(config)
         if layout:
             manifest["cyclingLayout"] = layout
-        for key in ("projectName", "routineName", "credit", "releaseDate", "qualityNotes", "projectAppearance"):
+        for key in ("projectName", "routineName", "credit", "releaseDate", "qualityNotes", "projectAppearance", "revisionLabel"):
             if config.get(key) is not None:
                 manifest[key] = config[key]
         files = []
@@ -1353,6 +1415,7 @@ def package(args, *, review=None, content=None):
             if notice := original_peak_notice(label, levels["truePeakDBTP"]):
                 print(notice, file=sys.stderr, flush=True)
         audio_seconds = perf_counter() - started
+        verify_recordings(manifest["music"], files)
         if config.get("video"):
             path = same_source(config["video"], review["video"]["source"])
             original_picture = video_info(path)
@@ -1518,8 +1581,12 @@ def revise(args):
     updated = read_json(args.manifest)
     program, routine, _ = read_identity(updated)
     require((program, routine) == author_identity(program, routine), "Use canonical project and routine identifiers")
-    require(args.revision > updated["revision"], "Use a higher revision than the package being corrected")
-    updated["revision"] = args.revision
+    with args.package.open("rb") as original:
+        _, previous_manifest = read_manifest(original)
+    require(read_identity(updated) == read_identity(previous_manifest)
+            and updated.get("revisionLabel") == previous_manifest.get("revisionLabel"),
+            "Revise the manifest from this exact prior edition")
+    updated.update(revision_fields(args.revision, previous_manifest))
     reviewed_assets = validate_manifest(updated)
     for song in updated["music"]:
         require(not unresolved_repeat_times(song.get("cues") or []),
@@ -1538,13 +1605,13 @@ def revise(args):
             read_class_template_document(document, updated.get("pdf"))
         updated["classTemplatesFile"] = identity(args.class_templates)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    name = f"{program}_{routine}_{args.revision}.ssroutine"
+    name = package_stem(updated) + ".ssroutine"
     output = args.output_dir / name
     require(not output.exists(), f"Package already exists: {name}")
     with args.package.open("rb") as source, tempfile.TemporaryDirectory(
             dir=args.output_dir, prefix=".ssroutine-revision-") as directory:
         _, old = read_manifest(source)
-        require((program, routine) == (old["program"], old["routine"]) and args.revision > old["revision"],
+        require((program, routine) == (old["program"], old["routine"]) and updated["revision"] > old["revision"],
                 "A revision must retain the package identity and increase its version")
         old_assets = validate_manifest(old)
         require(old_assets == reviewed_assets, "Changing media requires building a new package from source")
@@ -1799,7 +1866,7 @@ def finish(args):
             record_block(blocked, path, "编码前核对", error, keep_going)
             continue
         program, routine, revision = content.identity
-        reviewed.append((path, review, content, f"{program}_{routine}_{revision}.ssroutine"))
+        reviewed.append((path, review, content, package_stem(review["plan"]) + ".ssroutine"))
     names = Counter([name for _, name in included] + [name for _, _, _, name in reviewed])
     for path, name in included + [(path, name) for path, _, _, name in reviewed]:
         if names[name] > 1:
@@ -1843,7 +1910,9 @@ def main():
     p.add_argument("source", type=Path)
     p.add_argument("--program", required=True)
     p.add_argument("--routine", required=True)
-    p.add_argument("--revision", default=1, type=int)
+    p.add_argument("--revision", help="Dated edition such as 261203a, or a legacy positive integer")
+    p.add_argument("--previous-package", type=Path, help="Continue this routine's edition letters across dates")
+    p.add_argument("--workspace", type=Path, help="Look up the routine's previous edition in this project's 交付 folder")
     p.add_argument("--project-name")
     p.add_argument("--routine-name")
     credit = p.add_mutually_exclusive_group()
@@ -1928,7 +1997,7 @@ def main():
     p = commands.add_parser("revise", help="Create a higher version using the verified original media bytes")
     p.add_argument("package", type=Path)
     p.add_argument("manifest", type=Path)
-    p.add_argument("--revision", required=True, type=int)
+    p.add_argument("--revision", help="Defaults to today's date and the next letter of the prior package")
     p.add_argument("--output-dir", required=True, type=Path)
     cover_options = p.add_mutually_exclusive_group()
     cover_options.add_argument("--cover", type=Path, help="Use an explicitly approved replacement cover")

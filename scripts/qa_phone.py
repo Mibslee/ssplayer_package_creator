@@ -5,6 +5,7 @@ from math import ceil, isfinite
 import re
 
 from PIL import Image, ImageDraw, ImageOps
+from music_phrases import split_legacy_music
 
 
 INK = "#131821"
@@ -293,6 +294,16 @@ class PhonePreview:
 
         reading_right = self.right - 15
         width = reading_right - self.left - 19
+        has_phrase_column = any(row.get("musicPhraseCounts") for row in rows)
+
+        def uses_phrase_columns(row):
+            return row.get("musicPhraseCounts") or (has_phrase_column and score_metadata(row.get("repetitions")))
+
+        def phrase_header_extra(row):
+            if not uses_phrase_columns(row):
+                return 0
+            extra = 21 * max(0, len(row.get("musicPhraseCounts") or []) - 1)
+            return extra + (16 if not row.get("actionRows") and score_metadata(row.get("counts")) else 0)
 
         def row_text(row):
             mapped = {value["actionLine"]: value["counts"] for value in row.get("actionRows", [])}
@@ -306,7 +317,7 @@ class PhonePreview:
             else:
                 action = [(value, None) for value in wrapped_lines(self.draw, row["action"], self.card.font(18), width, 4)]
             note = wrapped_lines(self.draw, row.get("coaching") or "", self.card.font(14), width, 2)
-            return action, note, 35 + len(action) * 21 + len(note) * 16
+            return action, note, 35 + phrase_header_extra(row) + len(action) * 21 + len(note) * 16
 
         first = self.visible_timeline_start(rows, focus, row_text)
         y = self.content_y
@@ -326,14 +337,32 @@ class PhonePreview:
             self.timeline_row_background(row, y, height, current)
             self.text(self.left + 13, y + 10, clock(row["time"]), 17, RED if current else MUTED)
             counts = "" if row.get("actionRows") else score_metadata(row.get("counts"))
-            if repetitions := score_metadata(row.get("repetitions")):
-                counts = f"{counts}  REPS {repetitions}".lstrip()
-            if counts:
-                self.text(reading_right, y + 11, counts, 14, MUTED, 126, "rt")
-            if row.get("music"):
-                self.text(self.left + 65, y + 11, row["music"], 14,
-                          RED if current else MUTED, 144 if counts else 268)
-            detail_y = y + 32
+            repetitions = score_metadata(row.get("repetitions"))
+            if uses_phrase_columns(row):
+                phrases = row.get("musicPhraseCounts") or []
+                reps_left = reading_right - 64
+                phrase_center = reps_left - 33
+                lyric_right = phrase_center - 32
+                for j, value in enumerate(phrases):
+                    phrase = value.replace("x", "×").replace("X", "×")
+                    half = min(28, self.draw.textlength(phrase, font=self.card.font(13)) / 2 + 6)
+                    top = y + 21 * j
+                    self.draw.rounded_rectangle((phrase_center-half, top+7, phrase_center+half, top+26), 8, fill="#eceef1")
+                    self.text(phrase_center, top+10, phrase, 13, MUTED, half*2-8, "mt")
+                if repetitions:
+                    self.text(reps_left, y+11, f"REPS {repetitions}", 14, MUTED, 64)
+                if counts:
+                    self.text(reading_right, y+8+21*max(1, len(phrases)), counts, 14, MUTED, 126, "rt")
+            else:
+                if repetitions:
+                    counts = f"{counts}  REPS {repetitions}".lstrip()
+                if counts:
+                    self.text(reading_right, y+11, counts, 14, MUTED, 126, "rt")
+                lyric_right = reading_right - (132 if counts else 0)
+            if lyric := split_legacy_music(row):
+                self.text(self.left + 65, y + 11, lyric, 14,
+                          RED if current else MUTED, max(1, lyric_right - self.left - 65))
+            detail_y = y + 32 + phrase_header_extra(row)
             for value, count in action:
                 self.text(self.left + 13, detail_y, value, 18)
                 if count:

@@ -3,7 +3,7 @@ name: ssplayer-package-creator
 description: "Create, repair, or verify local SSplayer routine packages from music, video, choreography PDFs and cover art. Interpret the score, bind recordings to cues and class formats, and seal a checked contribution batch."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.7.18"
+  version: "1.8.0"
 ---
 
 # SSplayer package creator
@@ -14,6 +14,7 @@ Use the source material to decide what a coach should hear, see, and select in S
 
 - Use the source and destination authorized for this project. Work in local scratch space. Use `--workspace` to deliver under the actual project's `交付` folder, or `--output-dir` for an explicitly selected destination. Show the resolved destination.
 - Run `doctor` and `plan`. Compare the candidate recordings with the score, track list, and video. Settle the program, edition, display names, and any real ambiguity in `reviewSources` or `musicWarnings`.
+- For a revision, use the same project workspace with `plan --workspace`, point at its previous package with `--previous-package`, or use `revise`. Plan looks in the local source, plan folder and project deliveries for the newest edition of the same routine. The filename shows the build date and the next letter, e.g. `261203a`, `261205b`, then eventually `z` and `aa`. Each routine has its own sequence. The numeric signing revision continues underneath.
 - Present unresolved cover, attribution, media and destination choices together. Apply choices already given. Check all distinct embedded covers and use one confirmed exact-edition cover throughout the routine. List “音频原样，封面标签统一” and the default H.265 (hvc1). Use a saved byline when appropriate and save a default on request. Use reliable edition-specific sources for any missing release date and keep their precision.
 - Propose a project icon based on the verified program and source score. On the confirmed cover, inspect the routine-number ink and its backing for a recognizable project accent. Carry only reliable choices into `confirm-plan`; honor the maker's overrides and omit any uncertain field. See [project appearance](references/format.md#project-appearance).
 - Run `confirm-plan` and `analyze`. Preserve the confirmed recording roster through delivery. If only one chapter has uncertain video timing, keep its verified music and score and document the video limitation. For an interrupted batch, start at its latest confirmed plan, reviewed files, and verified packages. See [setup and resuming a batch](references/agent-setup.md#批次接手与中断恢复).
@@ -29,6 +30,8 @@ Read the relevant original pages with the recording and course context in mind. 
 - **Resolve disagreements from the source.** Correct the smallest part of the draft that is wrong. For a printed role the model can see, place its page, visible label, and recording link in the matching `review.tracks[].sectionFunctionReview`. Keep uncertainty specific to the claim it affects. Ask only when a missing decision or genuinely conflicting source would change the delivery.
 
 Use [the score review guide](references/quality-check.md#模型如何复核原谱) for unfamiliar layouts, [the clock guide](references/video-clock.md) for offset and drift, and the course notes for [BODYATTACK](references/quality-check.md#bodyattack-替换曲express-与课型), [BODYPUMP](references/quality-check.md#bodypump-block-与重复段), [SPRINT](references/quality-check.md#sprint-间歇负荷与训练方式), or [duration tables](references/quality-check.md#分段时长表与曲内时钟) when relevant.
+
+When the MUSIC column has an aligned phrase-length column, keep its ordered values in `musicPhraseCounts` and the lyric in `music`. Keep each movement's printed CTS and REPS in their own fields. Check long and missing lyric cues on a phone. For a recording with opening silence or a different ending, use [score and recording clocks](references/video-clock.md#recording-specific-score-clocks). Verify each variant separately.
 
 ## Verify, build and deliver
 
