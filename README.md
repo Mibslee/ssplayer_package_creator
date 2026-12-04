@@ -6,7 +6,7 @@
 
 ## 已完成资源包
 
-截至 **2026-12-03**，收录 **11 个项目**。
+截至 **2026-12-04**，收录 **12 个项目**。
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
@@ -15,15 +15,16 @@
 | BC | **110** | 01–109、UNITED | — |
 | BJ | **51** | 70–118、UNITED、NINA | — |
 | BP | **11** | 129–139 | — |
+| BPH | **1** | 05 | — |
 | BS | **4** | 137–141 | 139 |
 | CORE | **1** | 63 | — |
 | DANCE | **1** | 13 | — |
 | GRIT | **1** | 57 | — |
 | RPM | **6** | 106–111 | — |
 | SPRINT | **3** | 39–41 | — |
-| **合计** | **213** | | |
+| **合计** | **214** | | |
 
-百度网盘「项目资源包」中的九个项目使用[网盘发布库](published-library.md)所列的文件和签注。BC、BJ 使用各自的发布目录。
+百度网盘「项目资源包」中的十个项目使用[网盘发布库](published-library.md)所列的文件和签注。BC、BJ 使用各自的发布目录。
 
 展开项目，按年份和季度查看。浅蓝日历表示「未发布」，灰色图框表示「暂缺」，淡虚线框表示该季度暂无收录。
 
@@ -462,6 +463,28 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 </details>
 
 <details>
+<summary><strong>BPH</strong> · 1 套</summary>
+
+BPH 05 已收录完整八节，含 30 和 45 分钟课型。
+
+<table>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q4&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q3&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q2&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q1&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2026</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bph/05.jpg" width="60" height="60" align="absmiddle" alt="BPH 05 封面">&#8288;&numsp;&numsp;&thinsp;<strong>05</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+  </tr>
+</tbody>
+</table>
+
+</details>
+
+<details>
 <summary><strong>BS</strong> · 4 套</summary>
 
 <table>
@@ -622,6 +645,8 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 包内小节功能可用于选曲筛选和搜索。不同课时、替选、连续 A+B 与 Express 专用录音来自已核对的原谱，课型模板导入从 SSplayer 2.5.1（2611.25.2）起可用。质检图列出需要复核的课型和需要从其他套路补齐的录音。
 
 RPM 和 SPRINT 的动作时间线沿用原谱英文。RPM 单列 Resistance 和 Pace，显示原谱 PI 色带。相邻同色动作连续显示，原谱留白仍留白。SPRINT 将 Intro、编号间歇和动作按时间纵向排列，Position、Load 和 Tempo 分列。[单车制包说明](references/quality-check.md#sprint-间歇负荷与训练方式)
+
+BPH 使用独立项目代号。完整录音里的多段混音保留在同一小节，动作速度、乐句、REPS 和原谱重量建议各自显示。重复组按核实的动作起点展开，短课型保留二选一和可选小节。[BPH 制包说明](references/quality-check.md#bph-课种与动作时间线)
 
 制包时可为每份录音核对原谱、音乐和视频的时钟。遇到明显片头静音，分别核对曲首、中段、曲尾的动作后再填写偏移。原谱另列乐句拍数时，保留歌词、乐句、每个动作的拍数和重复次数各自的含义。新版包使用制作日期加该套路的修订字母，同一套路跨日修订会继续递增。
 

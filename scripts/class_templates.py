@@ -70,6 +70,40 @@ def join_wrapped_track_labels(column):
         yield pending
 
 
+def join_heavy_either_or(column):
+    """Combine an exact two-track OR split across the Heavy number and role columns."""
+    first_track = re.compile(r"^TRACK\s+(\d{1,3})\s+OR\s+(.+)$", re.I)
+    second_track = re.compile(r"^TRACK\s+(\d{1,3})\s+OR$", re.I)
+    index = 0
+    while index < len(column):
+        first = column[index]
+        if index + 2 < len(column) and (before := first_track.fullmatch(first.text)):
+            second, role = column[index+1:index+3]
+            after = second_track.fullmatch(second.text)
+            if (after and int(before[1]) != int(after[1])
+                    and abs(first.left - second.left) <= 4 and role.left - first.left >= 20
+                    and 0 < second.top - first.top <= 24 and 0 < role.top - second.top <= 32
+                    and re.match(r"^[A-Z]", role.text, re.I) and not TOTAL_LINE.match(role.text)
+                    and not format_header(role.text)):
+                yield replace(first, text=f"Track {before[1]} OR Track {after[1]} {before[2]} / {role.text}")
+                index += 3
+                continue
+        yield first
+        index += 1
+
+
+def mark_heavy_omittable_slot(total, slots):
+    """A printed alternate total explicitly says which track may be omitted."""
+    match = re.fullmatch(
+        r"TOTAL\s+TIME\s+\d{1,3}:[0-5]\d\s+OR\s+\d{1,3}:[0-5]\d\s+WITHOUT\s+(.+?)(?:\s+TRACK)?",
+        total, re.I)
+    if match:
+        name = " ".join(match[1].casefold().split())
+        metrics = [slot for slot in slots if " ".join(slot.get("name", "").casefold().split()) == name]
+        if len(metrics) == 1:
+            metrics[0]["isOptional"] = True
+
+
 def format_columns(words, width, row_lines, source_row):
     """Use repeated table starts and track starts to identify reading lanes.
 

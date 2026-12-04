@@ -29,6 +29,21 @@ def validate_clock(song):
               and isinstance(clock.get("referenceVariant"), str), "Identify the independently verified reference recording")
     span = song["duration"] - shift
     ending = clock.get("groupedEnding")
+    mapped = clock.get("mappedEnding")
+    if mapped is not None:
+        check(ending is None and basis == "matchingRecording" and song["variant"] != clock["referenceVariant"]
+              and isinstance(mapped, dict), "Map an ending only between independently matched recordings")
+        check(mapped.get("mode") in (None, "musicOnly"), "Unsupported mapped score columns")
+        target = mapped.get("targetScoreSecond")
+        points = mapped.get("referenceScoreSeconds")
+        delta = mapped.get("referenceDeltaSeconds")
+        check(finite(target) and 0 < target < span and type(mapped.get("referenceBlock")) is int
+              and mapped["referenceBlock"] > 0 and isinstance(points, list) and 2 <= len(points) <= 64
+              and all(finite(p) and p >= 0 for p in points) and points == sorted(set(points))
+              and points[0] > target and target + points[-1] - points[0] < span
+              and finite(delta) and abs(delta - (points[0] - target)) <= 1,
+              "The mapped final block must have ordered source clocks and a verified audio splice")
+        span = target
     if ending is not None:
         check(basis == "matchingRecording" and song["variant"] != clock["referenceVariant"]
               and isinstance(ending, dict), "Group a final block only on a verified alternate edit")
@@ -106,10 +121,14 @@ def verify_recordings(songs, paths):
         for point in clock["observations"]:
             at = point["musicSecond"]
             check(recording_match(audio, reference_path, at, at) >= 0.75, "Shared score timing contradicts the recording")
-        if ending := clock.get("groupedEnding"):
-            start = ending["printedTimes"][0] + shift
+        mapped = clock.get("mappedEnding")
+        if ending := mapped or clock.get("groupedEnding"):
+            start = (mapped["targetScoreSecond"] if mapped else ending["printedTimes"][0]) + shift
             end = song["duration"] - 6
-            for at in (start + 1, (start + end) / 2, end):
+            probes = ((start,) + tuple(start + time - mapped["referenceScoreSeconds"][0]
+                                      for time in mapped["referenceScoreSeconds"][1:])) if mapped else (
+                                          start + 1, (start + end) / 2, end)
+            for at in probes:
                 target = at + ending["referenceDeltaSeconds"]
                 check(0 <= target <= reference["duration"] - 2
                       and recording_match(audio, reference_path, at, target) >= 0.5
@@ -117,11 +136,37 @@ def verify_recordings(songs, paths):
                       "The alternate recording does not support the declared final edit")
 
 
-def recording_rows(rows, clock):
+def recording_rows(rows, clock, *, reference_rows=None):
     """Review rows use printed seconds. Package rows are ready for every App to play."""
     if not clock:
         return rows
     result = [dict(row) for row in rows]
+    if mapped := clock.get("mappedEnding"):
+        target = mapped["targetScoreSecond"]
+        old_tail = [row for row in result if row["time"] >= target]
+        check(old_tail and old_tail[0]["time"] == target and old_tail[0].get("block")
+              and not any(row.get("block") for row in old_tail[1:]),
+              "The target must begin at the printed end block")
+        clocks = mapped["referenceScoreSeconds"]
+        tail = [dict(row) for row in (reference_rows or ()) if row["time"] >= clocks[0]]
+        check([row["time"] for row in tail] == clocks and tail[0].get("block") == mapped["referenceBlock"]
+              and not any(row.get("block") for row in tail[1:]),
+              "The substitute must use the complete verified reference end block")
+        tail[0]["block"] = old_tail[0]["block"]
+        for row in tail:
+            row["time"] += target - clocks[0]
+        if mapped.get("mode") == "musicOnly":
+            music_fields = ("music", "musicPhraseCounts")
+            ending_by_time = {row["time"]: {k: v for k, v in row.items() if k not in music_fields}
+                              for row in old_tail}
+            for row in tail:
+                mark = {k: row[k] for k in music_fields if row.get(k)}
+                if mark:
+                    cue = ending_by_time.setdefault(row["time"], dict(time=row["time"], page=row["page"],
+                                                                       action="MUSIC CUE"))
+                    cue.update(mark)
+            tail = [ending_by_time[time] for time in sorted(ending_by_time)]
+        result = [row for row in result if row["time"] < target] + tail
     if ending := clock.get("groupedEnding"):
         first = ending["printedTimes"][0]
         tail = [r for r in result if r["time"] >= first]

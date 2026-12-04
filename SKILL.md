@@ -3,7 +3,7 @@ name: ssplayer-package-creator
 description: "Create, repair, or verify local SSplayer routine packages from music, video, choreography PDFs and cover art. Interpret the score, bind recordings to cues and class formats, and seal a checked contribution batch."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.8.0"
+  version: "1.8.3"
 ---
 
 # SSplayer package creator
@@ -19,6 +19,7 @@ Use the source material to decide what a coach should hear, see, and select in S
 - Propose a project icon based on the verified program and source score. On the confirmed cover, inspect the routine-number ink and its backing for a recognizable project accent. Carry only reliable choices into `confirm-plan`; honor the maker's overrides and omit any uncertain field. See [project appearance](references/format.md#project-appearance).
 - Run `confirm-plan` and `analyze`. Preserve the confirmed recording roster through delivery. If only one chapter has uncertain video timing, keep its verified music and score and document the video limitation. For an interrupted batch, start at its latest confirmed plan, reviewed files, and verified packages. See [setup and resuming a batch](references/agent-setup.md#批次接手与中断恢复).
 - For RPM, compare the source score's music tracklist with the actual recordings before confirming that roster. Keep a source-listed OUTRO recording even when the video ends after the main class. See [RPM outro checks](references/quality-check.md#rpm-阻力踏频与-pi-色带).
+- Use project code `BPH` for BODYPUMP HEAVY. Match the printed track number and full recording when a section is assembled from several edits. See [BPH score checks](references/quality-check.md#bph-课种与动作时间线).
 
 ## Interpret the score and the recordings
 
@@ -31,7 +32,7 @@ Read the relevant original pages with the recording and course context in mind. 
 
 Use [the score review guide](references/quality-check.md#模型如何复核原谱) for unfamiliar layouts, [the clock guide](references/video-clock.md) for offset and drift, and the course notes for [BODYATTACK](references/quality-check.md#bodyattack-替换曲express-与课型), [BODYPUMP](references/quality-check.md#bodypump-block-与重复段), [SPRINT](references/quality-check.md#sprint-间歇负荷与训练方式), or [duration tables](references/quality-check.md#分段时长表与曲内时钟) when relevant.
 
-When the MUSIC column has an aligned phrase-length column, keep its ordered values in `musicPhraseCounts` and the lyric in `music`. Keep each movement's printed CTS and REPS in their own fields. Check long and missing lyric cues on a phone. For a recording with opening silence or a different ending, use [score and recording clocks](references/video-clock.md#recording-specific-score-clocks). Verify each variant separately.
+When the MUSIC column has an aligned phrase-length column, keep its ordered values in `musicPhraseCounts` and the lyric in `music`. Keep each movement's printed CTS and REPS in their own fields. Check long and missing lyric cues on a phone. For a recording with opening silence or a different ending, use [score and recording clocks](references/video-clock.md#recording-specific-score-clocks). Verify each variant separately. When a BA Express recording splices in a different end block, confirm the splice and the individual anchors against both recordings. Use the [BODYATTACK guidance](references/quality-check.md#bodyattack-替换曲express-与课型) for mapping that block and labeling the BA T5 alternate as E5.
 
 ## Verify, build and deliver
 

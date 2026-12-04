@@ -35,6 +35,54 @@ def phrase_words(words, top, exercise):
     return near_clock or (candidates if len(candidates) == 1 else [])
 
 
+def heavy_weight_selection(lines, width):
+    """Read the source weight-selection box using its own column boundary."""
+    for index, line in enumerate(lines):
+        for left, right in pairwise(line):
+            if (left["x0"] < width * .48
+                    or (left["text"].upper(), right["text"].upper()) != ("WEIGHT", "SELECTION")):
+                continue
+            notes = []
+            for row in lines[index+1:]:
+                words = [word["text"] for word in row if word["x0"] >= left["x0"] - 3]
+                if not words:
+                    continue
+                text = " ".join(words)
+                if re.match(r"^(?:MUSCLE FOCUS|DEMONSTRATE|TRACK FOCUS|REPS)\b", text, re.I):
+                    return "WEIGHT SELECTION: " + " ".join(notes) if notes else ""
+                if len(notes) >= 10:
+                    return ""
+                notes.append(text)
+    return ""
+
+
+def heavy_action_paragraphs(lines, numbered_lines):
+    """Join soft wraps inside one timed Heavy cell without merging a new movement."""
+    paragraphs = []
+    previous = None
+    for line in lines:
+        top = line[0]["top"]
+        separate_count = any(abs(top - marked[0]["top"]) <= 3 for marked in numbered_lines)
+        text = " ".join(word["text"] for word in line)
+        if previous:
+            prior = previous[-1]["text"]
+            height = max(word["bottom"] - word["top"] for word in previous)
+            adjacent = (0 < top - previous[0]["top"] <= 1.6 * height
+                        and abs(previous[0]["x0"] - line[0]["x0"]) <= 4)
+            continuation = (text[0].islower() or re.match(r"^[LR]\b\s+[a-z]", text)
+                            or prior.endswith((",", ";", "(")))
+            starts_instruction = re.match(
+                r"^(?:[A-Z]+\s*:|SET UP\b|OR\b|REPEAT\b|RPT\b|\d+/\d+)", text, re.I)
+            if (adjacent and continuation and not separate_count and not starts_instruction
+                    and not prior.endswith((".", "!", "?"))):
+                paragraphs[-1].extend(line)
+                previous = line
+                continue
+        paragraphs.append(list(line))
+        previous = line
+    return paragraphs
+
+
 def red_rule(color):
     return color[0] > color[1] + .25 and color[0] > color[2] + .25
 
@@ -153,7 +201,26 @@ def transform_actions(rows, qualifier):
     return True
 
 
-def expand_blocks(rows, duration, *, phrase_key="counts"):
+def heavy_repeat_sources(rows, beats, target_beats):
+    """A Heavy repeat may omit the first setup and trailing transitions/recovery."""
+    if target_beats is None or any(beat is None for beat in beats):
+        return rows, beats
+    if sum(beats) == target_beats:
+        return rows, beats
+    starts = (1, 0) if re.match(r"^Set up\b", rows[0]["action"], re.I) else (0,)
+    stops = [len(rows)]
+    for index in range(len(rows) - 1, 0, -1):
+        if not re.match(r"^(?:RECOVERY|TRANSITION)\s*:", rows[index]["action"], re.I):
+            break
+        stops.append(index)
+    for start in starts:
+        for end in stops:
+            if start < end and sum(beats[start:end]) == target_beats:
+                return rows[start:end], beats[start:end]
+    return rows, beats
+
+
+def expand_blocks(rows, duration, *, phrase_key="counts", heavy_score=False):
     """Expand only source-proven block repeats on the recording's printed clock."""
     blocks, current = {}, []
     for row in rows:
@@ -175,6 +242,8 @@ def expand_blocks(rows, duration, *, phrase_key="counts"):
             continue
         beats = [phrase_size(row.get(phrase_key, "")) for row in origin]
         size = phrase_size(target.get(phrase_key, ""))
+        if heavy_score:
+            origin, beats = heavy_repeat_sources(origin, beats, size)
         if (len(beats) > 1 and all(beat is not None for beat in beats)
                 and re.fullmatch(r"(?:HOLD|Lower bar to thigh)[.!]?", origin[-1]["action"].strip(), re.I)
                 and beats[-1] <= Fraction(1, 2) and sum(beats[:-1]) == size):
@@ -199,20 +268,28 @@ def expand_blocks(rows, duration, *, phrase_key="counts"):
                                 "counts": added[2] + "cts", "music": "", "repetitions": ""}
                     size -= Fraction(int(added[2]), 8)
                     note = note[added.end():]
+        adjacent_recovery = (heavy_score and len(origin) > 1 and index + 1 < len(rows)
+            and re.match(r"^RECOVERY\s*:", origin[-1]["action"], re.I)
+            and re.match(r"^RECOVERY\s*:", rows[index+1]["action"], re.I)
+            and abs(origin[-1]["time"] + distance - end) <= 0.5)
         if (any(beat is None for beat in beats) or sum(beats) != size
                 or any(a["time"] >= b["time"] for a, b in pairwise(origin))
-                or origin[-1]["time"] + distance >= end):
+                or (origin[-1]["time"] + distance >= end and not adjacent_recovery)):
             result.append(target)
             continue
         projected = deepcopy(origin)
         if not transform_actions(projected, match[2]):
             result.append(target)
             continue
+        if adjacent_recovery:
+            projected.pop()
         for row in projected:
             row["time"] += distance
             row["page"] = target["page"]
             row.pop("block", None)
             row.pop("repeatsBlock", None)
+            if heavy_score and row.get("coaching", "").startswith("WEIGHT SELECTION:"):
+                row.pop("coaching")
         # The target's printed lyric is authoritative; internal lyrics were
         # omitted in the score, and are not claimed to have been printed there.
         for row in projected:
@@ -224,11 +301,34 @@ def expand_blocks(rows, duration, *, phrase_key="counts"):
             projected[0]["block"] = block
             if len(sources) == 1:
                 projected[0]["repeatsBlock"] = sources[0]
-        if note:
+        if heavy_score and note.upper().startswith("RECOVERY:") and projected[-1]["action"].upper().startswith("RECOVERY:"):
+            projected[-1]["action"] = note
+            projected[-1].pop("coaching", None)
+        elif note:
             cue = projected[-1] if note.upper().startswith(("RECOVERY", "AFTER", "THEN")) else projected[0]
             cue["coaching"] = "\n".join(filter(None, (cue.get("coaching"), note)))
         result.extend(projected)
         evidence.append({"time": target["time"], "block": target.get("block"), "sourceBlocks": sources,
-                         "sourceStart": origin[0]["time"], "counts": target["counts"],
+                         "sourceStart": origin[0]["time"], "counts": target[phrase_key],
                          "times": [row["time"] for row in projected]})
     return result, evidence
+
+
+def heavy_timeline_mismatches(expected, actual):
+    """Protect the printed tempo, recovery row, phrase and REPS lanes in Heavy."""
+    mismatches = []
+    for source in expected:
+        candidates = [cue for cue in actual
+                      if cue["page"] == source["page"] and abs(cue["time"] - source["time"]) <= .5]
+        if len(candidates) != 1:
+            mismatches.append((source["time"], "cue"))
+            continue
+        cue = candidates[0]
+        for field in ("action", "counts", "repetitions", "coaching"):
+            if str(source.get(field, "")).split() != str(cue.get(field, "")).split():
+                mismatches.append((source["time"], field))
+        if cue.get("block") != source.get("block"):
+            mismatches.append((source["time"], "block"))
+        if cue.get("musicPhraseCounts", []) != source.get("musicPhraseCounts", []):
+            mismatches.append((source["time"], "musicPhraseCounts"))
+    return mismatches

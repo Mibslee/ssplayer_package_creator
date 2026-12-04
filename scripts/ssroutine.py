@@ -41,7 +41,7 @@ from score_clock import lead_in_review, recording_rows, validate_clock, verify_r
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.8.0"
+VERSION = "1.8.3"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -53,6 +53,7 @@ PICTURE = {"jpg", "jpeg", "png"}
 VARIANTS = {"standard", "bonus", "alternative", "combo45", "combo45Alternative", "combo45Bonus", "outro", "preClass"}
 PROGRAM_ALBUMS = {
     "BODYCOMBAT": "BC", "BODYJAM": "BJ", "BODYPUMP": "BP", "BODYATTACK": "BA", "RPM": "RPM",
+    "BODYPUMPHEAVY": "BPH", "BPHEAVY": "BPH", "BPH": "BPH",
     "BODYBALANCE": "BB", "BODYFLOW": "BB", "BODYSTEP": "BS",
     "BC": "BC", "BJ": "BJ", "BP": "BP", "BA": "BA", "BB": "BB", "BS": "BS", "CORE": "CORE", "TONE": "TONE", "GRIT": "GRIT",
 }
@@ -143,10 +144,14 @@ def read_identity(value):
 
 def author_identity(project, routine):
     raw = project.strip().upper()
-    key = re.sub(r"[\s._-]", "", raw)
+    key = re.sub(r"[\s._™®-]", "", raw)
     program = PROGRAM_ALIASES.get(key, raw)
     number = routine.strip().upper()
-    for prefix in (key, program):
+    prefixes = (key, program)
+    if program == "BPH":
+        number = re.sub(r"[\s._™®-]", "", number)
+        prefixes += tuple(name for name, code in PROGRAM_ALIASES.items() if code == program)
+    for prefix in prefixes:
         remainder = number.removeprefix(prefix).lstrip(" -_")
         if re.fullmatch(r"[0-9]+", remainder) and int(remainder) > 0:
             return program, str(int(remainder))
@@ -158,7 +163,7 @@ def labeled_album(path, program, routine):
     tags = {key.lower(): value for key, value in media["format"].get("tags", {}).items()}
     album = re.sub("[^A-Z0-9]", "", tags.get("album", "").upper())
     names = "|".join(PROGRAM_ALBUMS)
-    label = re.match(rf"^(?:LESMILLS)?({names})([1-9][0-9]{{0,2}})(?![0-9])", album)
+    label = re.match(rf"^(?:LESMILLS)?({names})0*([1-9][0-9]{{0,2}})(?![0-9])", album)
     if program in PROGRAM_ALBUMS.values() and routine.isdigit() and label:
         source = PROGRAM_ALBUMS[label[1]], int(label[2])
         if source != (program, int(routine)):
@@ -171,6 +176,8 @@ def labeled_album(path, program, routine):
 def track_stem(stem, program, routine):
     aliases = {program} | {name for name, code in PROGRAM_ALIASES.items() if code == program}
     names = "|".join(re.escape(name) for name in sorted(aliases, key=lambda name: (-len(name), name)))
+    if program == "BPH":
+        names += r"|(?:LES[ ._-]*MILLS[ ._-]*)?(?:BODY[ ._-]*PUMP|BP)[ ._-]*HEAVY[™®]?"
     release = ("0*" if routine.isdigit() else "") + re.escape(routine)
     match = re.match(rf"^(?:{names})[ ._-]*{release}[ ._-]+(.+)$", stem, re.I)
     return match[1] if match else stem
@@ -1205,7 +1212,7 @@ class ReviewedContent:
     cover: dict | None
 
 
-def reviewed_song(song, findings, pdf, video):
+def reviewed_song(song, findings, pdf, video, *, reference_rows=None):
     row = {key: song[key] for key in ("section", "variant", "catalogTrackID", "title", "pdfPage") if key in song}
     row["duration"] = findings["duration"]
     require(type(row["duration"]) in (int, float) and 0 < row["duration"] <= 43200, "Invalid music duration")
@@ -1234,7 +1241,7 @@ def reviewed_song(song, findings, pdf, video):
         if "scoreClock" in findings:
             row["scoreClock"] = findings["scoreClock"]
             validate_clock(row)
-        row["cues"] = recording_rows(timeline, row.get("scoreClock"))
+        row["cues"] = recording_rows(timeline, row.get("scoreClock"), reference_rows=reference_rows)
         row["cues"] = [compatible_phrase_cue(cue) for cue in row["cues"]]
     if function := approved_section_function(song, findings, pdf):
         row["sectionFunction"] = function
@@ -1275,8 +1282,16 @@ def inspect_review_sources(review, *, for_delivery=False):
     if program == "RPM" and pdf_path:
         outro_issues = rpm_outro_roster_issues(read_rpm_outros(pdf_path), config["music"])
         require(not outro_issues, "\n".join(outro_issues))
-    songs = [reviewed_song(song, findings, source_pdf, source_video)
-             for song, findings in zip(config["music"], review["tracks"], strict=True)]
+    selections = list(zip(config["music"], review["tracks"], strict=True))
+    by_slot = {(song["section"], song["variant"]): (song, findings) for song, findings in selections}
+    songs = []
+    for song, findings in selections:
+        reference_rows = None
+        if (clock := findings.get("scoreClock")) and clock.get("mappedEnding"):
+            pair = by_slot.get((clock.get("referenceSection"), clock.get("referenceVariant")))
+            require(pair is not None, "The mapped final block needs a reviewed reference score")
+            reference_rows = approved_timeline(*pair)
+        songs.append(reviewed_song(song, findings, source_pdf, source_video, reference_rows=reference_rows))
     if any(track.get("scoreClock") for track in songs):
         verify_recordings(songs, [same_source(Path(song["file"]), evidence["source"])
                                   for song, evidence in zip(config["music"], review["tracks"], strict=True)])

@@ -18,7 +18,8 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
-from bodypump import block_boundaries, expand_blocks, phrase_size, phrase_words, mirror
+from bodypump import (block_boundaries, expand_blocks, heavy_action_paragraphs, heavy_weight_selection,
+                      mirror, phrase_size, phrase_words)
 from music_phrases import phrase_column
 from rpm_score import read_rpm_rows
 from sprint_score import read_sprint_rows
@@ -825,6 +826,12 @@ def score_action_rows(actions, count_lines):
     return result
 
 
+def bodypump_heavy_footer(page, words):
+    return any(re.search(r"\bBODY\s*PUMP\s*HEAVY\s*(?:[™®]\s*)?\d+\b",
+                         " ".join(word["text"] for word in line), re.I)
+               for line in row_lines(word for word in words if word["top"] >= page.height * .86))
+
+
 def read_page_rows(page, words, page_number, parse_time, definitions=None):
     rpm_rows = read_rpm_rows(page, words, page_number, parse_time)
     if rpm_rows is not None:
@@ -834,6 +841,8 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
         return sprint_rows
     if definitions is None:
         definitions = {}
+    heavy_score = bodypump_heavy_footer(page, words)
+    weight_note = heavy_weight_selection(row_lines(words), page.width) if heavy_score else ""
     bodypump_score = any(
         re.search(r"\bBODY\s*PUMP\s*(?:[™®]\s*)?(?:\d+|UNITED)\b",
                   " ".join(word["text"] for word in line), re.I)
@@ -851,7 +860,7 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                 headers[label] = word
         if "MUSIC" not in headers or "EXERCISE" not in headers:
             continue
-        bp_layout = bodypump_score and any("SEQUENCE/EXERCISE" in word["text"].upper() for word in line)
+        bp_layout = (bodypump_score or heavy_score) and any("SEQUENCE/EXERCISE" in word["text"].upper() for word in line)
         if not bp_layout and not any(h in headers for h in ("CTS", "REPS", "LEVEL")):
             continue
         def leading(key):
@@ -886,6 +895,13 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
             body = [w for w in words if top - 3 <= w["top"] < limit]
             if i == len(marks) - 1:
                 body = detached_score_footer(body, exercise, counts, page)
+                if heavy_score:
+                    body_lines = row_lines(body)
+                    for previous, current in zip(body_lines, body_lines[1:]):
+                        if (current[0]["top"] >= page.height * .87
+                                and current[0]["top"] - previous[0]["top"] >= page.width * .10):
+                            body = [word for word in body if word["top"] < current[0]["top"] - 3]
+                            break
             phrase = phrase_words(body, top, exercise) if bp_layout else []
             source_phrases = [word for word in sorted(body, key=lambda w: (w["top"], w["x0"]))
                               if word in music_phrases]
@@ -900,7 +916,15 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                                  for line in column_lines(begin, end, top_bound, bottom_bound))
             action_end = min((x for x in (counts, reps, level) if x > exercise), default=page.width)
             count_end = exercise if counts < exercise else min(reps, level)
-            action = column(exercise, action_end)
+            count_lines = column_lines(counts, count_end)
+            numbered_lines = [*count_lines, *column_lines(reps, level)]
+            def action_paragraphs(top_bound=None, bottom_bound=None):
+                lines = column_lines(exercise, action_end, top_bound, bottom_bound)
+                return heavy_action_paragraphs(lines, numbered_lines) if heavy_score else lines
+            def action_text(paragraphs):
+                return "\n".join(" ".join(w["text"] for w in line) for line in paragraphs)
+            paragraphs = action_paragraphs()
+            action = action_text(paragraphs)
             if action:
                 code_left = exercise - 32 if bodyattack_score and sequence is None else sequence_left
                 codes = sorted((w for w in body if code_left <= w["x0"] < exercise
@@ -918,8 +942,23 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                        "music": "\n".join(" ".join(w["text"] for w in line) for line in lyric_lines if line),
                        "counts": column(counts, count_end),
                        "repetitions": column(reps, level)}
+                if heavy_score and i == len(marks) - 1:
+                    untimed_outro = next((line[0]["top"] for line in lyric_lines if line
+                        and line[0]["top"] > top + 5
+                        and re.fullmatch(r"OUTRO\s*/?", " ".join(word["text"] for word in line), re.I)), None)
+                    if untimed_outro is not None:
+                        boundary = untimed_outro - 3
+                        if outro_action := action_text(action_paragraphs(top_bound=boundary)):
+                            cue["coaching"] = "OUTRO: " + outro_action
+                            cue["music"] = column(music, min(sequence_left, counts), bottom_bound=boundary)
+                            paragraphs = action_paragraphs(bottom_bound=boundary)
+                            cue["action"] = action_text(paragraphs)
                 if bp_layout and len(phrase) == 1:
-                    cue["counts"] = phrase[0]["text"]
+                    if heavy_score:
+                        cue["musicPhraseCounts"] = [phrase[0]["text"]]
+                        cue["_phraseCounts"] = phrase[0]["text"]
+                    else:
+                        cue["counts"] = phrase[0]["text"]
                 if source_phrases:
                     cue["musicPhraseCounts"] = [word["text"] for word in source_phrases]
                 if bodyattack_score and len(ba_phrases) == 1:
@@ -930,13 +969,14 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                     cue["action"], qualifier = expanded
                     if qualifier:
                         cue["coaching"] = qualifier
-                elif action_rows := score_action_rows(column_lines(exercise, action_end),
-                                                      column_lines(counts, count_end)):
+                elif action_rows := score_action_rows(paragraphs, count_lines):
                     cue["actionRows"] = action_rows
                 if color := visible_level(page, level + 6, top + 3):
                     cue["level"] = color
                 rows.append(cue)
         if rows:
+            if weight_note:
+                rows[0]["coaching"] = weight_note
             return rows
     return []
 
@@ -1250,7 +1290,8 @@ def class_format_suggestions(path, pages=None):
         return []
     import pdfplumber
     from class_templates import (FormatLine, TOTAL_LINE, combine_equivalent_pages, format_columns,
-                                 format_header, join_wrapped_track_labels, line_text, matches_printed_role,
+                                 format_header, join_heavy_either_or, join_wrapped_track_labels, line_text,
+                                 mark_heavy_omittable_slot, matches_printed_role,
                                  recheck_ocr_track_labels)
     from score_evidence import ScorePageReader
     token = r"0*\d{1,3}[A-Z]?"
@@ -1303,7 +1344,7 @@ def class_format_suggestions(path, pages=None):
                 return []
         return []
 
-    def find_tables(columns, page, height):
+    def find_tables(columns, page, height, *, heavy_score=False):
         tables, current = [], None
         for column in columns:
             next_section = next((index for index, line in enumerate(column)
@@ -1320,16 +1361,17 @@ def class_format_suggestions(path, pages=None):
                     and len(tracks) >= 2 and 0 < tracks[0].top < height * 0.36
                     and any(TOTAL_LINE.match(line.text) for line in prefix)):
                 current = None
-            current = read_table_column(column, page, tables, current)
+            current = read_table_column(column, page, tables, current, heavy_score=heavy_score)
         for table in tables:
             table.pop("_total", None)
             table.pop("_top", None)
         return [table for table in tables if table["slots"] or table.get("sourceReview")]
 
-    def read_table_column(column, page, tables, current):
+    def read_table_column(column, page, tables, current, *, heavy_score):
         previous = row_left = unnumbered = None
         cross_release = False
-        for raw in join_wrapped_track_labels(column):
+        rows = join_heavy_either_or(column) if heavy_score else column
+        for raw in join_wrapped_track_labels(rows):
             line = unicodedata.normalize("NFKC", raw.text).strip()
             preceding, previous = previous, raw
             if re.match(r"^MIX[\s‐‑–—-]+AND[\s‐‑–—-]+MATCH\s+FORMATS?\b", line, re.I):
@@ -1350,6 +1392,8 @@ def class_format_suggestions(path, pages=None):
                 current = None
                 cross_release = False
             elif current is not None and TOTAL_LINE.match(line):
+                if heavy_score:
+                    mark_heavy_omittable_slot(line, current["slots"])
                 current["_total"] = True
                 unnumbered = None
             elif current is not None and (match := source_row.match(line)):
@@ -1451,7 +1495,8 @@ def class_format_suggestions(path, pages=None):
             if columns:
                 if uses_ocr:
                     recheck_ocr_track_labels(columns, path, number, source_row)
-                guesses.extend(find_tables(columns, number, page.height))
+                guesses.extend(find_tables(columns, number, page.height,
+                                           heavy_score=bodypump_heavy_footer(page, words)))
             if "format" in normalized.lower():
                 if not columns:
                     guesses.extend(find_tables([list(map(FormatLine, left.splitlines())),
@@ -1660,7 +1705,9 @@ def extract_cues(path, songs, ocr=False, *, page_numbers=None):
             expansion = []
             if valid and repeats and any("block" in row for row in rows):
                 phrase_key = "_phraseCounts" if any("_phraseCounts" in row for row in rows) else "counts"
-                rows, expansion = expand_blocks(rows, song["duration"], phrase_key=phrase_key)
+                heavy_score = bool(pages) and all(bodypump_heavy_footer(pdf.pages[number-1], words[number])
+                                                 for number in pages)
+                rows, expansion = expand_blocks(rows, song["duration"], phrase_key=phrase_key, heavy_score=heavy_score)
             for row in rows:
                 row.pop("_phraseCounts", None)
             pending = unresolved_repeat_times(rows)

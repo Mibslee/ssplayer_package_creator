@@ -9,13 +9,14 @@
 | [BA](#ba) | 15 | `BA/BA.ssapproval` |
 | [BB](#bb) | 10 | `BB/BB-20261126-R3_20261201_084123.ssapproval` |
 | [BP](#bp) | 11 | `BP/BP.ssapproval` |
+| [BPH](#bph) | 1 | `BPH/BPH.ssapproval` |
 | [BS](#bs) | 4 | `BS/BS.ssapproval` |
 | [CORE](#core) | 1 | `CORE/CORE.ssapproval` |
 | [DANCE](#dance) | 1 | `DANCE/DANCE.ssapproval` |
 | [GRIT](#grit) | 1 | `GRIT/GRIT.ssapproval` |
 | [RPM](#rpm) | 6 | `RPM/RPM/RPM.ssapproval` |
 | [SPRINT](#sprint) | 3 | `SPRINT/SPRINT.ssapproval` |
-| **合计** | **52** | |
+| **合计** | **53** | |
 
 ## BA
 
@@ -67,6 +68,12 @@
 | BP 137 | R2 | `BP/套路资源包/BP_137_2.ssroutine` |
 | BP 138 | R2 | `BP/套路资源包/BP_138_2.ssroutine` |
 | BP 139 | R2 | `BP/套路资源包/BP_139_2.ssroutine` |
+
+## BPH
+
+| 套路 | 版本 | 资源包相对路径 |
+| --- | --- | --- |
+| BPH 05 | 261204a | `BPH/套路资源包/BPH_5_261204a.ssroutine` |
 
 ## BS
 

@@ -47,6 +47,9 @@ def clock(seconds):
 
 
 def section_title(song):
+    if (song.get("program") == "BA" and song["section"] == "T5" and song["variant"] == "alternative"
+            and song.get("classDurationMinutes") in (None, 30)):
+        return "E5"
     variant = VARIANTS.get(song["variant"])
     return f"{song['section']} · {variant}" if variant else song["section"]
 

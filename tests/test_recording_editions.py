@@ -95,3 +95,48 @@ class RecordingEditionTests(TestCase):
         score[-1]["page"] = 15
         with self.assertRaises(ValueError):
             recording_rows(score, clock)
+
+    def test_verified_edited_ending_maps_reference_block_and_lead_in_independently(self):
+        clock = {"basis": "matchingRecording", "offsetSeconds": 5, "referenceSection": "T5",
+                 "referenceVariant": "standard",
+                 "observations": [{"scoreSecond": t, "musicSecond": t + 5} for t in (14, 68, 123)],
+                 "mappedEnding": {"targetScoreSecond": 137, "referenceBlock": 5,
+                                  "referenceScoreSeconds": [274, 288, 315], "referenceDeltaSeconds": 137.87225}}
+        song = {"section": "T5", "variant": "alternative", "duration": 199.2, "scoreClock": clock}
+        printed = [{"time": 123, "page": 14, "action": "Lunge"},
+                   {"time": 137, "page": 14, "action": "Setup", "block": 3},
+                   {"time": 152, "page": 14, "action": "Walk Hands"}]
+        full = [{"time": 274, "page": 14, "action": "Recover", "block": 5},
+                {"time": 288, "page": 14, "action": "Tricep\nTransition\nPushup", "repetitions": "7x\n\n8x"},
+                {"time": 315, "page": 14, "action": "Bottom Half", "counts": "2"}]
+        validate_clock(song)
+        result = recording_rows(printed, clock, reference_rows=full)
+        self.assertEqual([row["time"] for row in result], [128, 142, 156, 183])
+        self.assertEqual([r.get("block") for r in result], [None, 3, None, None])
+        self.assertEqual(result[-2]["repetitions"], "7x\n\n8x")
+        self.assertEqual(full[0]["block"], 5)
+        with self.assertRaises(ValueError):
+            recording_rows(printed, clock, reference_rows=full[:-1])
+        clock["mappedEnding"]["referenceDeltaSeconds"] = 0
+        with self.assertRaises(ValueError):
+            validate_clock(song)
+
+    def test_music_only_splice_keeps_original_actions_at_their_independent_clocks(self):
+        clock = {"offsetSeconds": 5, "mappedEnding": {"targetScoreSecond": 137, "referenceBlock": 5,
+                                                     "referenceScoreSeconds": [274, 288, 315], "mode": "musicOnly"}}
+        original = [{"time": 137, "page": 14, "block": 3, "action": "Set up", "counts": "32", "music": "Old"},
+                    {"time": 152, "page": 14, "action": "Walk hands", "counts": "8", "repetitions": "2x"},
+                    {"time": 165, "page": 14, "action": "Plyo"}, {"time": 192, "page": 14, "action": "Bottom half"}]
+        recording = [{"time": 274, "page": 14, "block": 5, "action": "Recover", "music": "Lyric 1"},
+                     {"time": 288, "page": 14, "action": "Tricep", "counts": "4", "musicPhraseCounts": ["4x8", "4x8"]},
+                     {"time": 315, "page": 14, "action": "Pulse", "music": "Lyric 3"}]
+        result = recording_rows(original, clock, reference_rows=recording)
+        self.assertEqual([r["time"] for r in result], [142, 156, 157, 170, 183, 197])
+        self.assertEqual([r["action"] for r in result],
+                         ["Set up", "MUSIC CUE", "Walk hands", "Plyo", "MUSIC CUE", "Bottom half"])
+        self.assertEqual(result[0]["block"], 3)
+        self.assertEqual(result[0]["music"], "Lyric 1")
+        self.assertEqual(result[1]["musicPhraseCounts"], ["4x8", "4x8"])
+        self.assertNotIn("counts", result[1])
+        self.assertEqual(result[2]["repetitions"], "2x")
+        self.assertEqual(original[0]["music"], "Old")

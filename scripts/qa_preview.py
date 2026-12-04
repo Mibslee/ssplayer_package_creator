@@ -18,6 +18,7 @@ import tempfile
 import pypdfium2
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from bodypump import heavy_timeline_mismatches
 from cover_artwork import inspect_music_artwork, prominent_qr
 from delivery_policy import assess_delivery, class_recording_conditions, class_recording_findings, class_slot_label
 from grit_evidence import check_grit_section_function, grit_source_evidence
@@ -29,7 +30,7 @@ from qa_phone import (FONT_PATHS, PhonePreview, clock, cycling_reading, level_rg
                       section_title, select_preview_tracks, timeline_sample, video_position, wrapped_lines)
 from report_html import write_html
 from rpm_score import read_rpm_outros, rpm_outro_roster_issues
-from ssroutine import (MAGIC, MAX_PACKAGE, RejectAudioEdit, check_class_template_sources, consume, container_digest,
+from ssroutine import (MAGIC, MAX_PACKAGE, RejectAudioEdit, check_class_template_sources, compatible_phrase_cue, consume, container_digest,
                        cycling_layout, grit_interval_proposals, read_class_template_document, read_manifest, require,
                        validate_manifest,
                        verify_source_chapter_limits)
@@ -205,7 +206,8 @@ def inspect_tracks(manifest, paths, optional):
             proof = recheck_visual_action_clock(song, path, optional["video"], alignment)
             if proof:
                 timing["recoverableActionSeek"] = proof
-        return {"section": song["section"], "variant": song["variant"], "title": song.get("title"),
+        return {"program": manifest["program"], "section": song["section"], "variant": song["variant"],
+                "classDurationMinutes": song.get("classDurationMinutes"), "title": song.get("title"),
                 "duration": song["duration"], "pdfPage": song.get("pdfPage")
                 or (song["cues"][0]["page"] if rows else None), "cueRows": rows,
                 "sectionFunction": song.get("sectionFunction"), "chapter": chapter,
@@ -859,6 +861,8 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                     require(len(document) == manifest["pdf"]["pageCount"], "Original PDF page count does not match")
                     report["pdfPageCount"] = len(document)
                 _, proposals, warnings = extract_cues(optional["pdf"], manifest["music"])
+                source_recordings = {(song["section"], song["variant"]): (song, observation)
+                                     for song, observation in zip(manifest["music"], proposals, strict=True)}
                 if warnings:
                     report["pdfWarnings"] = warnings
                 if missing_cues:
@@ -932,8 +936,25 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                         add_condition(report, "timeline", f"{song['section']} 原谱有可读时间表，包内未提供对应的动作时间线。")
                     elif has_printed_timeline:
                         score_clock = song.get("scoreClock")
+                        reference_rows = None
+                        mapped = (score_clock or {}).get("mappedEnding")
+                        if mapped:
+                            slot = score_clock["referenceSection"], score_clock["referenceVariant"]
+                            reference_song, reference = source_recordings.get(slot, ({}, {}))
+                            shift = (reference_song.get("scoreClock") or {}).get("offsetSeconds")
+                            if shift is not None and reference["status"] != "unresolved":
+                                first = mapped["referenceScoreSeconds"][0]
+                                printed = [row for row in reference["rows"] if row["time"] >= first]
+                                reviewed = [{**row, "time": row["time"] - shift} for row in reference_song.get("cues", [])
+                                            if row["time"] >= first + shift]
+                                fields = ("time", "page", "block", "action", "counts", "musicPhraseCounts")
+                                if (len(printed) == len(reviewed) and all(
+                                        all(a.get(key) == b.get(key) for key in fields)
+                                        and str(a.get("repetitions", "")).split() == str(b.get("repetitions", "")).split()
+                                        for a, b in zip(printed, reviewed))):
+                                    reference_rows = reviewed
                         try:
-                            expected_rows = recording_rows(source["rows"], score_clock)
+                            expected_rows = recording_rows(source["rows"], score_clock, reference_rows=reference_rows)
                         except ValueError as error:
                             add_issue(report, "timeline", f"{song['section']} · {error}")
                             continue
@@ -948,8 +969,28 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                         if mismatched := mismatched_printed_phrases(expected_rows, song["cues"]):
                             points = "、".join(f"p{page} {clock(at)}" for page, at in mismatched[:4])
                             add_issue(report, "timeline", f"{song['section']} 的音乐乐句与原谱独立列不符（{points}）。")
+                        if manifest["program"] == "BPH":
+                            if mismatches := heavy_timeline_mismatches(expected_rows, song["cues"]):
+                                points = "、".join(f"{clock(at)} {field}" for at, field in mismatches[:6])
+                                add_issue(report, "timeline", f"{song['section']} 的 Heavy 动作、恢复或计数栏与原谱不符（{points}）。")
                         if score_clock:
                             track["scoreOffsetSeconds"] = score_clock["offsetSeconds"]
+                            if mapped:
+                                start = mapped["targetScoreSecond"] + score_clock["offsetSeconds"]
+                                expected = [compatible_phrase_cue(row) for row in expected_rows if row["time"] >= start]
+                                actual = [row for row in song["cues"] if row["time"] >= start]
+                                compared = ("time", "page", "block", "action", "music", "counts", "repetitions",
+                                            "musicPhraseCounts", "actionRows")
+                                if len(actual) != len(expected) or any(
+                                        a.get(key) != b.get(key)
+                                        for a, b in zip(actual, expected) for key in compared):
+                                    add_issue(report, "timeline", f"{section_title(track)} · 剪接尾段动作、原谱页、乐句或起点与对应的原谱栏不一致。")
+                                else:
+                                    scope = ("音乐提示取自" if mapped.get("mode") == "musicOnly" else "采用")
+                                    action = "，动作和次数按短版原谱保留" if mapped.get("mode") == "musicOnly" else ""
+                                    report["advisories"].append({"check": "timeline", "code": "verified_mapped_ending",
+                                        "detail": f"{section_title(track)} · {clock(start)} 起{scope}已核实的 "
+                                                  f"{score_clock['referenceSection']} Block {mapped['referenceBlock']}{action}。"})
                             grouped = score_clock.get("groupedEnding")
                             if grouped:
                                 expected = expected_rows[-1]
