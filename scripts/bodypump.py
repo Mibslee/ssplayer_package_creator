@@ -201,10 +201,25 @@ def transform_actions(rows, qualifier):
     return True
 
 
-def heavy_repeat_sources(rows, beats, target_beats):
+def heavy_repeat_sources(rows, beats, target_beats, target_music, phrase_key):
     """A Heavy repeat may omit the first setup and trailing transitions/recovery."""
     if target_beats is None or any(beat is None for beat in beats):
         return rows, beats
+    # A repeated verse can omit the opening setup even when the total
+    # phrase count equals the first block. The extra music may be recovery.
+    lyric = " ".join(target_music.casefold().split())
+    matches = [index for index, row in enumerate(rows)
+               if lyric and " ".join(row.get("music", "").casefold().split()) == lyric]
+    if matches == [1] and re.match(r"^Set up\b", rows[0]["action"], re.I):
+        rows, beats = rows[1:], beats[1:]
+        if rows[-1]["action"].upper().startswith("RECOVERY:"):
+            remainder = target_beats - sum(beats[:-1])
+            if remainder == 0 and len(rows) > 1:
+                return rows[:-1], beats[:-1]
+            if remainder > 0 and remainder != beats[-1] and remainder.denominator == 1:
+                phrase = f"{remainder}x8"
+                closing = {**rows[-1], phrase_key: phrase, "musicPhraseCounts": [phrase]}
+                return [*rows[:-1], closing], [*beats[:-1], remainder]
     if sum(beats) == target_beats:
         return rows, beats
     starts = (1, 0) if re.match(r"^Set up\b", rows[0]["action"], re.I) else (0,)
@@ -243,7 +258,8 @@ def expand_blocks(rows, duration, *, phrase_key="counts", heavy_score=False):
         beats = [phrase_size(row.get(phrase_key, "")) for row in origin]
         size = phrase_size(target.get(phrase_key, ""))
         if heavy_score:
-            origin, beats = heavy_repeat_sources(origin, beats, size)
+            original_block = origin
+            origin, beats = heavy_repeat_sources(origin, beats, size, target.get("music", ""), phrase_key)
         if (len(beats) > 1 and all(beat is not None for beat in beats)
                 and re.fullmatch(r"(?:HOLD|Lower bar to thigh)[.!]?", origin[-1]["action"].strip(), re.I)
                 and beats[-1] <= Fraction(1, 2) and sum(beats[:-1]) == size):
@@ -301,9 +317,23 @@ def expand_blocks(rows, duration, *, phrase_key="counts", heavy_score=False):
             projected[0]["block"] = block
             if len(sources) == 1:
                 projected[0]["repeatsBlock"] = sources[0]
-        if heavy_score and note.upper().startswith("RECOVERY:") and projected[-1]["action"].upper().startswith("RECOVERY:"):
-            projected[-1]["action"] = note
-            projected[-1].pop("coaching", None)
+        if heavy_score and (closing := re.search(r"(?im)^RECOVERY\s*:", note)):
+            opening_note, recovery = note[:closing.start()].strip(), note[closing.start():].strip()
+            if opening_note:
+                projected[0]["coaching"] = "\n".join(filter(None, (projected[0].get("coaching"), opening_note)))
+            if projected[-1]["action"].upper().startswith("RECOVERY:"):
+                projected[-1]["action"] = recovery
+                projected[-1].pop("coaching", None)
+            else:
+                # The next recovery in the original block provides an
+                # independently checkable clock for the printed closing note.
+                following = next((row for row in original_block if row["time"] > origin[-1]["time"]), None)
+                if (following and following["action"].upper().startswith("RECOVERY:")
+                        and projected[-1]["time"] < following["time"] + distance < end):
+                    projected.append({"time": following["time"] + distance, "page": target["page"],
+                                      "action": recovery, "music": "", "counts": "", "repetitions": ""})
+                else:
+                    projected[-1]["coaching"] = "\n".join(filter(None, (projected[-1].get("coaching"), recovery)))
         elif note:
             cue = projected[-1] if note.upper().startswith(("RECOVERY", "AFTER", "THEN")) else projected[0]
             cue["coaching"] = "\n".join(filter(None, (cue.get("coaching"), note)))

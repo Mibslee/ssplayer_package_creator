@@ -644,6 +644,8 @@ BPH 05 已收录完整八节，含 30 和 45 分钟课型。
 
 包内小节功能可用于选曲筛选和搜索。不同课时、替选、连续 A+B 与 Express 专用录音来自已核对的原谱，课型模板导入从 SSplayer 2.5.1（2611.25.2）起可用。质检图列出需要复核的课型和需要从其他套路补齐的录音。
 
+SSplayer 2.5.8 的「课型与结构」可以在选择前比较同一套课、同一时长的方案，保留 Express A、Express B 等原名。用 Skill 1.8.4 制包时，如果原谱写明某个方案的用途，可随该方案保存原文及简体中文译文；只有曲目表时，App 会从小节顺序、替选和录音版本显示差异。已有课型模板的旧包可直接使用。[课型说明字段](references/format.md#class-formats)
+
 RPM 和 SPRINT 的动作时间线沿用原谱英文。RPM 单列 Resistance 和 Pace，显示原谱 PI 色带。相邻同色动作连续显示，原谱留白仍留白。SPRINT 将 Intro、编号间歇和动作按时间纵向排列，Position、Load 和 Tempo 分列。[单车制包说明](references/quality-check.md#sprint-间歇负荷与训练方式)
 
 BPH 使用独立项目代号。完整录音里的多段混音保留在同一小节，动作速度、乐句、REPS 和原谱重量建议各自显示。重复组按核实的动作起点展开，短课型保留二选一和可选小节。[BPH 制包说明](references/quality-check.md#bph-课种与动作时间线)

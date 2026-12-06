@@ -46,6 +46,39 @@ class BodyPumpHeavyTests(unittest.TestCase):
         self.assertEqual(heavy_timeline_mismatches(expanded, bad), [(108, "counts")])
         self.assertEqual(expand_blocks(rows, 204, phrase_key="_phraseCounts"), (rows, []))
 
+    def test_repeated_verse_starts_on_the_lift_and_resizes_the_closing_recovery(self):
+        def cue(time, action, phrase, music="", **extra):
+            return dict(time=time, page=5, action=action, music=music, counts="",
+                        _phraseCounts=phrase, musicPhraseCounts=[phrase], **extra)
+        rows = [cue(0, "Set up BAR", "2x8", "Intro /", block=1),
+                cue(7, "DEADLIFT", "8x8", "V / Start"),
+                cue(38, "RECOVERY: Reset", "8x8"),
+                cue(69, "REPEAT BLOCK 1", "18x8", "V / Start", block=2),
+                cue(138, "REPEAT BLOCK 1\nOPTION: Heavier\nRECOVERY: Stretch", "10x8",
+                    "V / Start", block=3)]
+        expanded, evidence = expand_blocks(rows, 182, phrase_key="_phraseCounts", heavy_score=True)
+        self.assertEqual([item["sourceStart"] for item in evidence], [7, 7])
+        self.assertEqual([item["time"] for item in expanded[-4:]], [69, 100, 138, 169])
+        self.assertEqual([item["musicPhraseCounts"] for item in expanded[-4:]],
+                         [["8x8"], ["10x8"], ["8x8"], ["2x8"]])
+        self.assertEqual((expanded[-2]["action"], expanded[-2]["coaching"]), ("DEADLIFT", "OPTION: Heavier"))
+        self.assertEqual(expanded[-1]["action"], "RECOVERY: Stretch")
+        self.assertEqual(rows[2]["musicPhraseCounts"], ["8x8"])
+
+    def test_printed_final_recovery_has_its_own_source_relative_clock(self):
+        def cue(time, action, phrase, music="", **extra):
+            return dict(time=time, page=5, action=action, music=music, counts="",
+                        _phraseCounts=phrase, musicPhraseCounts=[phrase], **extra)
+        rows = [cue(0, "Set up BAR", "2x8", "Intro /", block=1),
+                cue(7, "PRESS", "8x8", "V / Start"),
+                cue(38, "RECOVERY: Reset", "8x8"),
+                cue(69, "REPEAT BLOCK 1\nRECOVERY: Stretch", "8x8", "V / Start", block=2)]
+        expanded, _ = expand_blocks(rows, 109, phrase_key="_phraseCounts", heavy_score=True)
+        self.assertEqual([(r["time"], r["action"]) for r in expanded[-2:]],
+                         [(69, "PRESS"), (100, "RECOVERY: Stretch")])
+        self.assertNotIn("coaching", expanded[-2])
+        self.assertNotIn("musicPhraseCounts", expanded[-1])
+
     def test_score_reader_keeps_weights_tempo_phrase_and_untimed_outro_apart(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "heavy-score.pdf"

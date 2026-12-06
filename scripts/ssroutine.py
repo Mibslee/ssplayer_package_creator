@@ -41,7 +41,7 @@ from score_clock import lead_in_review, recording_rows, validate_clock, verify_r
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.8.3"
+VERSION = "1.8.4"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -873,6 +873,13 @@ def validate_class_templates(templates, pdf):
                 and type(minutes) is int and 5 <= minutes <= 180 and type(page) is int and 1 <= page <= pdf["pageCount"]
                 and isinstance(slots, list) and 1 <= len(slots) <= 64, "Invalid class template identity, duration, or source page.")
         keys.add(key)
+        if "selectionNote" in template:
+            note = template["selectionNote"]
+            require(isinstance(note, dict) and "source" in note and set(note) <= {"source", "zhHans"}
+                    and all(valid_text(value, 240, single_line=True) and value and value.strip() == value
+                            for value in note.values()),
+                    f"{name}: selectionNote needs a short printed source and an optional Chinese translation.")
+
         if "selectionScope" in template:
             require(template["selectionScope"] == "crossRelease"
                     and ("跨套路" in name or re.search(r"\bcross[- ]release\b", name, re.I)),
@@ -910,7 +917,33 @@ def read_class_template_document(stream, pdf):
     return templates
 
 
+def verify_selection_notes(path, templates):
+    noted = [item for item in templates if item.get("selectionNote")]
+    if not noted:
+        return
+    from contextlib import closing
+    import pypdfium2
+
+    def normalized(text):
+        return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+    position = path.tell() if hasattr(path, "tell") else None
+    try:
+        if position is not None:
+            path.seek(0)
+        with pypdfium2.PdfDocument(path) as pdf:
+            for item in noted:
+                with closing(pdf[item["page"] - 1]) as page, closing(page.get_textpage()) as text_page:
+                    text = normalized(text_page.get_text_bounded())
+                require(normalized(item["selectionNote"]["source"]) in text,
+                        f"{item['name']}: cannot verify selectionNote on the declared format page {item['page']}.")
+    finally:
+        if position is not None:
+            path.seek(position)
+
+
 def check_class_template_sources(path, templates, *, include_omissions=False, source_evidence=None):
+    verify_selection_notes(path, templates)
     if not templates and not include_omissions:
         return []
     formats = class_format_suggestions(path, None if include_omissions else [template["page"] for template in templates])

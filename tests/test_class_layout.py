@@ -1,3 +1,4 @@
+from io import BytesIO
 from pathlib import Path
 from subprocess import CompletedProcess
 import tempfile
@@ -8,7 +9,7 @@ from test_mixed_pdf import write_pdf
 from grit_evidence import grit_source_evidence
 from media_analysis import class_format_suggestions
 from qa_preview import class_recording_conditions
-from ssroutine import check_class_template_sources
+from ssroutine import check_class_template_sources, validate_class_templates, verify_selection_notes
 
 
 def section_order(template):
@@ -17,6 +18,32 @@ def section_order(template):
 
 
 class ClassLayoutTests(unittest.TestCase):
+    def test_selection_note_uses_its_printed_format_page(self):
+        template = {"key": "express-a", "name": "Express A", "minutes": 30, "page": 2,
+                    "slots": [{"sectionNumbers": [1]}],
+                    "selectionNote": {"source": "Includes CIRCUIT", "zhHans": "包含循环训练"}}
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "formats.pdf"
+            write_pdf(score, [[(100, "Includes AEROBIC")], [(100, "Includes CIRCUIT")]])
+            verify_selection_notes(score, [template])
+            stream = BytesIO(score.read_bytes())
+            stream.seek(12)
+            verify_selection_notes(stream, [template])
+            self.assertEqual(stream.tell(), 12)
+            with self.assertRaisesRegex(ValueError, "declared format page"):
+                verify_selection_notes(stream, [{**template, "page": 1}])
+            self.assertEqual(stream.tell(), 12)
+
+    def test_selection_note_is_optional_and_bounds_both_language_fields(self):
+        template = {"key": "express-a", "name": "Express A", "minutes": 30,
+                    "page": 1, "slots": [{"sectionNumbers": [1]}]}
+        validate_class_templates([template], {"pageCount": 1})
+        verify_selection_notes(None, [template])
+        for note in ({"zhHans": "包含循环训练"}, {"source": "未" * 81},
+                     {"source": "Includes CIRCUIT", "zhHans": ""}):
+            with self.subTest(note=note), self.assertRaisesRegex(ValueError, "selectionNote"):
+                validate_class_templates([{**template, "selectionNote": note}], {"pageCount": 1})
+
     def test_grit_name_is_reusable_and_existing_qualified_titles_keep_exact_source_checks(self):
         songs = [{"section": "T1", "title": "First Song", "variant": "standard"},
                  {"section": "T3", "title": "Second Song", "variant": "standard"}]
