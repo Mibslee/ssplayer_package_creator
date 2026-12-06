@@ -6,7 +6,7 @@
 
 ## 已完成资源包
 
-截至 **2026-12-04**，收录 **12 个项目**。
+截至 **2026-12-06**，收录 **12 个项目**。
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
@@ -15,7 +15,7 @@
 | BC | **110** | 01–109、UNITED | — |
 | BJ | **51** | 70–118、UNITED、NINA | — |
 | BP | **11** | 129–139 | — |
-| BPH | **1** | 05 | — |
+| BPH | **2** | 04–05 | — |
 | BS | **4** | 137–141 | 139 |
 | CORE | **1** | 63 | — |
 | DANCE | **1** | 13 | — |
@@ -463,9 +463,9 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 </details>
 
 <details>
-<summary><strong>BPH</strong> · 1 套</summary>
+<summary><strong>BPH</strong> · 2 套</summary>
 
-BPH 05 已收录完整八节，含 30 和 45 分钟课型。
+04 和 05 均含完整八节及 30、45 分钟课型。04 另收录 T3 替换曲 A3《Electrica》。
 
 <table>
 <thead>
@@ -476,7 +476,7 @@ BPH 05 已收录完整八节，含 30 和 45 分钟课型。
     <th scope="row" valign="middle">2026</th>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bph/05.jpg" width="60" height="60" align="absmiddle" alt="BPH 05 封面">&#8288;&numsp;&numsp;&thinsp;<strong>05</strong>&numsp;&numsp;&thinsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bph/04.jpg" width="60" height="60" align="absmiddle" alt="BPH 04 封面">&#8288;&numsp;&numsp;&thinsp;<strong>04</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
   </tr>
 </tbody>
