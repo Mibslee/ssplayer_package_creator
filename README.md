@@ -6,7 +6,7 @@
 
 ## 已完成资源包
 
-截至 **2026-12-06**，收录 **12 个项目**。
+截至 **2026-12-08**，收录 **12 个项目**。
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
@@ -15,16 +15,16 @@
 | BC | **110** | 01–109、UNITED | — |
 | BJ | **51** | 70–118、UNITED、NINA | — |
 | BP | **11** | 129–139 | — |
-| BPH | **2** | 04–05 | — |
+| BPH | **5** | 01–05 | — |
 | BS | **4** | 137–141 | 139 |
 | CORE | **1** | 63 | — |
 | DANCE | **1** | 13 | — |
 | GRIT | **1** | 57 | — |
 | RPM | **6** | 106–111 | — |
 | SPRINT | **3** | 39–41 | — |
-| **合计** | **214** | | |
+| **合计** | **218** | | |
 
-百度网盘「项目资源包」中的十个项目使用[网盘发布库](https://github.com/Mibslee/ssplayer_package_creator/blob/main/published-library.md)所列的正式文件。BC、BJ 使用各自的发布目录。
+百度网盘「SSplayer 资源库 → 课程资料包」收录 10 个项目、57 套签注包，文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
 
 展开项目，按年份和季度查看。浅蓝日历表示「未发布」，灰色图框表示「暂缺」，淡虚线框表示该季度暂无收录。
 
@@ -463,7 +463,7 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 </details>
 
 <details>
-<summary><strong>BPH</strong> · 2 套</summary>
+<summary><strong>BPH</strong> · 5 套</summary>
 
 04 和 05 均含完整八节及 30、45 分钟课型。04 另收录 T3 替换曲 A3《Electrica》。
 
@@ -474,10 +474,17 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bph/05.jpg" width="60" height="60" align="absmiddle" alt="BPH 05 封面">&#8288;&numsp;&numsp;&thinsp;<strong>05</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bph/04.jpg" width="60" height="60" align="absmiddle" alt="BPH 04 封面">&#8288;&numsp;&numsp;&thinsp;<strong>04</strong>&numsp;&numsp;&thinsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bph/03.jpg" width="60" height="60" align="absmiddle" alt="BPH 03 封面">&#8288;&numsp;&numsp;&thinsp;<strong>03</strong>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2025</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bph/02.jpg" width="60" height="60" align="absmiddle" alt="BPH 02 封面">&#8288;&numsp;&numsp;&thinsp;<strong>02</strong>&numsp;&numsp;&thinsp;<br><img src="assets/routine-covers/bph/01.jpg" width="60" height="60" align="absmiddle" alt="BPH 01 封面">&#8288;&numsp;&numsp;&thinsp;<strong>01</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
   </tr>
 </tbody>
 </table>
@@ -640,7 +647,7 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 
 同一时点内有多行动作时，按原谱版面把拍数对应到动作行。无法确认对应关系时，保留原有拍数顺序。缺失的发行时间可按出版社公告补到有证据的精度，查不到时留空。
 
-在 SSplayer 中打开项目菜单的「从资源包导入」，可以选择本机或百度网盘。SSplayer 2.5.9 支持一次选择正式发布的 `.ssroutinesigned` 文件。已发布的早期资源继续按随包说明导入。App 按包内项目代码建议归属。新制资源包也可建议项目图标和主题色。新建项目时会预填这些选项，导入前可调整。Pro 用户确认后，点「查看套路」核对分节和原谱，再用录音排课。
+在 SSplayer 中打开项目菜单的「从资源包导入」，可以选择本机或百度网盘。导入签注包请使用 SSplayer 2.6.0 或更高版本并开通 Pro，一次选择 `.ssroutinesigned` 文件即可。早期资源继续按随包说明导入。App 按包内项目代码建议归属。新制资源包也可建议项目图标和主题色。新建项目时会预填这些选项，导入前可调整。Pro 用户确认后，点「查看套路」核对分节和原谱，再用录音排课。
 
 包内小节功能可用于选曲筛选和搜索。不同课时、替选、连续 A+B 与 Express 专用录音来自已核对的原谱，课型模板导入从 SSplayer 2.5.1（2611.25.2）起可用。质检图列出需要复核的课型和需要从其他套路补齐的录音。
 
