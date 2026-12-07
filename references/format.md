@@ -57,13 +57,9 @@ After reviewing cover and sources, run `ssroutine.py finish` with one or more re
     SSplayer-20261124-xxxxxxxx/
       套路资源包/
         CORE_63_2.ssroutine
-      质检图/
-        CORE_63_2.png
       SSplayer-20261124-xxxxxxxx.ssfingerprints.json
 
-The batch fingerprint lists the standard name, program, release, revision, byte size, the complete package SHA-256, the raw internal manifest SHA-256 and the overview image SHA-256. Share the generated batch only as authorized. A later media or metadata change produces a new fingerprint and needs a fresh review. The reviewer can return the free `.ssapproval` file alongside the exact approved packages. Open it in SSplayer before the packages or select it in the same import. Package import requires a verified Pro entitlement.
-
-Publishers can reuse previously signed releases by adding a verified `.ssapproval` and new fingerprint files in the Mac signer. The result covers the union of the exact file digests. Identical package entries are deduplicated. Conflicting bytes for one release and revision require a higher revision after review. The published Skill prepares fingerprints. The local publisher signs with a private Ed25519 key held outside the Skill. The approval contains the fingerprints, a public key identifier and a signature.
+The batch fingerprint records the package's name, release identity, revision, byte size, complete file SHA-256, manifest SHA-256, and overview image SHA-256. After any media or metadata change, regenerate the fingerprints and review the exact new bytes. Send the unsigned packages and corresponding fingerprint file to the publisher for review. Use the local preview command to keep any visual QA separately.
 
 ## Correcting an already shared package
 

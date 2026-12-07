@@ -97,7 +97,7 @@ def seal_package(source, header, work, font, source_limited, observation, observ
             f"{name} 未达到投稿交付要求。请修复以下项目后重新质检：\n"
             + "\n".join(blocker_lines(delivery) or report["blockingIssues"]))
     if delivery["status"] == "readyWithLimitations":
-        print(f"{name} · 可交付，原始资料限制已列在质检图。", file=sys.stderr, flush=True)
+        print(f"{name} · 可交付，可运行 qa_preview 查看已核实的资料范围。", file=sys.stderr, flush=True)
     overview = evidence / "3x3-overview.png"
     require(overview.is_file(), f"Missing 3×3 QA image: {name}")
     return ({
@@ -106,7 +106,7 @@ def seal_package(source, header, work, font, source_limited, observation, observ
         **({"displayFilename": name} if "revisionLabel" in manifest else {}),
         "bytes": report["bytes"], "sha256": report["sha256"],
         "manifestSHA256": report["manifestSHA256"], "overviewSHA256": digest(overview),
-    }, package, overview)
+    }, package)
 
 
 def submit(args, *, blocked=None):
@@ -128,9 +128,7 @@ def submit(args, *, blocked=None):
         work = Path(directory)
         submission = work / batch
         packages = submission / "套路资源包"
-        images = submission / "质检图"
         packages.mkdir(parents=True)
-        images.mkdir()
         fingerprints = []
         entries = []
         for source in args.packages:
@@ -146,7 +144,7 @@ def submit(args, *, blocked=None):
                 continue
             with tempfile.TemporaryDirectory(dir=work, prefix="item-") as item:
                 try:
-                    fingerprint, package, overview = seal_package(source, header, Path(item), args.font,
+                    fingerprint, package = seal_package(source, header, Path(item), args.font,
                         source_limited, observation, observations,
                         getattr(args, "allow_non_hevc", False) or
                         getattr(args, "video_quality", None) == "original" or
@@ -155,7 +153,6 @@ def submit(args, *, blocked=None):
                     record_block(blocked, source, "包内质检", error, keep_going)
                     continue
                 package.rename(packages / package.name)
-                overview.rename(images / (package.stem + ".png"))
                 fingerprints.append(fingerprint)
         require(fingerprints, "没有通过质检的资源包，未生成批次或指纹。")
         fingerprint_name = batch + ".ssfingerprints.json"

@@ -1,9 +1,9 @@
 ---
 name: ssplayer-package-creator
-description: "Create, repair, or verify local SSplayer routine packages from music, video, choreography PDFs and cover art. Interpret the score, bind recordings to cues and class formats, and seal a checked contribution batch."
+description: "Create, repair, or verify local SSplayer routine packages from music, video, choreography PDFs and cover art. Interpret the score, bind recordings to cues and class formats, and prepare a checked contribution for the publisher."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.8.4"
+  version: "1.8.5"
 ---
 
 # SSplayer package creator
@@ -41,5 +41,5 @@ When the MUSIC column has an aligned phrase-length column, keep its ordered valu
 - Run `check-review` before encoding and use its actual exit status. Use `--measure-video` for fresh alignment measurements, including visually confirmed chapters with timed actions. When available, import the signed package in SSplayer and tap actions in different intervals to verify the video position. Record genuine source limits separately from contradictory recording, action, and class evidence. Continue independent routines while a specific one needs work.
 - Use `finish` for reviewed material and `--keep-going` for a batch. Preserve the audio packets, original dynamics, and selected video timing. Cover tag repairs use the confirmed artwork and leave the audio packets intact. Validate H.265, frame timing, audio/subtitle streams, and sampled quality. Apply an explicitly requested alternate video preset when relevant.
 - Open `qa_preview.py PACKAGE --strict` on blocked packages and repair the failing layer. Use `submit` or `finish --include-package` to reuse verified packages. Check existing encoders before restarting. See [local repairs](references/agent-setup.md#失败恢复与局部修订) and [subtitle evidence](references/agent-setup.md#字幕与交付范围).
-- Deliver one project folder with `套路资源包`, one 3×3 PNG per routine under `质检图`, and a single `<project>.ssfingerprints.json` covering the exact set. Reseal the complete selected set when updating a project. Read back the delivered checksums. Report which routines and checks passed, the material limitations, and any separate App verification.
-- Keep original materials, draft reviews, raw evidence and working logs local. Share only the specified deliverables and destinations authorized by the user. Publisher approval and signing are separate from local package verification.
+- Deliver the unsigned `.ssroutine` files under `套路资源包`, and one `<project>.ssfingerprints.json` covering the exact set. Read back the checksums. When revising a delivery, prepare the complete selected set and regenerate its fingerprints. Submit those files to the publisher. To retain visual QA locally, run `qa_preview.py` and save its report in the review workspace.
+- Keep original materials, draft reviews, raw evidence and working logs local. Share only the specified deliverables and destinations authorized by the user. Report the local checks and any separately observed verification in SSplayer.

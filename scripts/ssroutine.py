@@ -41,7 +41,7 @@ from score_clock import lead_in_review, recording_rows, validate_clock, verify_r
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.8.4"
+VERSION = "1.8.5"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -2056,7 +2056,7 @@ def main():
     p.add_argument("--original-video", type=Path, help="Exact original video, to reuse if it is already staged")
     for option in ("--rebalance", "--reduce-peak", "--lufs"):
         p.add_argument(option, action=RejectAudioEdit, help=argparse.SUPPRESS)
-    p = commands.add_parser("submit", help="Create a clean batch with verified packages, QA images and fingerprints")
+    p = commands.add_parser("submit", help="Create a contribution batch with unsigned packages and reviewed fingerprints")
     p.add_argument("--allow-non-hevc", action="store_true", help="Only for a creator-confirmed alternate codec")
     p.add_argument("packages", type=Path, nargs="+")
     add_delivery_location(p)

@@ -126,10 +126,15 @@ class OriginalAudioCLITests(unittest.TestCase):
             package = batch / "original" / "套路资源包" / built.name
             assert_original_music(package)
             self.assertEqual(digest(package), digest(built))
+            self.assertEqual({item.name for item in package.parent.parent.iterdir()},
+                             {"套路资源包", "original.ssfingerprints.json"})
             self.invoke("ssroutine.py", "submit", package, "--output-dir", batch, "--batch-id", "resubmitted", "--source-limited")
             resubmitted = batch / "resubmitted"
             fingerprints = json.loads((resubmitted / "resubmitted.ssfingerprints.json").read_text(encoding="utf-8"))
             self.assertEqual(fingerprints["packages"][0]["sha256"], digest(package))
+            self.assertRegex(fingerprints["packages"][0]["overviewSHA256"], r"^[0-9a-f]{64}$")
+            self.assertEqual({item.name for item in resubmitted.iterdir()},
+                             {"套路资源包", "resubmitted.ssfingerprints.json"})
             self.assertEqual(digest(resubmitted / "套路资源包" / package.name), digest(package))
 
             blocked_review = folder / "unready-review.json"

@@ -2,7 +2,7 @@
 
 用本地音乐、视频、原谱和封面制作 SSplayer 资源包。支持 WorkBuddy、DeepSeek Harness、MiniMax Code 和命令行。
 
-**[下载最新版制作技能](https://github.com/Mibslee/ssplayer_package_creator/releases/latest)** · [安装指南](references/agent-setup.md) · [查看套路目录](#已完成资源包) · [网盘发布版与签注](published-library.md)
+**[下载最新版制作技能](https://github.com/Mibslee/ssplayer_package_creator/releases/latest)** · [安装指南](references/agent-setup.md) · [查看套路目录](#已完成资源包) · [网盘发布版](https://github.com/Mibslee/ssplayer_package_creator/blob/main/published-library.md)
 
 ## 已完成资源包
 
@@ -24,7 +24,7 @@
 | SPRINT | **3** | 39–41 | — |
 | **合计** | **214** | | |
 
-百度网盘「项目资源包」中的十个项目使用[网盘发布库](published-library.md)所列的文件和签注。BC、BJ 使用各自的发布目录。
+百度网盘「项目资源包」中的十个项目使用[网盘发布库](https://github.com/Mibslee/ssplayer_package_creator/blob/main/published-library.md)所列的正式文件。BC、BJ 使用各自的发布目录。
 
 展开项目，按年份和季度查看。浅蓝日历表示「未发布」，灰色图框表示「暂缺」，淡虚线框表示该季度暂无收录。
 
@@ -640,7 +640,7 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 
 同一时点内有多行动作时，按原谱版面把拍数对应到动作行。无法确认对应关系时，保留原有拍数顺序。缺失的发行时间可按出版社公告补到有证据的精度，查不到时留空。
 
-在支持签注的 SSplayer 中，打开项目菜单的「从资源包导入」，从正式导入页选择本机或百度网盘。可以同时选发布者给的 `.ssapproval` 和资源包。也可以先打开签注，再补选资源包。App 按包内项目代码建议归属。新制资源包也可建议项目图标和主题色。新建项目时会预填这些选项，导入前可调整。Pro 用户确认后，点「查看套路」核对分节和原谱，再用录音排课。
+在 SSplayer 中打开项目菜单的「从资源包导入」，可以选择本机或百度网盘。SSplayer 2.5.9 支持一次选择正式发布的 `.ssroutinesigned` 文件。已发布的早期资源继续按随包说明导入。App 按包内项目代码建议归属。新制资源包也可建议项目图标和主题色。新建项目时会预填这些选项，导入前可调整。Pro 用户确认后，点「查看套路」核对分节和原谱，再用录音排课。
 
 包内小节功能可用于选曲筛选和搜索。不同课时、替选、连续 A+B 与 Express 专用录音来自已核对的原谱，课型模板导入从 SSplayer 2.5.1（2611.25.2）起可用。质检图列出需要复核的课型和需要从其他套路补齐的录音。
 
@@ -662,10 +662,10 @@ BPH 使用独立项目代号。完整录音里的多段混音保留在同一小�
 
 ## 贡献资源包
 
-核对素材、封面和设置后，运行 `ssroutine.py check-review`，通过后用 `finish` 构建和准备本地批次。批量用 `--keep-going` 交付通过项，后续可加入已构建的包接着完成。套路音乐保留原始音频包，可更新经确认的封面标签。质检核对解码和时长，并记录原始响度与真峰值。Mix 的音量和峰值调整使用 App 的「歌单响度一致化」。批次包含 `套路资源包`、`质检图` 和一份 `.ssfingerprints.json`。每套对应一张完整九宫格。发布者核对图片与指纹后，可用 Mac 签注工具生成 `.ssapproval`。[批次提交与续做](references/agent-setup.md#提交一批)
+核对素材、封面和设置后，运行 `ssroutine.py check-review`，通过后用 `finish` 构建和准备本地批次。批量用 `--keep-going` 交付通过项，后续可加入已构建的包接着完成。套路音乐保留原始音频包，可更新经确认的封面标签。质检核对解码和时长，并记录原始响度与真峰值。Mix 的音量和峰值调整使用 App 的「歌单响度一致化」。投稿批次包含待签的 `套路资源包` 和一份 `.ssfingerprints.json`。指纹记录每套资源与质检九宫格的校验值。可用 `qa_preview.py` 把九宫格和报告留在本地，投稿时交给作者的是待签包和对应指纹。[批次提交与续做](references/agent-setup.md#提交一批)
 
 先完成一套并约定提交渠道。累计 10 套不同套路，经开发者核验可用后可兑换 1 个月 Pro 激活码。同一套路的修订沿用原记录。制作人可以填写愿意公开的署名。GitHub Issues 用于报告制作工具问题。
 
 本仓库的 Skill 和工具可下载到个人设备或 Agent 工作区。制包和质检在本地运行。仅在确认分享权限和目的地后发送指定批次。原始素材、计划、日志和完整质检报告保留在本地。
 
-网盘发布目录包含当前发布的套路资源包和项目签注。[网盘发布库](published-library.md)记录各套路文件。九宫格质检图随对应版本留在 NAS 备份目录，批次指纹留作本地审核依据。
+网盘发布目录提供可导入的正式资源。[网盘发布库](https://github.com/Mibslee/ssplayer_package_creator/blob/main/published-library.md)记录各套路文件。九宫格质检图随对应版本留在 NAS 备份目录，批次指纹留作本地审核依据。
