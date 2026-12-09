@@ -100,6 +100,10 @@ class ScorePageReader:
 
     def words(self, page, number):
         words = page.extract_words()
+        if crop := getattr(page, "cropbox", None):
+            left, top, right, bottom = crop
+            words = [word for word in words if left <= (word["x0"] + word["x1"]) / 2 < right
+                     and top <= (word["top"] + word["bottom"]) / 2 < bottom]
         if not needs_ocr(page, words):
             return words
         if not shutil.which("tesseract"):

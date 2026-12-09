@@ -832,6 +832,12 @@ def bodypump_heavy_footer(page, words):
                for line in row_lines(word for word in words if word["top"] >= page.height * .86))
 
 
+def core_score_footer(page, words):
+    return any(re.search(r"\bLES MILLS CORE\s+\d+\b",
+                         " ".join(word["text"] for word in line), re.I)
+               for line in row_lines(word for word in words if word["top"] >= page.height * .86))
+
+
 def read_page_rows(page, words, page_number, parse_time, definitions=None):
     rpm_rows = read_rpm_rows(page, words, page_number, parse_time)
     if rpm_rows is not None:
@@ -853,6 +859,7 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
         re.search(r"\bBODY\s*ATTACK\s*\d+\b",
                   " ".join(word["text"] for word in line), re.I)
         for line in row_lines(word for word in words if word["top"] > page.height * .86))
+    core_score = core_score_footer(page, words)
     for line in row_lines(words):
         headers = {}
         for word in line:
@@ -887,8 +894,8 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
             return parse_time(text)
         marks = sorted((w["top"], source_time(w["text"])) for w in words
                        if w["x0"] < music and source_time(w["text"]) is not None)
-        blocks = (block_boundaries(page, words, marks, exercise, split_lanes=bodyattack_score)
-                  if bp_layout or bodyattack_score else {})
+        blocks = (block_boundaries(page, words, marks, exercise, split_lanes=bodyattack_score or core_score)
+                  if bp_layout or bodyattack_score or core_score else {})
         rows = []
         for i, (top, time) in enumerate(marks):
             limit = marks[i + 1][0] - 3 if i + 1 < len(marks) else page.height * 0.92
@@ -926,7 +933,7 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
             paragraphs = action_paragraphs()
             action = action_text(paragraphs)
             if action:
-                code_left = exercise - 32 if bodyattack_score and sequence is None else sequence_left
+                code_left = exercise - 32 if (bodyattack_score or core_score) and sequence is None else sequence_left
                 codes = sorted((w for w in body if code_left <= w["x0"] < exercise
                                 and re.fullmatch(SEQUENCE_CODE, w["text"])), key=lambda w: w["top"])
                 for j, code in enumerate(codes):
@@ -936,7 +943,7 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                             [{"time": time, "action": text}]):
                         definitions[unicodedata.normalize("NFKC", code["text"])] = text
                 lyric_lines = column_lines(music, min(sequence_left, counts))
-                if bodyattack_score:
+                if bodyattack_score or core_score:
                     lyric_lines = [[word for word in line if word not in codes] for line in lyric_lines]
                 cue = {"time": time, "page": page_number, "action": action,
                        "music": "\n".join(" ".join(w["text"] for w in line) for line in lyric_lines if line),
@@ -961,7 +968,7 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                         cue["counts"] = phrase[0]["text"]
                 if source_phrases:
                     cue["musicPhraseCounts"] = [word["text"] for word in source_phrases]
-                if bodyattack_score and len(ba_phrases) == 1:
+                if (bodyattack_score or core_score) and len(ba_phrases) == 1:
                     cue["_phraseCounts"] = ba_phrases[0]["text"]
                 if time in blocks:
                     cue["block"] = blocks[time]
@@ -1463,7 +1470,7 @@ def class_format_suggestions(path, pages=None):
                         current.setdefault("_unnumbered", []).append(unnumbered)
         return current
 
-    guesses, named = [], []
+    guesses, named, core_pages = [], [], set()
     reader = ScorePageReader(path)
     with pdfplumber.open(path) as source:
         numbers = range(1, len(source.pages) + 1) if pages is None else sorted(set(pages))
@@ -1472,9 +1479,16 @@ def class_format_suggestions(path, pages=None):
                 raise ValueError(f"Original course PDF has no physical page {number}.")
             page = source.pages[number - 1]
             words = reader.words(page, number)
+            if core_score_footer(page, words):
+                core_pages.add(number)
             uses_ocr = any(word.get("ocr") for word in words)
             text = ("\n".join(map(line_text, row_lines(words))) if uses_ocr else page.extract_text()) or ""
             normalized = unicodedata.normalize("NFKC", text)
+            if number in core_pages and not (
+                    re.search(r"\bTOTAL\s+TIME\b|总时长|合计", normalized, re.I)
+                    or len(set(re.findall(r"\bTRACK\s+(\d{1,2})\b", normalized, re.I))) >= 3):
+                # The same format label appears above standalone track and coaching pages.
+                continue
             has_format = bool(re.search(r"format|分钟|小节设置|MINUTOS?\b|MIN(?:UTE)?S?\s+(?:STRENGTH|FLEXIBILITY)\b",
                                         normalized, re.I))
             has_chinese = "分钟" in normalized
@@ -1536,12 +1550,26 @@ def class_format_suggestions(path, pages=None):
         page_slots = [slot for table in guesses if table["page"] == item["page"] for slot in table["slots"]]
         for slot in item["slots"]:
             if bonus := slot.pop("_bonus", None):
+                def role(name):
+                    name = normalized_function_title(name)
+                    if item["page"] in core_pages:
+                        return name.split(" / ")[0].removeprefix("bonus ")
+                    return name
                 matches = {candidate["sectionNumbers"][0] for candidate in page_slots
-                           if len(candidate["sectionNumbers"]) == 1
-                           and normalized_function_title(candidate.get("name", "")) == normalized_function_title(bonus)}
+                           if (len(candidate["sectionNumbers"]) >= 1 and candidate is not slot
+                               and candidate["sectionNumbers"][0] not in slot["sectionNumbers"]
+                               and (item["page"] in core_pages or len(candidate["sectionNumbers"]) == 1)
+                               and role(candidate.get("name", "")) == role(bonus))}
                 if len(matches) == 1 and not slot.get("sectionCodes"):
                     slot["sectionNumbers"] = list(dict.fromkeys([*slot["sectionNumbers"], *matches]))
                     slot["name"] = slot["name"].rstrip("/ ") + " / " + bonus
+        if item["minutes"] == 45 and item["page"] in core_pages:
+            warmups = {slot["sectionNumbers"][0] for slot in page_slots
+                       if normalized_function_title(slot.get("name", "")).partition(" / ")[0] == "warm-up 30"}
+            if len(warmups) == 1:
+                for slot in item["slots"]:
+                    if normalized_function_title(slot.get("name", "")) == "bonus glute isolation / warm-up 30":
+                        slot["sectionNumbers"] = list(dict.fromkeys([*slot["sectionNumbers"], *warmups]))
     guesses = combine_equivalent_pages(guesses)
     counts = {}
     for template in guesses:

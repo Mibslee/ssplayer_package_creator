@@ -3,7 +3,7 @@ name: ssplayer-package-creator
 description: "Create, repair, or verify local SSplayer routine packages from music, video, choreography PDFs and cover art. Interpret the score, bind recordings to cues and class formats, and prepare a checked contribution for the publisher."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.8.5"
+  version: "1.8.6"
 ---
 
 # SSplayer package creator
@@ -20,6 +20,7 @@ Use the source material to decide what a coach should hear, see, and select in S
 - Run `confirm-plan` and `analyze`. Preserve the confirmed recording roster through delivery. If only one chapter has uncertain video timing, keep its verified music and score and document the video limitation. For an interrupted batch, start at its latest confirmed plan, reviewed files, and verified packages. See [setup and resuming a batch](references/agent-setup.md#批次接手与中断恢复).
 - For RPM, compare the source score's music tracklist with the actual recordings before confirming that roster. Keep a source-listed OUTRO recording even when the video ends after the main class. See [RPM outro checks](references/quality-check.md#rpm-阻力踏频与-pi-色带).
 - Use project code `BPH` for BODYPUMP HEAVY. Match the printed track number and full recording when a section is assembled from several edits. See [BPH score checks](references/quality-check.md#bph-课种与动作时间线).
+- For LES MILLS CORE, cross-check the `CR45` filenames, embedded track tags, printed MUSIC list and 45-minute class order. Read each 45-minute or bonus choreography table on its own physical page. See [CORE score checks](references/quality-check.md#core-30-与-45-分钟课型).
 
 For course-format choices (Express A/B, A/B/C/D, or named alternatives), compare the actual slots on the format page for this release and duration. Verify explicit section codes, alternatives, consecutive sections and edition requirements. Use the printed name, including Express. Where the score explicitly explains the purpose of an option, store its short verbatim wording in `classTemplates[].selectionNote.source` and optionally a faithful Chinese rendering in `zhHans`. The declared template page is the evidence. Review the association with the correct column or row before sealing. When the score only lists tracks, omit the note; compatible players compare the stored slots. Never infer difficulty or audience from a letter. Older packages remain valid.
 

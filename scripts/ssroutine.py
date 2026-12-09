@@ -41,7 +41,7 @@ from score_clock import lead_in_review, recording_rows, validate_clock, verify_r
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.8.5"
+VERSION = "1.8.6"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -158,8 +158,8 @@ def author_identity(project, routine):
     return program, number
 
 
-def labeled_album(path, program, routine):
-    duration, media = probe(path, "audio")
+def labeled_album(path, program, routine, *, source=None):
+    duration, media = source if source is not None else probe(path, "audio")
     tags = {key.lower(): value for key, value in media["format"].get("tags", {}).items()}
     album = re.sub("[^A-Z0-9]", "", tags.get("album", "").upper())
     names = "|".join(PROGRAM_ALBUMS)
@@ -181,6 +181,51 @@ def track_stem(stem, program, routine):
     release = ("0*" if routine.isdigit() else "") + re.escape(routine)
     match = re.match(rf"^(?:{names})[ ._-]*{release}[ ._-]+(.+)$", stem, re.I)
     return match[1] if match else stem
+
+
+CORE_45_RECORDING = re.compile(r"^CR[ ._-]*45[ ._-]+(\d{1,2})[ ._-]+(.+)$", re.I)
+
+
+def core_45_track_order(templates):
+    """The CR45 filename uses class positions, not the printed track numbers."""
+    orders = set()
+    for template in templates:
+        slots = template["slots"]
+        if template["minutes"] != 45 or len(slots) != 9:
+            continue
+        if any(len(slot["sectionNumbers"]) != 1
+               and not (len(slot["sectionNumbers"]) == 2 and slot["sectionNumbers"][1] == 1
+                        and slot.get("name", "").strip().lower().startswith("bonus glute isolation"))
+               for slot in slots):
+            continue
+        order = tuple(slot["sectionNumbers"][0] for slot in slots)
+        if len(set(order)) == len(order):
+            orders.add(order)
+    return next(iter(orders)) if len(orders) == 1 else ()
+
+
+def core_recording_stem(stem, track_order, track_tag=""):
+    if match := CORE_45_RECORDING.fullmatch(stem):
+        position, title = match.groups()
+        position = int(position)
+        if not 1 <= position <= len(track_order):
+            return None
+        number = track_order[position - 1]
+        # A CR45 disc may be numbered in a different order from the printed
+        # teaching sequence. Preserve its tagged discography track identity.
+        if number >= 7 and (tag := re.fullmatch(r"0*(\d{1,2})(?:/\d{1,2})?", track_tag.strip())):
+            candidate = int(tag[1])
+            if candidate >= 7 and candidate in track_order:
+                number = candidate
+        return f"T{number} {title}"
+
+    # CORE albums sometimes attach the song title directly to a two-digit
+    # slot, including titles that begin with the single word "I".
+    if match := re.match(r"^(0[1-9]|10)([A-Za-zÀ-ÖØ-öø-ÿ].+)$", stem):
+        number, title = match.groups()
+        if not re.match(r"^[AB](?:[ ._-]|$)", title, re.I):
+            return f"T{int(number)} {title}"
+    return stem
 
 
 def cover_extension(source, names=None):
@@ -471,6 +516,14 @@ def plan(args):
     titles = {rpm_title_key(title): title for _, title in outros}
     outro_title = next(iter(titles.values())) if len(titles) == 1 else None
 
+    core_order = ()
+    if program == "CORE" and value.get("pdf") and any(
+            extension(file) in AUDIO and CORE_45_RECORDING.fullmatch(track_stem(file.stem, program, routine))
+            for file in files):
+        core_order = core_45_track_order(
+            class_format_suggestions(checked_pdf_path(value["pdf"]), pages=getattr(args, "class_format_pages", None))
+        )
+
     cover_images, embedded = [], {}
     review = []
     warnings = []
@@ -478,6 +531,27 @@ def plan(args):
         suffix = extension(file)
         if suffix in AUDIO:
             stem = track_stem(file.stem, program, routine)
+            audio_source = None
+            if program == "CORE":
+                track_tag = ""
+                if CORE_45_RECORDING.fullmatch(stem) and core_order:
+                    try:
+                        audio_source = probe(file, "audio")
+                        tags = audio_source[1]["format"].get("tags", {})
+                        track_tag = str(next((value for key, value in tags.items()
+                                              if key.casefold() == "track"), ""))
+                    except (ValueError, TypeError, KeyError):
+                        pass
+                inferred = core_recording_stem(stem, core_order)
+                stem = core_recording_stem(stem, core_order, track_tag)
+                if stem is None:
+                    review.append(str(file))
+                    warnings.append({"file": file.name, "reason": "Confirm the position in the printed CORE 45-minute format."})
+                    continue
+                if inferred != stem:
+                    warnings.append({"file": file.name, "section": stem.split()[0],
+                                     "reason": "The album track tag differs from the 45-minute filename position. "
+                                               "Confirm against the printed music list and teaching sequence."})
             if (outro_title and (named_outro := re.fullmatch(r"OUTRO[ ._-]+(.+)", stem, re.I))
                     and rpm_title_key(named_outro[1]) == rpm_title_key(outro_title)):
                 stem = f"T9 {outro_title}"
@@ -511,7 +585,10 @@ def plan(args):
                                  "reason": "This native catalogue requires a whole section. Check the source."})
                 continue
             try:
-                duration, conflict, attached = labeled_album(file, value["program"], value["routine"])
+                if audio_source is None:
+                    duration, conflict, attached = labeled_album(file, value["program"], value["routine"])
+                else:
+                    duration, conflict, attached = labeled_album(file, value["program"], value["routine"], source=audio_source)
             except (ValueError, TypeError, KeyError):
                 duration, conflict, attached = 0, "Audio tracks or duration could not be verified.", []
             if conflict:
