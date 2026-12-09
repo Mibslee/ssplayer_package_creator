@@ -13,12 +13,12 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | [BP](#bp) | 11 |
 | [BPH](#bph) | 5 |
 | [BS](#bs) | 4 |
-| [CORE](#core) | 3 |
+| [CORE](#core) | 10 |
 | [DANCE](#dance) | 1 |
 | [GRIT](#grit) | 1 |
 | [RPM](#rpm) | 6 |
 | [SPRINT](#sprint) | 3 |
-| **合计** | **59** |
+| **合计** | **66** |
 
 ## BA
 
@@ -94,9 +94,16 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
+| CORE 53 | 261209a | `CORE/CORE_53_261209a.ssroutinesigned` |
+| CORE 55 | 261209a | `CORE/CORE_55_261209a.ssroutinesigned` |
 | CORE 57 | 261209b | `CORE/CORE_57_261209b.ssroutinesigned` |
+| CORE 58 | 261209a | `CORE/CORE_58_261209a.ssroutinesigned` |
+| CORE 59 | 261209a | `CORE/CORE_59_261209a.ssroutinesigned` |
+| CORE 60 | 261209a | `CORE/CORE_60_261209a.ssroutinesigned` |
+| CORE 61 | 261209a | `CORE/CORE_61_261209a.ssroutinesigned` |
 | CORE 62 | 261209a | `CORE/CORE_62_261209a.ssroutinesigned` |
 | CORE 63 | R1 | `CORE/CORE_63_1.ssroutinesigned` |
+| CORE 64 | 261209a | `CORE/CORE_64_261209a.ssroutinesigned` |
 
 ## DANCE
 
