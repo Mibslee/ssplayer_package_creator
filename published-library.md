@@ -18,7 +18,8 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | [GRIT](#grit) | 1 |
 | [RPM](#rpm) | 6 |
 | [SPRINT](#sprint) | 3 |
-| **合计** | **66** |
+| [乐刻自研 · 肌肉塑造](#肌肉塑造) | 1 |
+| **合计** | **67** |
 
 ## BA
 
@@ -135,3 +136,11 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | SPRINT 39 | R2 | `SPRINT/SPRINT_39_2.ssroutinesigned` |
 | SPRINT 40 | R2 | `SPRINT/SPRINT_40_2.ssroutinesigned` |
 | SPRINT 41 | R3 | `SPRINT/SPRINT_41_3.ssroutinesigned` |
+
+## 乐刻自研
+
+### 肌肉塑造
+
+| 套路 | 版本 | 资源包相对路径 |
+| --- | --- | --- |
+| 肌肉塑造 2 | 261209b | `乐刻自研/肌肉塑造/LKMG_2_261209b.ssroutinesigned` |
