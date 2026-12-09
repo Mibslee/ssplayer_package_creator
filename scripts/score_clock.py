@@ -153,6 +153,10 @@ def recording_rows(rows, clock, *, reference_rows=None):
               and not any(row.get("block") for row in tail[1:]),
               "The substitute must use the complete verified reference end block")
         tail[0]["block"] = old_tail[0]["block"]
+        if mapped.get("mode") != "musicOnly":
+            tail[0].pop("blockTitle", None)
+            if title := old_tail[0].get("blockTitle"):
+                tail[0]["blockTitle"] = title
         for row in tail:
             row["time"] += target - clocks[0]
         if mapped.get("mode") == "musicOnly":
@@ -187,6 +191,8 @@ def recording_rows(rows, clock, *, reference_rows=None):
         group = dict(time=first, page=ending["page"], block=tail[0]["block"],
                      action="\n\n".join(parts), music=tail[0].get("music") or "",
                      coaching="Express edit · Follow the printed Block sequence. Individual movement times are unconfirmed.")
+        if title := tail[0].get("blockTitle"):
+            group["blockTitle"] = title
         if tail[0].get("musicPhraseCounts"):
             group["musicPhraseCounts"] = tail[0]["musicPhraseCounts"]
         result = [r for r in result if r["time"] < first] + [group]

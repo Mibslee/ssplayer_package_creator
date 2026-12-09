@@ -61,7 +61,7 @@ def active_row(rows, seconds):
 def repeat_title(row, *, sprint=False, english=False):
     if sprint and row.get("block") is None:
         return "Intro"
-    title = f"{'Interval' if sprint else 'Block'} {row['block']}"
+    title = row.get("blockTitle") or f"{'Interval' if sprint else 'Block'} {row['block']}"
     repeat = "Repeat" if english else "重复"
     return f"{title} · {repeat} Block {row['repeatsBlock']}" if row.get("repeatsBlock") is not None else title
 
@@ -160,6 +160,14 @@ def video_position(song, track, video_duration):
         point = min(3.0, video_duration / 2)
         return VideoPosition(point, point, video_duration, False)
     interval = chapter["end"] - chapter["start"]
+    if anchors := chapter.get("clockAnchors"):
+        duration = song["duration"]
+        target = min(duration, timeline_sample(song) + 0.25)
+        left, right = next((left, right) for left, right in zip(anchors, anchors[1:])
+                           if target <= right["trackTime"])
+        fraction = (target - left["trackTime"]) / (right["trackTime"] - left["trackTime"])
+        video_time = left["videoTime"] + fraction * (right["videoTime"] - left["videoTime"])
+        return VideoPosition(video_time, target, duration, True)
     if track["status"] != "measured" or not track["windows"]:
         elapsed = min(interval / 2, 12.0)
         return VideoPosition(chapter["start"] + elapsed, elapsed, interval, False)
@@ -285,15 +293,25 @@ class PhonePreview:
         ImageDraw.Draw(mask).rounded_rectangle((0, 0, width - 1, height - 1), 14, fill=255)
         self.card.image.paste(surface, (x, y), mask)
 
-    def timeline(self, rows, at, linked=True, *, layout=None):
+    def timeline(self, rows, at, linked=True, *, layout=None, presentation=None):
         focus = active_row(rows, at) if linked else None
         if not rows:
             self.empty("缺少可用动作时间线")
             return focus
 
+        start = 0
+        if presentation == "block-cards":
+            selected = focus or 0
+            start = next((index for index in range(selected, -1, -1)
+                          if rows[index].get("block") is not None), 0)
+            end = next((index for index in range(selected + 1, len(rows))
+                        if rows[index].get("block") is not None), len(rows))
+            rows = rows[start:end]
+            if focus is not None:
+                focus -= start
         if layout:
             self.cycling_timeline(rows, focus, sprint=layout == "load-tempo")
-            return focus
+            return None if focus is None else focus + start
 
         reading_right = self.right - 15
         width = reading_right - self.left - 19
@@ -375,7 +393,7 @@ class PhonePreview:
                 self.text(self.left + 13, detail_y, value, 14, MUTED)
                 detail_y += 16
             y += height
-        return focus
+        return None if focus is None else focus + start
 
     def cycling_timeline(self, rows, focus, *, sprint):
         columns = cycling_headers(sprint)

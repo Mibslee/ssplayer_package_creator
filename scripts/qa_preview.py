@@ -203,7 +203,7 @@ def inspect_tracks(manifest, paths, optional):
         except (ValueError, OSError):
             timing = {"status": "review", "windows": []}
         rows = len(song.get("cues") or [])
-        if timing["status"] == "visuallyConfirmed":
+        if timing["status"] == "visuallyConfirmed" and not (chapter or {}).get("clockAnchors"):
             proof = recheck_visual_action_clock(song, path, optional["video"], alignment)
             if proof:
                 timing["recoverableActionSeek"] = proof
@@ -211,6 +211,8 @@ def inspect_tracks(manifest, paths, optional):
                 "classDurationMinutes": song.get("classDurationMinutes"), "title": song.get("title"),
                 "duration": song["duration"], "pdfPage": song.get("pdfPage")
                 or (song["cues"][0]["page"] if rows else None), "cueRows": rows,
+                "timelineLayout": song.get("timelineLayout"),
+                "blockTitles": [cue["blockTitle"] for cue in (song.get("cues") or []) if "blockTitle" in cue],
                 "sectionFunction": song.get("sectionFunction"), "chapter": chapter,
                 "artworkProblem": artwork_problem,
                 "sourceVariantWithoutVideo": song.get("sourceVariantWithoutVideo"),
@@ -411,7 +413,8 @@ def video_seek_card(card, routine, pair, files, report, *, layout=None):
                          frame=frame, unavailable_video=None if frame else absent, english=bool(layout))
     if frame and position:
         if position.uses_music_clock and song.get("cues"):
-            phone.timeline(song["cues"], position.local_seconds, layout=layout)
+            phone.timeline(song["cues"], position.local_seconds, layout=layout,
+                           presentation=song.get("timelineLayout"))
         elif track and track["status"] == "review":
             phone.empty("音画对位需复核", "画面取自包内声明的章节")
         elif not track:
@@ -470,7 +473,7 @@ def action_timeline_card(card, routine, pair, video_pair, position, tracks, *, l
     at = position.local_seconds if linked else timeline_sample(song)
     phone = PhonePreview(card, routine, section_title(song), "Music" if layout else "音乐", 0,
                          english=bool(layout))
-    focus = phone.timeline(rows, at, layout=layout)
+    focus = phone.timeline(rows, at, layout=layout, presentation=song.get("timelineLayout"))
     phone.transport(at, song["duration"])
     cue = rows[focus] if focus is not None else rows[0]
     card.text(511, 143, section_title(song), 24, ACCENT)
@@ -805,9 +808,13 @@ def generate(args, *, sealed_copy=None, overview_only=False):
             if affected := [track for track in tracks if track.get(code)]:
                 report["advisories"].append({"check": "video", "code": code,
                     "detail": f"{sections_for(affected)} · {detail}"})
-        if chapter_only := [track for track in tracks if track.get("sourceChapterReview")]:
+        if chapter_only := [track for track in tracks if track.get("sourceChapterReview")
+                            and not (track.get("chapter") or {}).get("clockAnchors")]:
             add_source_limitation(report, "video", "source_visual_clock",
                                   f"{sections_for(chapter_only)} 可打开教学视频小节。独立音乐时间用于动作跳转。")
+        if calibrated := [track for track in tracks if (track.get("chapter") or {}).get("clockAnchors")]:
+            report["advisories"].append({"check": "video", "code": "calibrated_chapter_clock",
+                "detail": f"{sections_for(calibrated)} 提供逐段校准。用支持该格式的 App 实测视频随播和音乐切换。"})
         for track in tracks:
             reason = (track.get("sourceWithoutChapter") or {}).get("reason")
             if reason == "missingStretchClip":

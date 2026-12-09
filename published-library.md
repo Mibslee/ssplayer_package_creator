@@ -143,4 +143,6 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
-| 肌肉塑造 2 | 261209b | `LKZY/肌肉塑造/LKMG_2_261209b.ssroutinesigned` |
+| 肌肉塑造 2 | 261209c | `LKZY/肌肉塑造/LKMG_2_261209c.ssroutinesigned` |
+
+请使用 SSplayer 2.6.2 或更新版本，体验分段视频随播和从视频切回音乐的修复。

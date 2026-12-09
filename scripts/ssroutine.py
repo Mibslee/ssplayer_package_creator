@@ -1126,6 +1126,23 @@ def cycling_layout(value):
     return declared
 
 
+def validate_chapter_clock(chapter, duration):
+    anchors = chapter.get("clockAnchors")
+    if anchors is None:
+        return
+    require(chapter["evidence"] == "visuallyConfirmed" and isinstance(anchors, list)
+            and 2 <= len(anchors) <= 64, "Calibrated chapter needs 2–64 reviewed clock anchors")
+    for anchor in anchors:
+        require(isinstance(anchor, dict) and set(anchor) == {"trackTime", "videoTime"}
+                and all(type(second) in (float, int) and math.isfinite(second) for second in anchor.values()),
+                "Invalid chapter clock anchor")
+    require(anchors[0] == {"trackTime": 0, "videoTime": chapter["start"]}
+            and anchors[-1] == {"trackTime": duration, "videoTime": chapter["end"]}
+            and all(left["trackTime"] < right["trackTime"] and left["videoTime"] < right["videoTime"]
+                    for left, right in zip(anchors, anchors[1:])),
+            "Chapter clock must span both recordings with strictly increasing anchors")
+
+
 def validate_manifest(value):
     program, _, _ = read_identity(value)
     songs = value["music"]
@@ -1166,6 +1183,7 @@ def validate_manifest(value):
             require(video and 0 <= chapter["start"] < chapter["end"] <= video["duration"] and
                     chapter["evidence"] in {"audioMatched", "visuallyConfirmed", "approximate"},
                     "Invalid chapter timing")
+            validate_chapter_clock(chapter, item["duration"])
             if chapter["evidence"] == "audioMatched":
                 require(abs(chapter["end"] - chapter["start"] - item["duration"]) <= 0.25,
                         "Audio match is not a complete unit-rate video window")
@@ -1197,6 +1215,11 @@ def validate_cues(item, pdf):
     rows = item.get("cues")
     require(rows is None or (pdf and isinstance(rows, list) and 1 <= len(rows) <= 4096),
             "Cues require a bounded source PDF")
+    if "timelineLayout" in item:
+        layout = item["timelineLayout"]
+        require(layout in ("continuous", "block-cards") and bool(rows), "Invalid recording timeline layout")
+        require(layout == "continuous" or any(row.get("block") is not None for row in rows),
+                "Block cards require an authored block boundary")
     previous = -1
     previous_block, block_time = 0, None
     known_blocks = set()
@@ -1210,6 +1233,12 @@ def validate_cues(item, pdf):
                 type(cue["page"]) is int and 1 <= cue["page"] <= pdf["pageCount"] and
                 isinstance(cue["action"], str) and cue["action"].strip(), f"Invalid cue for {item['section']}")
         repeated = cue.get("repeatsBlock")
+        if "blockTitle" in cue:
+            title = cue["blockTitle"]
+            require(cue.get("block") is not None and valid_text(title, 240, single_line=True)
+                    and 0 < len(title) <= 68 and title.strip() == title
+                    and not any(unicodedata.category(character) in {"Zl", "Zp"} for character in title),
+                    f"Invalid block title for {item['section']}")
         if (block := cue.get("block")) is not None:
             require(type(block) is int and previous_block < block <= 128 and previous < cue["time"],
                     f"Invalid block boundary for {item['section']}")
@@ -1356,6 +1385,8 @@ class ReviewedContent:
 def reviewed_song(song, findings, pdf, video, *, reference_rows=None, program=None):
     row = {key: song[key] for key in ("section", "variant", "catalogTrackID", "title", "pdfPage") if key in song}
     row["duration"] = findings["duration"]
+    if "timelineLayout" in findings:
+        row["timelineLayout"] = findings["timelineLayout"]
     require(type(row["duration"]) in (int, float) and 0 < row["duration"] <= 43200, "Invalid music duration")
     if "pdfPage" not in row and findings.get("pdfOpeningPage") is not None:
         row["pdfPage"] = findings["pdfOpeningPage"]
@@ -1372,6 +1403,9 @@ def reviewed_song(song, findings, pdf, video, *, reference_rows=None, program=No
                 f"{row['section']} · 音画章节超出视频时长或未经核实。")
         if chapter["evidence"] == "audioMatched":
             row["chapter"]["end"] = round(chapter["start"] + row["duration"], 6)
+        elif (anchors := chapter.get("clockAnchors")) is not None:
+            row["chapter"]["clockAnchors"] = anchors
+            validate_chapter_clock(row["chapter"], row["duration"])
         elif confirmed_visual_clock(chapter, findings.get("visualClockSightings"), row["duration"]):
             row["visualClockSightings"] = findings["visualClockSightings"]
     if audio_only_score_variant(song, findings):
