@@ -6,7 +6,7 @@
 
 ## 已完成资源包
 
-截至 **2026-12-08**，收录 **12 个项目**。
+截至 **2026-12-09**，收录 **12 个项目**。
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
@@ -17,14 +17,14 @@
 | BP | **11** | 129–139 | — |
 | BPH | **5** | 01–05 | — |
 | BS | **4** | 137–141 | 139 |
-| CORE | **1** | 63 | — |
+| CORE | **3** | 57–63 | 58、59、60、61 |
 | DANCE | **1** | 13 | — |
 | GRIT | **1** | 57 | — |
 | RPM | **6** | 106–111 | — |
 | SPRINT | **3** | 39–41 | — |
-| **合计** | **218** | | |
+| **合计** | **220** | | |
 
-百度网盘「SSplayer 资源库 → 课程资料包」收录 10 个项目、57 套签注包，文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
+百度网盘「SSplayer 资源库 → 课程资料包」收录 10 个项目、59 套签注包，文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
 
 展开项目，按年份和季度查看。浅蓝日历表示「未发布」，灰色图框表示「暂缺」，淡虚线框表示该季度暂无收录。
 
@@ -519,7 +519,7 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 </details>
 
 <details>
-<summary><strong>CORE</strong> · 1 套</summary>
+<summary><strong>CORE</strong> · 3 套</summary>
 
 <table>
 <thead>
@@ -528,10 +528,17 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-upcoming.png" width="60" height="60" align="absmiddle" alt="CORE 64 · 未发布">&#8288;&numsp;&numsp;&thinsp;<strong>64</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/core/63.jpg" width="60" height="60" align="absmiddle" alt="CORE 63 封面">&#8288;&numsp;&numsp;&thinsp;<strong>63</strong>&numsp;&numsp;&thinsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/core/62.jpg" width="60" height="60" align="absmiddle" alt="CORE 62 封面">&#8288;&numsp;&numsp;&thinsp;<strong>62</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="CORE 61 · 暂缺">&#8288;&numsp;&numsp;&thinsp;<strong>61</strong>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2025</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="CORE 60 · 暂缺">&#8288;&numsp;&numsp;&thinsp;<strong>60</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="CORE 59 · 暂缺">&#8288;&numsp;&numsp;&thinsp;<strong>59</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="CORE 58 · 暂缺">&#8288;&numsp;&numsp;&thinsp;<strong>58</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/core/57.jpg" width="60" height="60" align="absmiddle" alt="CORE 57 封面">&#8288;&numsp;&numsp;&thinsp;<strong>57</strong>&numsp;&numsp;&thinsp;</td>
   </tr>
 </tbody>
 </table>
