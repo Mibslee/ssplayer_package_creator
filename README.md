@@ -22,7 +22,7 @@
 | GRIT | **1** | 57 | — |
 | RPM | **6** | 106–111 | — |
 | SPRINT | **3** | 39–41 | — |
-| [乐刻自研 · 肌肉塑造](#肌肉塑造) | **1** | 02 | — |
+| [LKZY · 肌肉塑造](#肌肉塑造) | **1** | 02 | — |
 | **合计** | **228** | | |
 
 百度网盘「SSplayer 资源库 → 课程资料包」收录 11 个项目、67 套签注包，文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
@@ -646,7 +646,7 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 
 发行季按原套路发布资料归类，各地区上线时间可能不同。BJ NINA 按 2018 年 9 月的官方抢先公开时间归为 Q3。[2026 Q3 发行资料](https://www.lesmills.com.au/news/instructors/2026/08/q3-26-release-highlights) · [2026 Q4 发行资料](https://www.lesmills.com/de/articles/les-mills-q4-26-release-highlights-whats-new) · [2026 Q4 配发公告](https://www.lesmills.com/jp/articles/q4-26-releases-highlights-by-jp-trainers-jp) · [UNITED 特别版](https://www.lesmills.com/us/articles/q320-release) · [NINA 特别版](https://www.lesmills.com/articles/dance-likenina)
 
-### 乐刻自研
+### LKZY
 
 #### 肌肉塑造
 
