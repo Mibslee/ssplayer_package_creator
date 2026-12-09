@@ -35,13 +35,16 @@ from media_analysis import (alignment_module, audio_packet_hash, class_format_su
 from rpm_score import read_rpm_outros, rpm_outro_roster_issues, rpm_title_key
 from score_evidence import export_score_pages, ocr_languages
 from sprint_score import sprint_source_mismatches
+from muscle_growth import (PROGRAM as MUSCLE_GROWTH, audio_slot as muscle_growth_slot,
+                           read_score as read_muscle_growth_score, score_mismatches as muscle_growth_mismatches,
+                           valid_chapter_review as valid_muscle_growth_chapter)
 from music_phrases import PHRASE as MUSIC_PHRASE, legacy_music, split_legacy_music
 from package_revision import label_parts, package_stem, revision_fields
 from score_clock import lead_in_review, recording_rows, validate_clock, verify_recordings
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.8.6"
+VERSION = "1.8.7"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -59,7 +62,8 @@ PROGRAM_ALBUMS = {
 }
 PROGRAM_ALIASES = {**PROGRAM_ALBUMS, **{f"LESMILLS{name}": code for name, code in PROGRAM_ALBUMS.items()},
                    "莱美核心": "CORE", "莱美核心训练": "CORE", "莱美GRIT": "GRIT", "莱美TONE": "TONE",
-                   "莱美有氧": "BA", "莱美有氧训练": "BA"}
+                   "莱美有氧": "BA", "莱美有氧训练": "BA", "MUSCLEGROWTH": MUSCLE_GROWTH,
+                   "肌肉塑造": MUSCLE_GROWTH, "乐刻自研肌肉塑造": MUSCLE_GROWTH}
 NATIVE_PROGRAMS = {"BC", "BJ", "BP", "RPM"}
 # CustomProjectIcon raw values accepted by SSplayer, including legacy choices.
 PROJECT_ICONS = frozenset({
@@ -555,6 +559,12 @@ def plan(args):
             if (outro_title and (named_outro := re.fullmatch(r"OUTRO[ ._-]+(.+)", stem, re.I))
                     and rpm_title_key(named_outro[1]) == rpm_title_key(outro_title)):
                 stem = f"T9 {outro_title}"
+            if program == MUSCLE_GROWTH and not re.match(r"^T[1-9]", stem):
+                local_slot = muscle_growth_slot(stem)
+                if local_slot is None:
+                    review.append(str(file))
+                    continue
+                stem = " ".join(local_slot)
             match = re.match(r"^(?:(ALTERNATIVE|ALT|EXPRESS|BNS|BONUS|替换曲|替换|备选|A|B|E)[ ._-]*)?(?:T[ ._-]*)?(\d{1,3})([A-Z]?)(?:[ ._-]+(.*)|$)",
                              stem, re.I)
             if not match or not 1 <= int(match[2]) <= 128:
@@ -669,7 +679,7 @@ def grit_interval_proposals(pdf, songs, evidence):
 def analyze(args):
     started = perf_counter()
     config = read_json(args.plan)
-    program, _, _ = read_identity(config)
+    program, routine, _ = read_identity(config)
     validate_confirmation(config)
     cover = selected_cover(config)
     pdf = checked_pdf_path(config["pdf"]) if config.get("pdf") else None
@@ -689,7 +699,10 @@ def analyze(args):
               "tracks": [{"source": row["source"], "duration": row["duration"], "selection": source_selection(row)}
                          for row in audio]}
     if pdf:
-        page_count, cues, warnings = extract_cues(pdf, audio, ocr=args.ocr, page_numbers=config.get("cuePages"))
+        if program == MUSCLE_GROWTH:
+            page_count, cues, warnings = read_muscle_growth_score(pdf, audio, routine)
+        else:
+            page_count, cues, warnings = extract_cues(pdf, audio, ocr=args.ocr, page_numbers=config.get("cuePages"))
         review.update(pdf={"source": identity(pdf), "pageCount": page_count}, pdfWarnings=warnings)
         review["classTemplates"] = class_format_suggestions(pdf, pages=config.get("classFormatPages"))
         grit = grit_source_evidence(pdf, audio, config["routine"]) if program == "GRIT" else None
@@ -705,8 +718,11 @@ def analyze(args):
             if function := rows.pop("sectionFunction", None):
                 record["sectionFunction"] = function
             record["cues"] = rows
-            if lead_in := lead_in_review(song["file"], rows["rows"]):
-                record["leadInReview"] = lead_in
+            if program != MUSCLE_GROWTH:
+                if lead_in := lead_in_review(song["file"], rows["rows"]):
+                    record["leadInReview"] = lead_in
+            else:
+                record["pdfOpeningPage"] = rows["pages"][0]
             if grit and song["variant"] == "standard" and (source := grit["tracks"].get(song["section"])):
                 record.update(pdfOpeningPage=source["pdfPage"], supplementary=source["supplement"])
                 if function := source.get("sectionFunction"):
@@ -1168,7 +1184,10 @@ def validate_manifest(value):
                     and item.get("sectionFunction")
                     and item["variant"] in {"alternative", "bonus", "combo45Alternative", "combo45Bonus"},
                     "Only a reviewed alternate recording may omit its chapter")
-        validate_source_chapter_limit(item, video, pdf)
+        validate_source_chapter_limit(item, video, pdf, program)
+        if "sourceChapterReview" in item:
+            require(program == MUSCLE_GROWTH and valid_muscle_growth_chapter(item, video),
+                    f"{item['section']} · 教学段须提供与原谱对应的画面抽查。")
         validate_cues(item, pdf)
     return assets
 
@@ -1225,7 +1244,7 @@ def validate_cues(item, pdf):
         if level := cue.get("level"):
             require(all(0 <= level[channel] <= 1 for channel in ("red", "green", "blue")), "Invalid PDF level color")
 
-def validate_source_chapter_limit(song, video, pdf):
+def validate_source_chapter_limit(song, video, pdf, program=None):
     if "sourceWithoutChapter" not in song:
         return
     evidence = song["sourceWithoutChapter"]
@@ -1242,6 +1261,10 @@ def validate_source_chapter_limit(song, video, pdf):
                 and re.fullmatch(r"T[1-9][0-9]{0,2}", label)
                 and int(label[1:]) == int(evidence["referenceSection"][1:]) + 1,
                 f"{label} · 片尾不足须以相邻正曲为时间依据。")
+    elif evidence.get("reason") == "missingStretchClip":
+        require(program == MUSCLE_GROWTH and label == "T5" and song["variant"] == "standard"
+                and set(evidence) == fields and song["sectionFunction"]["name"] == "拉伸",
+                "缺少拉伸视频的说明只适用于有原谱和独立拉伸录音的肌肉塑造。")
     else:
         require(set(evidence) == fields and evidence.get("reason") == "supplementaryOutro"
                 and song["variant"] in {"standard", "outro"}
@@ -1269,6 +1292,14 @@ def verify_source_chapter_limits(path, songs, video):
                 title = words(song["title"])
                 require(index == len(songs) - 1 and re.search(rf"\boutro\b.{{0,90}}\b{re.escape(title)}\b", source_text),
                         f"{song['section']} · 原谱未证实该附加收尾曲。")
+            elif evidence["reason"] == "missingStretchClip":
+                previous = songs[index - 1] if index else {}
+                chapter = previous.get("chapter") or {}
+                end = chapter.get("end", 0)
+                require(index == len(songs) - 1 and previous.get("section") == "T4B"
+                        and 0 < end <= video["duration"] and video["duration"] - end < 1
+                        and re.search(r"\b5\s+拉伸\b", source_text),
+                        "未能核实拉伸原谱，或上肢训练之后仍有待核实视频。")
             else:
                 earlier = songs[index - 1] if index else {}
                 chapter = earlier.get("chapter") or {}
@@ -1322,7 +1353,7 @@ class ReviewedContent:
     cover: dict | None
 
 
-def reviewed_song(song, findings, pdf, video, *, reference_rows=None):
+def reviewed_song(song, findings, pdf, video, *, reference_rows=None, program=None):
     row = {key: song[key] for key in ("section", "variant", "catalogTrackID", "title", "pdfPage") if key in song}
     row["duration"] = findings["duration"]
     require(type(row["duration"]) in (int, float) and 0 < row["duration"] <= 43200, "Invalid music duration")
@@ -1358,7 +1389,11 @@ def reviewed_song(song, findings, pdf, video, *, reference_rows=None):
         if evidence := findings.get("sectionFunctionReview"):
             validate_section_function_review(evidence, function, song["section"])
             row["sectionFunctionReview"] = evidence
-    validate_source_chapter_limit(row, video, pdf)
+    if "sourceChapterReview" in findings:
+        row["sourceChapterReview"] = findings["sourceChapterReview"]
+        require(program == MUSCLE_GROWTH and valid_muscle_growth_chapter(row, video),
+                f"{song['section']} · 教学段须提供与原谱对应的画面抽查。")
+    validate_source_chapter_limit(row, video, pdf, program)
     validate_cues(row, pdf)
     return row
 
@@ -1401,7 +1436,8 @@ def inspect_review_sources(review, *, for_delivery=False):
             pair = by_slot.get((clock.get("referenceSection"), clock.get("referenceVariant")))
             require(pair is not None, "The mapped final block needs a reviewed reference score")
             reference_rows = approved_timeline(*pair)
-        songs.append(reviewed_song(song, findings, source_pdf, source_video, reference_rows=reference_rows))
+        songs.append(reviewed_song(song, findings, source_pdf, source_video, reference_rows=reference_rows,
+                                  program=program))
     if any(track.get("scoreClock") for track in songs):
         verify_recordings(songs, [same_source(Path(song["file"]), evidence["source"])
                                   for song, evidence in zip(config["music"], review["tracks"], strict=True)])
@@ -1427,7 +1463,13 @@ def inspect_review_sources(review, *, for_delivery=False):
                                    + str(mismatches[:4]))
     verify_source_chapter_limits(pdf_path, songs, source_video)
     grit = grit_source_evidence(pdf_path, config["music"], routine) if pdf_path and program == "GRIT" else None
-    checked_functions = section_function_checks(pdf_path, songs, grit)
+    if program == MUSCLE_GROWTH and pdf_path:
+        _, proposals, _ = read_muscle_growth_score(pdf_path, songs, routine)
+        mismatches = muscle_growth_mismatches(songs, proposals)
+        require(not mismatches, "\n".join(mismatches))
+        checked_functions = [("matched", None)] * len(songs)
+    else:
+        checked_functions = section_function_checks(pdf_path, songs, grit)
     manual_functions = require_matching_section_functions(checked_functions)
     approved_templates = [item for item in review.get("classTemplates", []) if item.get("approved") is True]
     require(not any(item.get("sourceReview") for item in approved_templates),
@@ -1676,7 +1718,11 @@ def verify(path, *, manual_functions=None):
             grit = grit_source_evidence(pdf, manifest["music"], manifest["routine"]) if manifest["program"] == "GRIT" else None
             pdf.seek(0)
             manual_formats = check_class_template_sources(pdf, templates, source_evidence=grit)
-            if checks_functions:
+            if manifest["program"] == MUSCLE_GROWTH:
+                pdf.seek(0)
+                _, proposals, _ = read_muscle_growth_score(pdf, manifest["music"], manifest["routine"])
+                require(not (issues := muscle_growth_mismatches(manifest["music"], proposals)), "\n".join(issues))
+            elif checks_functions:
                 pdf.seek(0)
                 manual_functions = require_matching_section_functions(section_function_checks(pdf, manifest["music"], grit))
     after = path.stat()
@@ -1896,8 +1942,10 @@ def review_problems(review, *, source_limited=False):
         source_limit = record.get("sourceWithoutChapter") or {}
         supplement = record.get("supplementary") is True or source_limit.get("reason") == "supplementaryOutro"
         chapter = record.get("chapter") or {}
+        chapter_review = {**record, "cues": (record.get("cues") or {}).get("rows")}
         video_clock = chapter.get("approved") is True and (chapter.get("evidence") == "audioMatched"
-            or confirmed_visual_clock(chapter, record.get("visualClockSightings"), record["duration"]))
+            or confirmed_visual_clock(chapter, record.get("visualClockSightings"), record["duration"])
+            or (plan["program"] == MUSCLE_GROWTH and valid_muscle_growth_chapter(chapter_review, video)))
         if video and not supplement and not source_limit and not audio_only_score_variant(song, record) and not video_clock:
             problems.append(f"{section} · 教学视频的曲内时钟未核实。")
         if pdf and (record.get("sectionFunction") or {}).get("approved") is not True:

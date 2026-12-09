@@ -39,6 +39,7 @@ from subtitle_check import inspect_screen_subtitles, read_frame, subtitle_summar
 from package_revision import package_stem
 from score_clock import recording_rows, verify_recordings
 from music_phrases import mismatched_printed_phrases
+from muscle_growth import PROGRAM as MUSCLE_GROWTH, read_score as read_muscle_growth_score, score_mismatches
 
 SIZE = (1200, 810)
 BACKGROUND = "#0b1521"
@@ -214,7 +215,8 @@ def inspect_tracks(manifest, paths, optional):
                 "artworkProblem": artwork_problem,
                 "sourceVariantWithoutVideo": song.get("sourceVariantWithoutVideo"),
                 "sourceWithoutChapter": song.get("sourceWithoutChapter"),
-                "visualClockSightings": song.get("visualClockSightings"), **measured, **timing}
+                "visualClockSightings": song.get("visualClockSightings"),
+                "sourceChapterReview": song.get("sourceChapterReview"), **measured, **timing}
 
     return map_recordings(inspect, zip(manifest["music"], paths))
 
@@ -764,7 +766,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                             and not track.get("sourceWithoutChapter")
                             and not track.get("sourceVariantWithoutVideo")]
         uncertain_chapters = [track for track in tracks if track["status"] in {"approximate", "visuallyConfirmed"}
-                              and not track.get("visualClockSightings")]
+                              and not track.get("visualClockSightings") and not track.get("sourceChapterReview")]
         missing_cues = [track for track in tracks if not track["cueRows"] and not is_supplement(track)]
         missing_functions = [track for track in tracks if not track["sectionFunction"]]
         if missing_functions:
@@ -803,8 +805,15 @@ def generate(args, *, sealed_copy=None, overview_only=False):
             if affected := [track for track in tracks if track.get(code)]:
                 report["advisories"].append({"check": "video", "code": code,
                     "detail": f"{sections_for(affected)} · {detail}"})
+        if chapter_only := [track for track in tracks if track.get("sourceChapterReview")]:
+            add_source_limitation(report, "video", "source_visual_clock",
+                                  f"{sections_for(chapter_only)} 可打开教学视频小节。独立音乐时间用于动作跳转。")
         for track in tracks:
-            if (track.get("sourceWithoutChapter") or {}).get("reason") == "videoTailTooShort":
+            reason = (track.get("sourceWithoutChapter") or {}).get("reason")
+            if reason == "missingStretchClip":
+                add_source_limitation(report, "video", "source_chapter_unavailable",
+                                      f"{section_title(track)} 原始素材只有音乐和原谱。")
+            if reason == "videoTailTooShort":
                 add_source_limitation(report, "video", "source_chapter_unavailable",
                                       f"{section_title(track)} 教学视频片尾不足以核实整首定位，保留音乐和原谱。")
             if is_supplement(track):
@@ -860,7 +869,14 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                 with pypdfium2.PdfDocument(optional["pdf"]) as document:
                     require(len(document) == manifest["pdf"]["pageCount"], "Original PDF page count does not match")
                     report["pdfPageCount"] = len(document)
-                _, proposals, warnings = extract_cues(optional["pdf"], manifest["music"])
+                if manifest["program"] == MUSCLE_GROWTH:
+                    _, proposals, warnings = read_muscle_growth_score(optional["pdf"], manifest["music"], manifest["routine"])
+                    for issue in score_mismatches(manifest["music"], proposals):
+                        add_issue(report, "timeline", issue)
+                    for proposal in proposals:
+                        proposal["sectionFunctionCheck"] = ("matched", None)
+                else:
+                    _, proposals, warnings = extract_cues(optional["pdf"], manifest["music"])
                 source_recordings = {(song["section"], song["variant"]): (song, observation)
                                      for song, observation in zip(manifest["music"], proposals, strict=True)}
                 if warnings:
