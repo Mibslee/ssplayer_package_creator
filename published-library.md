@@ -143,4 +143,4 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
-| 肌肉塑造 2 | 261209b | `乐刻自研/肌肉塑造/LKMG_2_261209b.ssroutinesigned` |
+| 肌肉塑造 2 | 261209b | `LKZY/肌肉塑造/LKMG_2_261209b.ssroutinesigned` |
