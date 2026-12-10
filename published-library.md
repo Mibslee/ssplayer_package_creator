@@ -84,7 +84,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | BP 122 | R2 | `BP/BP_122_2.ssroutinesigned` |
 | BP 123 | R2 | `BP/BP_123_2.ssroutinesigned` |
 | BP 124 | R3 | `BP/BP_124_3.ssroutinesigned` |
-| BP 125 | R4 | `BP/BP_125_4.ssroutinesigned` |
+| BP 125 | R5 | `BP/BP_125_5.ssroutinesigned` |
 | BP 126 | R1 | `BP/BP_126_1.ssroutinesigned` |
 | BP 127 | R2 | `BP/BP_127_2.ssroutinesigned` |
 | BP 128 | R2 | `BP/BP_128_2.ssroutinesigned` |
