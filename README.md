@@ -14,7 +14,7 @@
 | BB | **10** | 101–113 | 103–104、106 |
 | BC | **110** | 01–109、UNITED | — |
 | BJ | **51** | 70–118、UNITED、NINA | — |
-| BP | **11** | 129–139 | — |
+| BP | **40** | 101–139、UNITED | — |
 | BPH | **5** | 01–05 | — |
 | BS | **4** | 137–141 | 139 |
 | CORE | **10** | 53–64 | 54、56 |
@@ -23,7 +23,7 @@
 | RPM | **6** | 106–111 | — |
 | SPRINT | **3** | 39–41 | — |
 | [LKZY · 肌肉塑造](#肌肉塑造) | **1** | 02 | — |
-| **合计** | **228** | | |
+| **合计** | **257** | | |
 
 百度网盘「SSplayer 资源库 → 课程资料包」收录 11 个项目、67 套签注包，文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
 
@@ -430,7 +430,7 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 </details>
 
 <details>
-<summary><strong>BP</strong> · 11 套</summary>
+<summary><strong>BP</strong> · 40 套</summary>
 
 <table>
 <thead>
@@ -456,10 +456,62 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/131.jpg" width="60" height="60" align="absmiddle" alt="BP 131 封面">&#8288;&numsp;&numsp;<strong>131</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/130.jpg" width="60" height="60" align="absmiddle" alt="BP 130 封面">&#8288;&numsp;&numsp;<strong>130</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/129.jpg" width="60" height="60" align="absmiddle" alt="BP 129 封面">&#8288;&numsp;&numsp;<strong>129</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/128.jpg" width="60" height="60" align="absmiddle" alt="BP 128 封面">&#8288;&numsp;&numsp;<strong>128</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2023</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/127.jpg" width="60" height="60" align="absmiddle" alt="BP 127 封面">&#8288;&numsp;&numsp;<strong>127</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/126.jpg" width="60" height="60" align="absmiddle" alt="BP 126 封面">&#8288;&numsp;&numsp;<strong>126</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/125.jpg" width="60" height="60" align="absmiddle" alt="BP 125 封面">&#8288;&numsp;&numsp;<strong>125</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/124.jpg" width="60" height="60" align="absmiddle" alt="BP 124 封面">&#8288;&numsp;&numsp;<strong>124</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2022</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/123.jpg" width="60" height="60" align="absmiddle" alt="BP 123 封面">&#8288;&numsp;&numsp;<strong>123</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/122.jpg" width="60" height="60" align="absmiddle" alt="BP 122 封面">&#8288;&numsp;&numsp;<strong>122</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/121.jpg" width="60" height="60" align="absmiddle" alt="BP 121 封面">&#8288;&numsp;&numsp;<strong>121</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/120.jpg" width="60" height="60" align="absmiddle" alt="BP 120 封面">&#8288;&numsp;&numsp;<strong>120</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2021</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/119.jpg" width="60" height="60" align="absmiddle" alt="BP 119 封面">&#8288;&numsp;&numsp;<strong>119</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/118.jpg" width="60" height="60" align="absmiddle" alt="BP 118 封面">&#8288;&numsp;&numsp;<strong>118</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/117.jpg" width="60" height="60" align="absmiddle" alt="BP 117 封面">&#8288;&numsp;&numsp;<strong>117</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/116.jpg" width="60" height="60" align="absmiddle" alt="BP 116 封面">&#8288;&numsp;&numsp;<strong>116</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2020</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/115.jpg" width="60" height="60" align="absmiddle" alt="BP 115 封面">&#8288;&numsp;&numsp;<strong>115</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/united.jpg" width="60" height="60" align="absmiddle" alt="BP UNITED 封面">&#8288;&thinsp;<strong>UNITED</strong>&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/114.jpg" width="60" height="60" align="absmiddle" alt="BP 114 封面">&#8288;&numsp;&numsp;<strong>114</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/113.jpg" width="60" height="60" align="absmiddle" alt="BP 113 封面">&#8288;&numsp;&numsp;<strong>113</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2019</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/112.jpg" width="60" height="60" align="absmiddle" alt="BP 112 封面">&#8288;&numsp;&numsp;<strong>112</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/111.jpg" width="60" height="60" align="absmiddle" alt="BP 111 封面">&#8288;&numsp;&numsp;<strong>111</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/110.jpg" width="60" height="60" align="absmiddle" alt="BP 110 封面">&#8288;&numsp;&numsp;<strong>110</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/109.jpg" width="60" height="60" align="absmiddle" alt="BP 109 封面">&#8288;&numsp;&numsp;<strong>109</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2018</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/108.jpg" width="60" height="60" align="absmiddle" alt="BP 108 封面">&#8288;&numsp;&numsp;<strong>108</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/107.jpg" width="60" height="60" align="absmiddle" alt="BP 107 封面">&#8288;&numsp;&numsp;<strong>107</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/106.jpg" width="60" height="60" align="absmiddle" alt="BP 106 封面">&#8288;&numsp;&numsp;<strong>106</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/105.jpg" width="60" height="60" align="absmiddle" alt="BP 105 封面">&#8288;&numsp;&numsp;<strong>105</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2017</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/104.jpg" width="60" height="60" align="absmiddle" alt="BP 104 封面">&#8288;&numsp;&numsp;<strong>104</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/103.jpg" width="60" height="60" align="absmiddle" alt="BP 103 封面">&#8288;&numsp;&numsp;<strong>103</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/102.jpg" width="60" height="60" align="absmiddle" alt="BP 102 封面">&#8288;&numsp;&numsp;<strong>102</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/101.jpg" width="60" height="60" align="absmiddle" alt="BP 101 封面">&#8288;&numsp;&numsp;<strong>101</strong>&numsp;&numsp;</td>
   </tr>
 </tbody>
 </table>
+
+
+BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtracks.com/fr/timeline) · [2020 Q1 发行资料](https://www.lesmills.com.au/news/instructors/2020/02/sydney-release) · [2020 Q2 发行资料](https://www.lesmills.com.au/news/instructors/2020/05/q2-brand-new-and-coming-your-way) · [UNITED 发行公告](https://www.lesmills.com/jp/articles/q320-release)
 
 </details>
 
