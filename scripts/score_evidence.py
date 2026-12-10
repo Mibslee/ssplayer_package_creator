@@ -35,10 +35,10 @@ def header_labels(value):
                  if (label := piece.strip(" .:")) in HEADER_ALIASES)
 
 
-def row_lines(words):
+def row_lines(words, *, tolerance=3):
     lines = []
     for word in sorted(words, key=lambda word: (word["top"], word["x0"])):
-        if not lines or word["top"] - lines[-1][0]["top"] > 3:
+        if not lines or word["top"] - lines[-1][0]["top"] > tolerance:
             lines.append([])
         lines[-1].append(word)
     return [sorted(line, key=lambda word: word["x0"]) for line in lines]

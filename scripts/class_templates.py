@@ -15,15 +15,23 @@ ENGLISH_HEADER = re.compile(
     r"(EXPRESS\s+FORMAT|EXPRESS(?=\s*$)|FORMAT|STRENGTH|FLEXIBILITY)\b"
     r"(?:\s*[-‐‑–—]\s*OPTION\s+(\d{1,2}))?", re.I)
 SPANISH_HEADER = re.compile(r"^(FUERZA|FLEXIBILIDAD)\s+(\d{1,3})\s*MINUTOS?\b", re.I)
+BP_FORMAT_QUALIFIER = re.compile(r"^(NEW|BONUS|FUNCTIONAL)\s+(?=\d)", re.I)
 TOTAL_LINE = re.compile(r"^(?:TOTAL\s+TIME|TIEMPO\s+(?:TOTAL|\d{1,3}:)|合计|总时长)", re.I)
 LEGEND = re.compile(r"^(?:KEY|CLAVE|LÉGENDE)\b", re.I)
 SIDEBAR = re.compile(r"^(?:PLEASE NOTE|NOTA IMPORTANTE)\b|^请注意", re.I)
+SIDEBAR_TITLE = re.compile(r"^(?:COUNTS|CREDITS|HEY INSTRUCTORS)\b", re.I)
 
 
 def format_header(line):
+    qualifier = BP_FORMAT_QUALIFIER.match(line)
+    if qualifier:
+        line = line[qualifier.end():]
     if match := ENGLISH_HEADER.match(line):
         minutes = int(match[1])
-        return (minutes, match[2].upper(), match[3]) if 5 <= minutes <= 180 else None
+        kind = match[2].upper()
+        if qualifier and kind == "FORMAT":
+            kind = f"{qualifier[1].upper()} FORMAT"
+        return (minutes, kind, match[3]) if 5 <= minutes <= 180 else None
     if match := SPANISH_HEADER.match(line):
         minutes = int(match[2])
         kind = "STRENGTH" if match[1].upper() == "FUERZA" else "FLEXIBILITY"
@@ -33,6 +41,24 @@ def format_header(line):
 
 def line_text(row):
     return unicodedata.normalize("NFKC", " ".join(word["text"] for word in row)).strip()
+
+
+def join_touching_fragments(words, row_lines):
+    """Recover split glyph runs while keeping separate printed cells."""
+    result = []
+    for row in row_lines(words):
+        previous = None
+        for word in row:
+            if (previous is not None and not (previous.get("ocr") or word.get("ocr"))
+                    and -1.1 <= word["x0"] - previous["x1"] <= .1
+                    and abs(word["top"] - previous["top"]) <= .6
+                    and abs(word["bottom"] - previous["bottom"]) <= .6):
+                previous["x1"] = word["x1"]
+                previous["text"] += word["text"]
+            else:
+                previous = dict(word)
+                result.append(previous)
+    return result
 
 
 @dataclass(frozen=True)
@@ -59,11 +85,17 @@ def join_wrapped_track_labels(column):
             width = max(14, pending.height * 1.85)
             continuation = re.fullmatch(r"\d{1,3}[A-Z]?(?:\s*/\s*\d{1,3}[A-Z]?)*", line.text, re.I)
             prefix = re.match(r"^(TRACK\s*(?:\d{1,3}[A-Z]?\s*/\s*TRACK\s*)?)(.*)$", pending.text, re.I)
-            if (prefix and continuation and abs(pending.left - line.left) <= 4
-                    and 0 < line.top - pending.top <= width):
-                yield replace(pending, text=f"{prefix[1].strip()} {line.text} {prefix[2]}".strip())
-                pending = None
-                continue
+            if abs(pending.left - line.left) <= 4 and 0 < line.top - pending.top <= width:
+                edition = re.fullmatch(r"\((?:BONUS\s+)?\d{2}(?:\s*MIN)?\)", line.text, re.I)
+                track = re.fullmatch(r"(TRACK\s*\d{1,3}[A-Z]?)\s+([^()].*)", pending.text, re.I)
+                if prefix and continuation:
+                    yield replace(pending, text=f"{prefix[1].strip()} {line.text} {prefix[2]}".strip())
+                    pending = None
+                    continue
+                if track and edition:
+                    yield replace(pending, text=f"{track[1]} {line.text} {track[2]}")
+                    pending = None
+                    continue
             yield pending
         pending = line
     if pending:
@@ -122,7 +154,7 @@ def format_columns(words, width, row_lines, source_row):
                 markers.append((word["x0"], word["top"], True))
             elif source_row.match(line) or TOTAL_LINE.match(line):
                 markers.append((word["x0"], word["top"], False))
-            elif (is_legend := bool(LEGEND.match(line))) or SIDEBAR.match(line):
+            elif (is_legend := bool(LEGEND.match(line) or SIDEBAR_TITLE.match(line))) or SIDEBAR.match(line):
                 sidebars.append((word["x0"], word["top"], is_legend))
     headings = [(x, top) for x, top, is_header in markers if is_header]
     if not headings:
@@ -150,6 +182,55 @@ def format_columns(words, width, row_lines, source_row):
     right_edges = [*left_edges[1:], limit]
     return [list(map(FormatLine.positioned, row_lines([word for word in words if start <= word["x0"] < end])))
             for start, end in zip(left_edges, right_edges, strict=True)]
+
+
+def bodypump_format_columns(words, width, row_lines):
+    """Read each horizontal group of BODYPUMP tables at its printed width."""
+    headings, sidebars = [], []
+    tracks = [word for word in words if re.match(r"^TRACK(?:\s*\d|$)", word["text"], re.I)]
+    for row in row_lines(words):
+        index = 0
+        while index < len(row):
+            word = row[index]
+            line = line_text(row[index:])
+            for end in range(index + 2, min(index + 6, len(row) + 1)):
+                title = line_text(row[index:end])
+                parsed = format_header(title)
+                if parsed and re.search(r"\bFORMAT(?:\s*[-‐‑–—]\s*OPTION\s+\d+)?$", title, re.I):
+                    title_width = row[end - 1]["x1"] - word["x0"]
+                    indent = min(24, max(6, title_width * .24))
+                    starts = [track for track in tracks if -6 <= track["x0"] - word["x0"] <= indent
+                              and 0 < track["top"] - word["top"] <= 58]
+                    if len(starts) >= 2:
+                        headings.append((word["top"], word["x0"]))
+                        index = end
+                        break
+            else:
+                index += 1
+            if LEGEND.match(line) or SIDEBAR_TITLE.match(line):
+                sidebars.append(word["x0"])
+    bands = []
+    for top, left in sorted(headings):
+        if not bands or top - bands[-1][0][0] > 5:
+            bands.append([])
+        bands[-1].append((top, left))
+    columns = []
+    for index, band in enumerate(bands):
+        top = min(y for y, _ in band) - 2
+        bottom = min(y for y, _ in bands[index + 1]) - 2 if index + 1 < len(bands) else float("inf")
+        anchors = sorted(x for _, x in band)
+        limit = min((x - 4 for x in sidebars if x > anchors[-1] + width * .22), default=width)
+        edges = [*(x - 4 for x in anchors), limit]
+        for left, right in zip(edges, edges[1:]):
+            lane = [word for word in words if left <= word["x0"] < right and top <= word["top"] < bottom]
+            column = []
+            for row in row_lines(lane, tolerance=5):
+                line = FormatLine.positioned(row)
+                column.append(line)
+                if TOTAL_LINE.match(line.text):
+                    break
+            columns.append(column)
+    return columns
 
 
 def recheck_ocr_track_labels(columns, source, number, source_row):

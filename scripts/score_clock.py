@@ -4,6 +4,9 @@ import subprocess
 
 import numpy as np
 
+from media_analysis import decoded_window
+from rehearsal_alignment import AlignmentError, best_alignment_peak, normalized_waveform_correlation
+
 
 def check(condition, message):
     if not condition:
@@ -14,20 +17,33 @@ def finite(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
+def recording_time(second, clock):
+    return second * clock.get("timeScale", 1) + clock.get("offsetSeconds", 0)
+
+
 def validate_clock(song):
     clock = song.get("scoreClock")
     if clock is None:
         return
     check(isinstance(clock, dict), "Invalid scoreClock")
     shift = clock.get("offsetSeconds")
-    check(finite(shift) and 0 < shift <= 30, "Expected a measured positive recording lead-in of at most 30 seconds")
     basis = clock.get("basis")
+    scaled = basis == "tempoMatchedRecording"
+    scale = clock.get("timeScale", 1)
+    if scaled:
+        check(finite(shift) and finite(scale) and scale > 0 and scale != 1,
+              "A tempo-matched score requires a measured offset and a different positive time scale")
+        check(not (clock.get("groupedEnding") or clock.get("mappedEnding")),
+              "A single tempo mapping cannot be used for a score with a separate ending edit")
+    else:
+        check(finite(shift) and 0 < shift <= 30 and "timeScale" not in clock,
+              "Expected a measured positive recording lead-in of at most 30 seconds")
     if basis == "videoObservations":
         check((song.get("chapter") or {}).get("evidence") == "audioMatched", "Align this recording to the video first")
     else:
-        check(basis == "matchingRecording" and isinstance(clock.get("referenceSection"), str)
+        check(basis in ("matchingRecording", "tempoMatchedRecording") and isinstance(clock.get("referenceSection"), str)
               and isinstance(clock.get("referenceVariant"), str), "Identify the independently verified reference recording")
-    span = song["duration"] - shift
+    span = (song["duration"] - shift) / scale
     ending = clock.get("groupedEnding")
     mapped = clock.get("mappedEnding")
     if mapped is not None:
@@ -60,8 +76,10 @@ def validate_clock(song):
         check(isinstance(point, dict) and finite(point.get("scoreSecond")) and finite(point.get("musicSecond")),
               "Invalid score clock observation")
         score, music = point["scoreSecond"], point["musicSecond"]
-        check(0 <= score <= span and 0 <= music < song["duration"] and abs(music - score - shift) <= 0.5,
-              "The observations do not support a uniform offset within half a second")
+        expected = recording_time(score, clock)
+        check(0 <= score <= span and 0 <= music < song["duration"]
+              and 0 <= expected <= song["duration"] and abs(music - expected) <= 0.5,
+              "The observations do not support the declared score clock within half a second")
         times.append(score)
     check(times == sorted(set(times)) and times[0] <= 0.28 * span and times[-1] >= 0.70 * span
           and any(0.28 * span < t < 0.70 * span for t in times),
@@ -101,12 +119,48 @@ def recording_match(path, reference, start, reference_start):
     return abs(float(np.dot(a, b)) / energy) if energy else 0
 
 
+def tempo_recording_match(path, reference, start, reference_start, scale):
+    """Compare a short phrase after aligning the two recording rates."""
+    margin = min(.14, start)
+    rate = 4000
+    duration = min(2, 2 / scale)
+    for band in ((80, 450), (170, 1650), (700, 1700)):
+        original = decoded_window(reference, reference_start, duration, band=band)
+        sample = decoded_window(path, start - margin, duration * scale + margin + .14, band=band)
+        if len(original) < rate or not len(sample):
+            continue
+        index = np.arange(round(len(original) * scale)) / scale
+        warped = np.interp(index, np.arange(len(original)), original)
+        try:
+            scores = normalized_waveform_correlation(sample, warped)
+        except AlignmentError:
+            continue
+        peak = best_alignment_peak(scores, exclusion_frames=320)
+        if peak.score >= .16 and abs(peak.offset_frames / rate - margin) <= .1:
+            return True
+    return False
+
+
 def verify_recordings(songs, paths):
     by_slot = {(s["section"], s["variant"]): (s, path) for s, path in zip(songs, paths, strict=True)}
     for song, audio in zip(songs, paths, strict=True):
         if not (clock := song.get("scoreClock")):
             continue
         validate_clock(song)
+        if clock["basis"] == "tempoMatchedRecording":
+            item = by_slot.get((clock["referenceSection"], clock["referenceVariant"]))
+            check(item is not None and item[0] is not song, "Missing independent tempo reference recording")
+            reference, reference_path = item
+            reference_clock = reference.get("scoreClock") or {}
+            check(not reference_clock or reference_clock.get("basis") == "videoObservations",
+                  "Tempo matching needs a reference on its original or independently measured score clock")
+            for point in clock["observations"]:
+                score_second = point["scoreSecond"]
+                source_time = recording_time(score_second, reference_clock)
+                check(0 <= source_time <= reference["duration"] - 2 and tempo_recording_match(
+                    audio, reference_path, recording_time(score_second, clock), source_time, clock["timeScale"]),
+                    f"{song['section']}: the tempo map does not match the recording at {score_second:g}s")
+            continue
         shift = clock["offsetSeconds"]
         onset = first_sound(audio, shift + 1)
         check(onset is not None and abs(onset - shift) <= 0.25, f"{song['section']}: leading audio contradicts scoreClock")
@@ -197,5 +251,5 @@ def recording_rows(rows, clock, *, reference_rows=None):
             group["musicPhraseCounts"] = tail[0]["musicPhraseCounts"]
         result = [r for r in result if r["time"] < first] + [group]
     for row in result:
-        row["time"] = round(row["time"] + clock["offsetSeconds"], 6)
+        row["time"] = round(recording_time(row["time"], clock), 6)
     return result

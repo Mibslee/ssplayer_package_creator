@@ -24,7 +24,7 @@ from pathlib import Path
 from time import perf_counter
 
 from cover_artwork import music_with_cover, prominent_qr
-from delivery_policy import class_recording_findings
+from delivery_policy import class_recording_demands, class_recording_findings, class_slot_recordings
 from grit_evidence import check_grit_section_function, grit_source_evidence
 from grit_intervals import parse_grit_intervals, validate_interval_review
 from media_analysis import (alignment_module, audio_packet_hash, class_format_suggestions,
@@ -44,7 +44,7 @@ from score_clock import lead_in_review, recording_rows, validate_clock, verify_r
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.8.7"
+VERSION = "1.8.9"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -188,6 +188,10 @@ def track_stem(stem, program, routine):
 
 
 CORE_45_RECORDING = re.compile(r"^CR[ ._-]*45[ ._-]+(\d{1,2})[ ._-]+(.+)$", re.I)
+BP_FORMAT_RECORDING = re.compile(
+    r"^(?:\d{1,3}[ ._-]+)?(?:A[ ._-]*)?"
+    r"(?:BP[ ._-]*45(?=$|[AB0-9 ._-])|EXPRESS(?=$|[ ._-]))", re.I)
+UNFILMED_VARIANTS = {"alternative", "bonus", "combo45", "combo45Alternative", "combo45Bonus"}
 
 
 def core_45_track_order(templates):
@@ -535,6 +539,12 @@ def plan(args):
         suffix = extension(file)
         if suffix in AUDIO:
             stem = track_stem(file.stem, program, routine)
+            if program == "BP" and BP_FORMAT_RECORDING.match(stem):
+                review.append(str(file))
+                warnings.append({"file": file.name, "reason":
+                    "BODYPUMP format recording. Match its printed music and choreography to a class slot "
+                    "before confirming the music roster. Filename position and A/B/C labels can be disc order."})
+                continue
             audio_source = None
             if program == "CORE":
                 track_tag = ""
@@ -676,6 +686,22 @@ def grit_interval_proposals(pdf, songs, evidence):
     return results
 
 
+def video_coverage_review(tracks, duration):
+    pending = [{"section": track["selection"]["section"], "variant": track["selection"]["variant"],
+                "duration": track["duration"]} for track in tracks if not (track.get("chapter") or {}).get("approved")]
+    if not pending:
+        return None
+    confirmed = sorted((track["chapter"]["start"], track["chapter"]["end"]) for track in tracks
+                       if (track.get("chapter") or {}).get("approved"))
+    edge = 0
+    gaps = []
+    for start, end in (*confirmed, (duration, duration)):
+        if start > edge:
+            gaps.append({"start": round(edge, 3), "end": round(start, 3)})
+        edge = max(edge, end)
+    return {"recordingsToReview": pending, "unassignedRanges": gaps}
+
+
 def analyze(args):
     started = perf_counter()
     config = read_json(args.plan)
@@ -702,7 +728,8 @@ def analyze(args):
         if program == MUSCLE_GROWTH:
             page_count, cues, warnings = read_muscle_growth_score(pdf, audio, routine)
         else:
-            page_count, cues, warnings = extract_cues(pdf, audio, ocr=args.ocr, page_numbers=config.get("cuePages"))
+            page_count, cues, warnings = extract_cues(pdf, audio, ocr=args.ocr, page_numbers=config.get("cuePages"),
+                                                      program=program)
         review.update(pdf={"source": identity(pdf), "pageCount": page_count}, pdfWarnings=warnings)
         review["classTemplates"] = class_format_suggestions(pdf, pages=config.get("classFormatPages"))
         grit = grit_source_evidence(pdf, audio, config["routine"]) if program == "GRIT" else None
@@ -730,7 +757,8 @@ def analyze(args):
                 if intervals_for_track := intervals.get(song["section"]):
                     record["intervalReview"] = intervals_for_track
             stem = track_stem(Path(song["file"]).stem, program, config["routine"])
-            if song["variant"] == "combo45" and (record.get("sectionFunction") or {}).get("page"):
+            if song["variant"] in {"combo45", "combo45Alternative", "combo45Bonus"} and (
+                    record.get("sectionFunction") or {}).get("page"):
                 record["classEdition"] = {"minutes": 45, "page": record["sectionFunction"]["page"], "approved": False}
             elif song["variant"] == "alternative" and re.match(r"(?i)^(?:EXPRESS|E)[ ._-]*\d+", stem):
                 number = int(re.search(r"\d+", song["section"])[0])
@@ -757,6 +785,8 @@ def analyze(args):
             review["videoWarnings"] = warnings
             for record, chapter in zip(review["tracks"], chapters):
                 record["chapter"] = chapter
+            if coverage := video_coverage_review(review["tracks"], duration):
+                review["videoCoverageReview"] = coverage
     if cover:
         review["cover"] = cover
     write_json(args.output, review)
@@ -826,10 +856,12 @@ def confirmed_visual_clock(chapter, sightings, duration):
 
 
 def audio_only_score_variant(song, findings):
-    return (song["variant"] in {"alternative", "bonus", "combo45Alternative", "combo45Bonus"}
+    return (song["variant"] in UNFILMED_VARIANTS
             and findings.get("sourceVariantWithoutVideo") is True
             and (findings.get("chapter") or {}).get("approved") is not True
-            and findings.get("sectionFunction", {}).get("approved") is True)
+            and findings.get("sectionFunction", {}).get("approved") is True
+            and (song["variant"] != "combo45" or (edition := findings.get("classEdition", {})).get("approved") is True
+                 and edition.get("minutes") == 45))
 
 
 def approved_timeline(song, findings):
@@ -990,6 +1022,11 @@ def validate_class_templates(templates, pdf):
                     and (edition is None or (type(edition) is int and 5 <= edition <= 180))
                     and valid_text(slot.get("name", ""), 160, single_line=True),
                     f"Invalid section or edition in class template {key}.")
+            if "printedSectionNumber" in slot:
+                printed = slot["printedSectionNumber"]
+                require(type(printed) is int and 1 <= printed <= 128 and len(numbers) == 1
+                        and printed != numbers[0] and not slot.get("sectionCodes") and mode == "single",
+                        f"{name} · 原谱编号映射需要一个印刷编号和一个实际小节。")
             if (codes := slot.get("sectionCodes")) is not None:
                 require(isinstance(codes, list) and 1 <= len(codes) <= 20
                         and all(isinstance(code, str) and re.fullmatch(r"T[1-9][0-9]{0,2}[A-Z]?", code) for code in codes)
@@ -1035,7 +1072,10 @@ def verify_selection_notes(path, templates):
             path.seek(position)
 
 
-def check_class_template_sources(path, templates, *, include_omissions=False, source_evidence=None):
+def check_class_template_sources(path, templates, *, include_omissions=False, source_evidence=None,
+                                 source_limited_songs=None, source_limitations=None, songs=None):
+    from class_templates import matches_printed_role
+
     verify_selection_notes(path, templates)
     if not templates and not include_omissions:
         return []
@@ -1053,9 +1093,25 @@ def check_class_template_sources(path, templates, *, include_omissions=False, so
     matched = set()
 
     def rule(slot):
-        return (slot["sectionNumbers"], slot.get("requiredDurationMinutes"),
+        numbers = [slot["printedSectionNumber"]] if "printedSectionNumber" in slot else slot["sectionNumbers"]
+        return (numbers, slot.get("requiredDurationMinutes"),
                 slot.get("sectionCodes"), slot.get("selectionMode", "single"), slot.get("isOptional", False),
                 slot.get("variantPreference") if slot.get("enforcesVariant") else None)
+
+    def verified_role_map(template, printed_slots):
+        if not any("printedSectionNumber" in slot for slot in template["slots"]):
+            return True
+        if not songs:
+            return False
+        for slot, printed in zip(template["slots"], printed_slots, strict=True):
+            if "printedSectionNumber" not in slot:
+                continue
+            original = printed.get("name", "")
+            candidates = class_slot_recordings(slot, songs)[0]
+            if not any(matches_printed_role(original, songs[index].get("sectionFunction", {}).get("name", ""))
+                       for index in candidates):
+                return False
+        return True
 
     for template in templates:
         if template["key"] in expected:
@@ -1064,7 +1120,8 @@ def check_class_template_sources(path, templates, *, include_omissions=False, so
                     and template["minutes"] == original["minutes"]
                     and (not template.get("selectionScope")
                          or template.get("selectionScope") == original.get("selectionScope"))
-                    and list(map(rule, template["slots"])) == list(map(rule, original["slots"])),
+                    and list(map(rule, template["slots"])) == list(map(rule, original["slots"]))
+                    and verified_role_map(template, original["slots"]),
                     f"{template['name']} · 课长、来源页或课型顺序与原谱不符。")
             continue
         choices = grouped.get(template["page"], [])
@@ -1093,6 +1150,7 @@ def check_class_template_sources(path, templates, *, include_omissions=False, so
         template_rules = list(map(rule, template["slots"]))
         matching = [index for index, item in choices if not item.get("sourceReview")
                     and item["minutes"] == template["minutes"] and list(map(rule, item["slots"])) == template_rules
+                    and verified_role_map(template, item["slots"])
                     and (not template.get("selectionScope")
                          or item.get("selectionScope") == template["selectionScope"])]
         if not matching and any(item["minutes"] == template["minutes"] and item.get("sourceReview") for _, item in choices):
@@ -1113,7 +1171,12 @@ def check_class_template_sources(path, templates, *, include_omissions=False, so
             elif item.get("sourceReview"):
                 manual.append(f"{location} 有组合选曲需人工复核 · {' / '.join(item['sourceReview'])}")
             elif index not in matched:
-                manual.append(f"{location} 有可识别课型，包内未提供对应模板。")
+                missing = class_recording_demands(item, source_limited_songs)[0] if source_limited_songs is not None else []
+                if missing:
+                    if source_limitations is not None:
+                        source_limitations.append(f"{location} · 缺 {'、'.join(missing)} 的录音，未提供此课型。")
+                else:
+                    manual.append(f"{location} 有可识别课型，包内未提供对应模板。")
     return manual
 
 
@@ -1200,7 +1263,8 @@ def validate_manifest(value):
         if item.get("sourceVariantWithoutVideo") is not None:
             require(item["sourceVariantWithoutVideo"] is True and video and not item.get("chapter")
                     and item.get("sectionFunction")
-                    and item["variant"] in {"alternative", "bonus", "combo45Alternative", "combo45Bonus"},
+                    and item["variant"] in UNFILMED_VARIANTS
+                    and (item["variant"] != "combo45" or edition == 45),
                     "Only a reviewed alternate recording may omit its chapter")
         validate_source_chapter_limit(item, video, pdf, program)
         if "sourceChapterReview" in item:
@@ -1438,7 +1502,7 @@ def compatible_phrase_cue(cue):
     return {**cue, "music": legacy_music(split_legacy_music(cue), phrases)}
 
 
-def inspect_review_sources(review, *, for_delivery=False):
+def inspect_review_sources(review, *, for_delivery=False, source_limited=False):
     config = review["plan"]
     program, routine, revision = read_identity(config)
     require((program, routine) == author_identity(program, routine),
@@ -1503,7 +1567,7 @@ def inspect_review_sources(review, *, for_delivery=False):
         require(not mismatches, "\n".join(mismatches))
         checked_functions = [("matched", None)] * len(songs)
     else:
-        checked_functions = section_function_checks(pdf_path, songs, grit)
+        checked_functions = section_function_checks(pdf_path, songs, grit, program=program)
     manual_functions = require_matching_section_functions(checked_functions)
     approved_templates = [item for item in review.get("classTemplates", []) if item.get("approved") is True]
     require(not any(item.get("sourceReview") for item in approved_templates),
@@ -1512,7 +1576,9 @@ def inspect_review_sources(review, *, for_delivery=False):
                  for item in approved_templates]
     validate_class_templates(templates, source_pdf)
     format_notes = check_class_template_sources(pdf_path, templates, include_omissions=for_delivery,
-                                                source_evidence=grit) if pdf_path else []
+                                                source_evidence=grit, songs=songs,
+                                                source_limited_songs=songs if source_limited else None
+                                                ) if pdf_path else []
     if for_delivery:
         recording_notes = [note for template in templates for note in class_recording_findings(
             template, songs, cross_release_verified=template.get("selectionScope") == "crossRelease")[0]]
@@ -1521,7 +1587,7 @@ def inspect_review_sources(review, *, for_delivery=False):
                    if not song.get("cues") and track.get("supplementary") is not True
                    and (song.get("sourceWithoutChapter") or {}).get("reason") != "supplementaryOutro"]
         if pdf_path and untimed and not source_notes:
-            _, proposals, _ = extract_cues(pdf_path, songs)
+            _, proposals, _ = extract_cues(pdf_path, songs, program=program)
             source_notes.extend(f"{songs[index]['section']} · 原谱无法证明这首没有动作计时，需回看动作页与续页。"
                                 for index in untimed if not proposals[index].get("untimedScorePage"))
         require(not source_notes, "\n".join(source_notes))
@@ -1560,6 +1626,10 @@ def package(args, *, review=None, content=None):
     if content is None:
         content = inspect_review_sources(review)
     program, routine, revision = content.identity
+    reuse_video = getattr(args, "reuse_video", None)
+    if reuse_video:
+        require(config.get("video") and args.video_quality != "original" and args.video_bitrate_kbps is None,
+                "Reusing an encode requires a reviewed source video and its intended playback profile.")
     if args.video_quality == "original":
         require(args.video_max_height is None and args.video_bitrate_kbps is None and args.video_codec is None,
                 "Choose efficient, ipad or compact before setting video encoding options")
@@ -1629,19 +1699,32 @@ def package(args, *, review=None, content=None):
                 f"{name} 暂缓制作，尚未开始视频编码。\n" + "\n".join(preflight_problems))
         if config.get("video"):
             print(f"{name} · 处理视频（{args.video_quality}）", file=sys.stderr, flush=True)
+            reused_asset = None
             if args.video_quality != "original":
                 height, bitrate = VIDEO_PROFILES[args.video_quality]
-                encode = efficient_video if args.video_quality == "efficient" else optimize_video
                 codec = args.video_codec or "hevc"
-                path, encoded_picture = encode(path, work / "encoded.mp4",
-                    args.video_max_height or height, args.video_bitrate_kbps or bitrate, codec)
+                height = args.video_max_height or height
+                if reuse_video:
+                    reused_asset = identity(reuse_video)
+                    encoded_picture = verify_video_conversion(path, reuse_video, height, codec)
+                    scores = video_quality_samples(path, reuse_video, original_picture["duration"],
+                                                   encoded_picture["width"], encoded_picture["height"])
+                    minimum_similarity = .96 if args.video_quality == "efficient" else .90
+                    require(min(scores) >= minimum_similarity, "既有编码与已确认原视频画面不符或画质不足。")
+                    encoded_picture.update(compression="reusedVerifiedEncode",
+                                           sampleSSIM=[round(score, 5) for score in scores])
+                    path = reuse_video
+                else:
+                    encode = efficient_video if args.video_quality == "efficient" else optimize_video
+                    path, encoded_picture = encode(path, work / "encoded.mp4", height,
+                                                   args.video_bitrate_kbps or bitrate, codec)
             else:
                 encoded_picture = video_info(path)
             if args.video_quality != "original":
                 require(encoded_picture["codec"] == codec and (codec != "hevc" or encoded_picture["codecTag"] == "hvc1"),
                         "成品视频编码与交付要求不符。请调整编码并重新验证。")
             video_quality = {"preset": args.video_quality, "source": original_picture, "output": encoded_picture}
-            manifest["video"] = {"asset": identity(path), "duration": round(encoded_picture["duration"], 6)}
+            manifest["video"] = {"asset": reused_asset or identity(path), "duration": round(encoded_picture["duration"], 6)}
             files.append(path)
         video_seconds = perf_counter() - started - audio_seconds - preflight_seconds
         if content.pdf_path:
@@ -1715,12 +1798,12 @@ def require_matching_section_functions(checks):
     return [message for status, message in checks if status == "manual"]
 
 
-def section_function_checks(pdf, songs, grit=None):
+def section_function_checks(pdf, songs, grit=None, *, program=None):
     songs = [song for song in songs if song.get("sectionFunction")]
     checked = [check_grit_section_function(song, grit) if song["variant"] == "standard" else None
                for song in songs]
     generic_songs = [song for song, result in zip(songs, checked) if result is None]
-    generic = iter(inspect_section_functions(pdf, generic_songs)) if generic_songs else iter(())
+    generic = iter(inspect_section_functions(pdf, generic_songs, program=program)) if generic_songs else iter(())
     actual = [result if result is not None else next(generic) for result in checked]
     return [("sourceReviewed", None) if status == "manual" and song.get("sectionFunctionReview") else (status, reason)
             for song, (status, reason) in zip(songs, actual, strict=True)]
@@ -1751,14 +1834,15 @@ def verify(path, *, manual_functions=None):
             pdf.seek(0)
             grit = grit_source_evidence(pdf, manifest["music"], manifest["routine"]) if manifest["program"] == "GRIT" else None
             pdf.seek(0)
-            manual_formats = check_class_template_sources(pdf, templates, source_evidence=grit)
+            manual_formats = check_class_template_sources(pdf, templates, source_evidence=grit, songs=manifest["music"])
             if manifest["program"] == MUSCLE_GROWTH:
                 pdf.seek(0)
                 _, proposals, _ = read_muscle_growth_score(pdf, manifest["music"], manifest["routine"])
                 require(not (issues := muscle_growth_mismatches(manifest["music"], proposals)), "\n".join(issues))
             elif checks_functions:
                 pdf.seek(0)
-                manual_functions = require_matching_section_functions(section_function_checks(pdf, manifest["music"], grit))
+                manual_functions = require_matching_section_functions(
+                    section_function_checks(pdf, manifest["music"], grit, program=manifest["program"]))
     after = path.stat()
     require((before.st_ino, before.st_size, before.st_mtime_ns) ==
             (after.st_ino, after.st_size, after.st_mtime_ns), "Package changed during verification")
@@ -2022,7 +2106,7 @@ def check_review(args):
     blockers = review_problems(review, source_limited=args.source_limited)
     if not blockers:
         try:
-            inspect_review_sources(review, for_delivery=True)
+            inspect_review_sources(review, for_delivery=True, source_limited=args.source_limited)
         except ValueError as error:
             blockers.extend(str(error).splitlines())
     if not blockers and getattr(args, "measure_video", False) and review["plan"].get("video"):
@@ -2068,7 +2152,7 @@ def finish(args):
             review = read_json(path)
             blockers = review_problems(review, source_limited=source_limited)
             require(not blockers, "\n".join(blockers))
-            content = inspect_review_sources(review, for_delivery=True)
+            content = inspect_review_sources(review, for_delivery=True, source_limited=source_limited)
         except ITEM_ERRORS as error:
             record_block(blocked, path, "编码前核对", error, keep_going)
             continue
@@ -2177,6 +2261,8 @@ def main():
     p.add_argument("review", type=Path)
     p.add_argument("--output-dir", required=True, type=Path)
     add_media_options(p)
+    p.add_argument("--reuse-video", type=Path,
+                   help="Reuse an existing video encode after checking it against the reviewed original")
     p = commands.add_parser("finish", help="Build reviewed routines and seal one verified submission in a single run")
     p.add_argument("reviews", type=Path, nargs="+")
     add_delivery_location(p)

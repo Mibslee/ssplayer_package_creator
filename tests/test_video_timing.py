@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from media_analysis import alignment_module, timing_windows
+from media_analysis import alignment_module, timing_windows, verify_proposed_chapter
 
 
 class VideoTimingTests(unittest.TestCase):
@@ -88,6 +88,20 @@ class VideoTimingTests(unittest.TestCase):
         self.assertEqual(evidence.get("method"), "splitBands")
         self.assertEqual(len(evidence["windows"]), 6)
         self.assertTrue(all(abs(item["offsetMS"]) <= 1 for item in evidence["windows"]))
+
+    def test_small_shared_clock_error_is_corrected_only_after_independent_recheck(self):
+        track = {"duration": 240, "file": "music",
+                 "chapter": {"start": 12, "end": 252, "evidence": "audioMatched"}}
+        original = {"status": "review", "windows": [
+            {"offsetMS": value, "correlation": .16, "runnerUpGap": .05} for value in (-56, -43, -29)]}
+        confirmed = {"status": "measured", "windows": []}
+        with patch("media_analysis.timing_windows", side_effect=[original, confirmed]) as timing:
+            chapter, result = verify_proposed_chapter(track, "video", 260, alignment_module())
+            self.assertEqual((chapter["start"], chapter["end"], result["status"]), (11.957, 251.957, "measured"))
+            self.assertEqual(timing.call_args.args[0]["chapter"], chapter)
+        with patch("media_analysis.timing_windows", return_value=original):
+            self.assertEqual(verify_proposed_chapter(track, "video", 260, alignment_module()),
+                             (track["chapter"], original))
 
     def test_uniform_drift_and_indistinguishable_repeats_remain_unverified(self):
         for kind in ("drift", "repeated"):

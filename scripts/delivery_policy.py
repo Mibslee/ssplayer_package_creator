@@ -20,6 +20,8 @@ def accepted_limitation(manifest, check, code, source_limited):
         return check == "formats" and bool(manifest.get("pdf"))
     if not source_limited:
         return False
+    if code == "source_class_recordings_unavailable":
+        return check == "formats" and bool(manifest.get("pdf"))
     if code == "no_timed_score":
         return check == "timeline" and bool(manifest.get("pdf"))
     if code == "no_source_video":
@@ -93,7 +95,7 @@ def class_slot_recordings(slot, songs):
     return [[index for by_code in matches.values() for index in by_code]]
 
 
-def class_recording_findings(template, songs, *, cross_release_verified=False):
+def class_recording_demands(template, songs):
     missing, demands = [], []
     for slot in template["slots"]:
         if slot.get("isOptional"):
@@ -104,6 +106,11 @@ def class_recording_findings(template, songs, *, cross_release_verified=False):
         else:
             label = class_slot_label(slot, show_edition=True)
             missing.append(label)
+    return list(dict.fromkeys(missing)), demands
+
+
+def class_recording_findings(template, songs, *, cross_release_verified=False):
+    missing, demands = class_recording_demands(template, songs)
     if missing:
         return [f"{template['name']} · 缺 {'、'.join(missing)} 的录音。"], []
 

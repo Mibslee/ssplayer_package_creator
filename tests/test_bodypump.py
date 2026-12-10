@@ -4,12 +4,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from bodypump import expand_blocks, phrase_size
+from media_analysis import unresolved_repeat_times
 
 
 class BodyPumpRepeatTests(unittest.TestCase):
     @staticmethod
     def cue(second, counts, action, **fields):
         return dict(time=second, page=3, counts=counts, action=action, **fields)
+
+    def test_repeat_reference_only_is_not_a_coach_action(self):
+        reference = {"time": 195, "action": "Block 4 · variation of block 2\n© Les Mills International",
+                     "repeatsBlock": 2}
+        self.assertEqual(unresolved_repeat_times([reference]), [195])
+        authored = {**reference, "action": "2/2 MID-GRIP CHEST PRESS"}
+        self.assertEqual(unresolved_repeat_times([authored]), [])
 
     def test_single_block_keeps_rows_and_only_mirrors_named_exercise(self):
         rows = [self.cue(3, '2x8', 'TRANSITION: KICKBACK R, L hand on bench', block=1),
@@ -36,12 +44,47 @@ class BodyPumpRepeatTests(unittest.TestCase):
         self.assertEqual(evidence[0]['sourceBlocks'], [1, 2])
         self.assertEqual(evidence[0]['times'], [30, 46])
 
+    def test_numbered_set_repeat_uses_source_actions_and_printed_stance(self):
+        rows = [self.cue(4, '4x8', 'SQUAT MID Stance', block=1),
+                self.cue(20, '2x8', 'PULSE SQUAT'),
+                self.cue(28, '6x8', 'REPEAT SET 1 WIDER Stance', block=2)]
+        self.assertEqual(unresolved_repeat_times(rows), [28])
+        result, evidence = expand_blocks(rows, 55)
+        self.assertEqual([(row['time'], row['action']) for row in result[-2:]],
+                         [(28, 'SQUAT WIDER Stance'), (44, 'PULSE SQUAT')])
+        self.assertEqual(unresolved_repeat_times(result), [])
+        self.assertEqual(unresolved_repeat_times([self.cue(3, '2x8', 'Repeat set up if needed')]), [])
+
     def test_missing_source_and_unknown_qualifier_stay_visible(self):
         rows = [self.cue(2, '4x8', 'LUNGE L', block=1),
                 self.cue(18, '4x8', 'REPEAT BLOCK 9', block=2),
                 self.cue(34, '4x8', 'REPEAT BLOCK 1 with a different sequence', block=3)]
         self.assertEqual(expand_blocks(rows, 51), (rows, []))
         self.assertEqual(phrase_size('2¼x8') * 8, 18)
+
+    def test_grip_repeat_keeps_its_actual_opening_block_and_ignores_source_footer(self):
+        rows = [self.cue(10, '4x8', 'WIDE CHEST PRESS', block=1),
+                self.cue(25, '4x8', 'WIDE CHEST COMBINATION'),
+                self.cue(42, '1x8', 'TRANSITION: Set up MID-GRIP CHEST PRESS', block=2),
+                self.cue(46, '8x8', 'REPEAT BLOCK 1 WITH MID-GRIP\nAfter last rep, down and HOLD\n'
+                                    '© Les Mills International')]
+        result, evidence = expand_blocks(rows, 80)
+        self.assertEqual([row.get('block') for row in result], [1, None, 2, None, None])
+        self.assertEqual(evidence[0]['times'], [46, 61])
+        self.assertEqual(result[-2]['action'], 'MID-GRIP CHEST PRESS')
+        self.assertEqual(result[-1]['action'], 'MID-GRIP CHEST COMBINATION')
+        self.assertEqual(result[-1]['coaching'], 'After last rep, down and HOLD')
+
+    def test_printed_recovery_can_replace_the_source_blocks_trailing_recovery(self):
+        rows = [self.cue(10, '4x8', 'SQUAT WIDE Stance', block=1),
+                self.cue(25, '4x8', 'BOTTOM HALF SQUAT'),
+                self.cue(40, '2x8', 'RECOVERY: Prepare for the next section'),
+                self.cue(49, '8x8', 'REPEAT BLOCK 1 in WIDER Stance\nRECOVERY: Quadricep Stretch', block=2)]
+        result, evidence = expand_blocks(rows, 84)
+        self.assertEqual(evidence[0]['times'], [49, 64])
+        self.assertEqual(result[-2]['action'], 'SQUAT WIDER Stance')
+        self.assertEqual(result[-1]['action'], 'BOTTOM HALF SQUAT')
+        self.assertEqual(result[-1]['coaching'], 'RECOVERY: Quadricep Stretch')
 
 
 class SourceVideoCoverageTests(unittest.TestCase):

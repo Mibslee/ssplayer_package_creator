@@ -6,12 +6,95 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from media_analysis import extract_cues, inspect_section_functions, read_page_rows
+from media_analysis import extract_cues, inspect_section_functions, positioned_score_times, read_page_rows
 from qa_preview import mismatched_action_counts
 from score_evidence import ScorePageReader
 
 
 class ScoreActionRowTests(unittest.TestCase):
+    def test_legacy_bp_set_cards_read_down_each_lane_and_keep_phrase_counts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "score.pdf"
+            write_pdf(path, [[
+                (66, "01. WARMUP"), (90, "MUSIC Recording"), (122, "TRACK FOCUS"),
+                (211, "SET 1", 34), (211, "SET 2", 260),
+                (238, "0:05 / Intro", 34), (241, "1:24 / Verse", 260),
+                (253, "2x8 SET Position", 34), (256, "4x8 1/1 SQUAT", 260),
+                (256, "4x", 453), (274, "0:14 / First lyric", 34),
+                (277, "1:45 / Last lyric", 260), (289, "4x8 4/4 DEADLIFT", 34),
+                (289, "2x", 208), (292, "4x8 2/2 SQUAT", 260), (292, "2x", 453),
+            ]])
+            song = {"section": "T1", "variant": "standard", "title": "Recording", "duration": 150}
+            _, [candidate], _ = extract_cues(path, [song], program="BP")
+            self.assertEqual(candidate["pages"], [1])
+            self.assertEqual(candidate["sectionFunction"]["name"], "WARMUP")
+            self.assertEqual([cue["time"] for cue in candidate["rows"]], [5, 14, 84, 105])
+            self.assertEqual(candidate["rows"][1]["action"], "4/4 DEADLIFT")
+            self.assertEqual(candidate["rows"][1]["repetitions"], "2x")
+            self.assertEqual(candidate["rows"][2]["musicPhraseCounts"], ["4x8"])
+            self.assertEqual(candidate["rows"][2]["block"], 2)
+            function = candidate["sectionFunction"]
+            self.assertEqual(inspect_section_functions(path, [{**song, "sectionFunction": function}], program="BP"),
+                             [("matched", None)])
+            self.assertEqual(inspect_section_functions(path, [{**song, "section": "T2", "sectionFunction": function}],
+                                                       program="BP")[0][0], "contradiction")
+
+    def test_legacy_bp_reads_bare_lane_clocks_and_excludes_the_coaching_sidebar(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "score.pdf"
+            write_pdf(path, [[
+                (66, "01. WARMUP"), (90, "MUSIC Recording"), (122, "TRACK FOCUS"), (160, "0:01", 34),
+                (211, "SET 1", 34), (211, "SET 2", 220), (211, "PUMP FACT", 374),
+                (232, "0:04", 34), (245, "2x8 SET Position", 34),
+                (260, "0:14 / Verse", 34), (273, "4x8 4/4 DEADLIFT", 34),
+                (288, "0:28 / Last lyric", 34), (301, "4x8 2/2 DEADLIFT", 34),
+                (232, "1:24 / Verse", 220), (245, "4x8 1/1 SQUAT", 220),
+                (245, "Coaching paragraph", 374), (260, "1:45/ Chorus", 220),
+                (273, "4x8 2/2 SQUAT", 220), (273, "Sidebar only", 374),
+                (735, "2.01 / Outro", 220), (747, "1x8 SLOW SQUAT", 220),
+                (773, "BODYPUMP 103", 34),
+            ]])
+            song = {"section": "T1", "variant": "standard", "title": "Recording", "duration": 150}
+            _, [candidate], _ = extract_cues(path, [song], program="BP")
+            self.assertEqual([cue["time"] for cue in candidate["rows"]], [4, 14, 28, 84, 105, 121])
+            self.assertEqual(candidate["rows"][0]["action"], "SET Position")
+            self.assertEqual(candidate["rows"][-2]["action"], "2/2 SQUAT")
+            self.assertEqual(candidate["rows"][-1]["action"], "SLOW SQUAT")
+
+    def test_bp_combination_title_keeps_an_explicit_bonus_marker(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "score.pdf"
+            write_pdf(path, [[
+                (110, "06. BONUS LUNGES/SHOULDERS"), (150, "TRACK FOCUS"),
+                (175, "Coach the preparation for the one-arm press and lunge."),
+                (196, "Give people time to place their feet and check their balance."),
+                (216, "Keep the bar moving until the transition is complete."),
+                (320, "MUSIC", 72), (320, "SEQUENCE/EXERCISE", 234), (320, "REPS", 492),
+                (345, "0:05", 45), (345, "Set up the starting stance", 234),
+                (368, "0:35", 45), (368, "SINGLE-ARM SHOULDER PRESS", 234),
+                (390, "1:15", 45), (390, "COMBO", 234),
+                (950, "BODYPUMP 107", 34),
+            ]])
+            song = {"section": "T6", "variant": "combo45Bonus", "title": "Combination", "duration": 150,
+                    "sectionFunction": {"name": "LUNGES/SHOULDERS", "page": 1}}
+            self.assertEqual(inspect_section_functions(path, [song], program="BP"), [("matched", None)])
+            wrong = {**song, "variant": "combo45"}
+            self.assertEqual(inspect_section_functions(path, [wrong], program="BP")[0][0], "contradiction")
+
+    def test_positioned_clock_rejoins_fragments_in_the_same_cell(self):
+        def word(text, x0, x1, top):
+            return {"text": text, "x0": x0, "x1": x1, "top": top, "bottom": top + 9}
+
+        words = [
+            word("2", 36, 45, 150), word("1", 59, 64, 150), word(":02", 65, 80, 150),
+            word("1:", 59, 69, 172), word("35", 69, 80, 172),
+            word("2:08", 59, 80, 194), word("3", 36, 45, 220), word(":15", 59, 80, 220),
+            word("1", 52, 58, 242), word("0:29", 59, 80, 242),
+        ]
+        times = {"1:02": 62, "1:35": 95, "2:08": 128, "3:15": 195, "0:29": 29, "10:29": 629}
+        self.assertEqual(positioned_score_times(words, 88, times.get),
+                         [(150, 62), (172, 95), (194, 128), (242, 29)])
+
     def test_counts_follow_action_lines_across_blank_cells_and_stop_before_footer(self):
         import pdfplumber
 
@@ -125,6 +208,8 @@ class MixedEvidenceTests(unittest.TestCase):
             song = {"section": "T1", "variant": "standard", "duration": 90}
             page_count, draft, warnings = extract_cues(score, [song], page_numbers=[2])
             self.assertEqual((page_count, draft[0]["pages"], warnings), (2, [2], []))
+            _, pinned, _ = extract_cues(score, [{**song, "pdfPages": [2]}], page_numbers=[1])
+            self.assertEqual([row["time"] for row in pinned[0]["rows"]], [15.0, 40.0])
             packaged = {**song, "pdfPage": 2, "sectionFunction": {"page": 2, "name": "EQUILIBRIO"},
                         "cues": [draft[0]["rows"][0]]}
             _, checked, _ = extract_cues(BytesIO(score.read_bytes()), [packaged])

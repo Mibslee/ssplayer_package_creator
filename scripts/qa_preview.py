@@ -25,7 +25,8 @@ from grit_evidence import check_grit_section_function, grit_source_evidence
 from grit_intervals import validate_interval_review
 from media_analysis import (SAMPLE_POSITIONS, alignment_module, extract_cues, map_recordings, measure,
                             mismatched_rpm_parameters, original_peak_notice, probe, rpm_preview_rows,
-                            recheck_visual_action_clock, timing_failure_detail, timing_windows, video_info)
+                            recheck_visual_action_clock, timing_failure_detail, timing_windows,
+                            unresolved_repeat_times, video_info)
 from qa_phone import (FONT_PATHS, PhonePreview, clock, cycling_reading, level_rgb, score_metadata,
                       section_title, select_preview_tracks, timeline_sample, video_position, wrapped_lines)
 from report_html import write_html
@@ -769,6 +770,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                             and not track.get("sourceWithoutChapter")
                             and not track.get("sourceVariantWithoutVideo")]
         uncertain_chapters = [track for track in tracks if track["status"] in {"approximate", "visuallyConfirmed"}
+                              and not (track.get("chapter") or {}).get("clockAnchors")
                               and not track.get("visualClockSightings") and not track.get("sourceChapterReview")]
         missing_cues = [track for track in tracks if not track["cueRows"] and not is_supplement(track)]
         missing_functions = [track for track in tracks if not track["sectionFunction"]]
@@ -836,8 +838,11 @@ def generate(args, *, sealed_copy=None, overview_only=False):
             add_source_limitation(report, "pdf", "no_source_pdf", "本包未附原版波形图或教学讲义。")
         elif missing_pages := [track for track in tracks if not track["pdfPage"]]:
             add_condition(report, "pdf", f"{sections_for(missing_pages)} 无指定页入口。可浏览完整原谱。")
-        for song in tracks:
+        for song, recording in zip(tracks, manifest["music"], strict=True):
             slot = f"{song['section']} · {song['variant']}"
+            if repeats := unresolved_repeat_times(recording.get("cues") or []):
+                points = "、".join(clock(time) for time in repeats[:4])
+                add_issue(report, "timeline", f"{slot} 在 {points} 仍用段落引用代替实际动作。请按原谱和录音展开。")
             if not song["decoded"]:
                 add_issue(report, "audio", f"{slot} 音乐无法解码或无可测声音。")
             elif not song["durationMatches"]:
@@ -883,7 +888,8 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                     for proposal in proposals:
                         proposal["sectionFunctionCheck"] = ("matched", None)
                 else:
-                    _, proposals, warnings = extract_cues(optional["pdf"], manifest["music"])
+                    _, proposals, warnings = extract_cues(optional["pdf"], manifest["music"],
+                                                         program=manifest["program"])
                 source_recordings = {(song["section"], song["variant"]): (song, observation)
                                      for song, observation in zip(manifest["music"], proposals, strict=True)}
                 if warnings:
@@ -915,13 +921,20 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                         templates = read_class_template_document(stream, manifest["pdf"])
                     report["classTemplates"] = templates
                 source_formats_verified = False
+                unavailable_formats = []
+                role_sources = {"songs": manifest["music"]} if any(
+                    "printedSectionNumber" in slot for template in templates for slot in template["slots"]) else {}
                 try:
                     for note in check_class_template_sources(optional["pdf"], templates, include_omissions=True,
-                                                             source_evidence=grit):
+                            source_evidence=grit, source_limitations=unavailable_formats,
+                            source_limited_songs=manifest["music"] if report["sourceLimited"] else None,
+                            **role_sources):
                         add_condition(report, "formats", note)
                     source_formats_verified = True
                 except ValueError as error:
                     add_issue(report, "formats", str(error))
+                for note in unavailable_formats:
+                    add_source_limitation(report, "formats", "source_class_recordings_unavailable", note)
                 for template in templates:
                     blockers, limitations = class_recording_findings(template, manifest["music"],
                         cross_release_verified=source_formats_verified and template.get("selectionScope") == "crossRelease")

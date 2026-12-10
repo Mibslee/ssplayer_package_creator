@@ -13,6 +13,21 @@ from ssroutine import MAGIC, compatible_phrase_cue, previous_routine_manifest
 
 
 class RecordingEditionTests(TestCase):
+    def test_measured_tempo_difference_maps_only_the_shared_score_clock(self):
+        clock = {"basis": "tempoMatchedRecording", "offsetSeconds": -.055, "timeScale": 1.03,
+                 "referenceSection": "T5", "referenceVariant": "standard",
+                 "observations": [{"scoreSecond": t, "musicSecond": t * 1.03 - .055}
+                                  for t in (20, 170, 340)]}
+        reference = {"section": "T5", "variant": "standard", "duration": 381}
+        alternative = {**reference, "variant": "alternative", "duration": 392, "scoreClock": clock}
+        validate_clock(alternative)
+        cues = [{"time": 40, "page": 24, "action": "Tricep Kickback"}]
+        self.assertEqual(recording_rows(cues, clock), [{**cues[0], "time": 41.145}])
+        with patch("score_clock.tempo_recording_match", side_effect=(True, True, False)) as match:
+            with self.assertRaisesRegex(ValueError, "does not match the recording at 340s"):
+                verify_recordings([reference, alternative], ["standard.mp3", "alternate.mp3"])
+            self.assertEqual(match.call_args.args, ("alternate.mp3", "standard.mp3", 350.145, 340, 1.03))
+
     def test_date_and_serial_advance_independently_across_days(self):
         a = revision_fields(previous={"revision": 2}, today=date(2026, 12, 3))
         self.assertEqual(a, {"revision": 3, "revisionLabel": "261203a"})

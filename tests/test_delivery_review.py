@@ -9,14 +9,47 @@ from unittest.mock import patch
 
 from delivery_policy import class_recording_findings
 from rpm_score import read_rpm_outros, rpm_outro_roster_issues
-from ssroutine import (check_class_template_sources, class_format_suggestions, confirm_recording_plan,
+from ssroutine import (audio_only_score_variant, check_class_template_sources, class_format_suggestions, confirm_recording_plan,
                        confirmation_values, identity, inspect_review_sources, plan, reviewed_song,
                        validate_confirmation, validate_confirmed_recordings, validate_manifest,
-                       validate_source_chapter_limit, verify_source_chapter_limits)
+                       validate_source_chapter_limit, verify_source_chapter_limits, video_coverage_review)
 from test_mixed_pdf import write_pdf
 
 
 class ConfirmedRosterTests(unittest.TestCase):
+    def test_video_coverage_leaves_room_for_a_recording_the_matcher_missed(self):
+        tracks = [
+            {"selection": {"section": "T1", "variant": "standard"}, "duration": 108,
+             "chapter": {"start": 5, "end": 113, "approved": True}},
+            {"selection": {"section": "T5", "variant": "combo45"}, "duration": 105,
+             "chapter": {"start": 110, "end": 215, "approved": False}},
+            {"selection": {"section": "T6", "variant": "combo45"}, "duration": 99,
+             "chapter": {"start": 228, "end": 327, "approved": True}},
+        ]
+        self.assertEqual(video_coverage_review(tracks, 327), {
+            "unassignedRanges": [{"start": 0, "end": 5}, {"start": 113, "end": 228}],
+            "recordingsToReview": [{"section": "T5", "variant": "combo45", "duration": 105}],
+        })
+
+    def test_bp_companion_recordings_stay_visible_for_model_review(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "media"
+            source.mkdir()
+            names = ["01 Warm-up.mp3", "11 BP45 A Second song.mp3", "BP45 07 Third song.mp3",
+                     "A-BP45 09 Fourth song.mp3", "12 EXPRESS Older short edit.mp3"]
+            for name in names:
+                (source / name).touch()
+            args = Namespace(source=source, output=root / "plan.json", program="BP", routine="122", revision=None,
+                             project_name=None, routine_name=None, credit=None, release_date=None,
+                             cover=None, without_cover=True)
+            with patch("ssroutine.labeled_album", return_value=(221, None, [])), redirect_stdout(StringIO()):
+                plan(args)
+            result = json.loads(args.output.read_text())
+            self.assertEqual([item["section"] for item in result["music"]], ["T1"])
+            self.assertCountEqual([Path(path).name for path in result["reviewSources"]], names[1:])
+            self.assertCountEqual([item["file"] for item in result["musicWarnings"]], names[1:])
+
     def test_shortened_or_replaced_review_does_not_match_confirmed_roster(self):
         with tempfile.TemporaryDirectory() as directory:
             first, second = (Path(directory) / f"track{number}.mp3" for number in (1, 2))
@@ -159,6 +192,15 @@ class RPMOutroRosterTests(unittest.TestCase):
 
 
 class SourceLimitTests(unittest.TestCase):
+    def test_an_unfilmed_combo_needs_a_verified_edition_and_function(self):
+        song = {"section": "T7", "variant": "combo45"}
+        record = {"sourceVariantWithoutVideo": True, "sectionFunction": {"approved": True}}
+        self.assertFalse(audio_only_score_variant(song, record))
+        record["classEdition"] = {"minutes": 45, "approved": True}
+        self.assertTrue(audio_only_score_variant(song, record))
+        record["chapter"] = {"approved": True}
+        self.assertFalse(audio_only_score_variant(song, record))
+
     def test_standard_tail_and_outro_evidence_are_proven_from_physical_source(self):
         with tempfile.TemporaryDirectory() as directory:
             score = Path(directory) / "score.pdf"

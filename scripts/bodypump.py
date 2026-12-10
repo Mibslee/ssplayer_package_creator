@@ -8,7 +8,7 @@ import re
 
 PHRASE = re.compile(r"(?:(\d{1,3})?([¼½¾])?|([0-9]+(?:\.\d+)?))\s*[x×]\s*8", re.I)
 BLOCK_REPEAT = re.compile(
-    r"^(?:REPEAT|RPT)\s+BLOCKS?\s+(\d{1,2}(?:\s*(?:,|&|\+|AND)\s*\d{1,2})*)(?:\s+(.+))?$", re.I)
+    r"^(?:REPEAT|RPT)\s+(?:BLOCKS?|SETS?)\s+(\d{1,2}(?:\s*(?:,|&|\+|AND)\s*\d{1,2})*)(?:\s+(.+))?$", re.I)
 NOTE = re.compile(r"^(?:OPTIONS?|RECOVERY|PREVIEW)\s*:|^(?:THEN|AFTER|DOWN AND HOLD|PLATE IN)\b", re.I)
 DIRECTION = re.compile(r"(?<![\w/])(?:LEFT|RIGHT|L|R)(?![\w/])", re.I)
 
@@ -33,6 +33,100 @@ def phrase_words(words, top, exercise):
                   and phrase_size(word["text"]) is not None]
     near_clock = [word for word in candidates if abs(word["top"] - top) <= 4]
     return near_clock or (candidates if len(candidates) == 1 else [])
+
+
+def legacy_set_rows(page, words, page_number, parse_time, row_lines):
+    """Extract draft cues from older SET cards, including booklet spreads."""
+    lines = row_lines(words)
+    sets = [(word["x0"], word["top"], int(number["text"])) for line in lines
+            for word, number in pairwise(line)
+            if word["text"].upper() == "SET" and re.fullmatch(r"[1-9]\d?", number["text"])
+            and 0 <= number["x0"] - word["x1"] <= 10]
+    if not sets:
+        return []
+    marks = []
+    for line in lines:
+        for index, clock in enumerate(line):
+            token = clock["text"]
+            time = parse_time(token.rstrip("/"))
+            following = line[index + 1] if index + 1 < len(line) else None
+            if time is not None and (token.endswith("/") or (following and following["text"].startswith("/")
+                                                           and following["x0"] - clock["x1"] <= 8)):
+                marks.append((clock, time))
+    lanes = []
+    for clock, time in sorted(marks, key=lambda mark: mark[0]["x0"]):
+        if not lanes or clock["x0"] - lanes[-1][0][0]["x0"] > 8:
+            lanes.append([])
+        lanes[-1].append((clock, time))
+    lanes = [lane for lane in lanes if len(lane) >= 2
+             and any(abs(x - lane[0][0]["x0"]) <= 16 for x, _, _ in sets)]
+    if not lanes:
+        return []
+    starts = [lane[0][0]["x0"] for lane in lanes]
+    # Explicit clocks establish the lanes. An intro, transition or closing
+    # recovery can print its time on the same axis without a slash or lyric.
+    for words_at_time in lines:
+        for word in words_at_time:
+            time = parse_time(word["text"].rstrip("/").replace(".", ":"))
+            if time is None:
+                continue
+            for start, lane in zip(starts, lanes, strict=True):
+                if abs(word["x0"] - start) > 5:
+                    continue
+                if (any(abs(x - start) <= 16 and top < word["top"] for x, top, _ in sets)
+                        and all(word is not mark for mark, _ in lane)):
+                    lane.append((word, time))
+                break
+    coaching = [word["x0"] for line in lines for word, after in pairwise(line)
+                if (word["text"].upper(), after["text"].upper())
+                in {("TECHNIQUE", "AND"), ("TECHNIQUE", "&"), ("PUMP", "FACT")}]
+    right = min((x - 5 for x in coaching if x > starts[-1] + page.width * .12),
+                default=page.width)
+    if len(starts) >= 2:
+        right = min(right, starts[-1] + (starts[-1] - starts[-2]))
+    edges = [*(start - 5 for start in starts), right]
+    last_clock = max(clock["top"] for lane in lanes for clock, _ in lane)
+    footer = min((word["top"] for word in words if word["top"] > last_clock
+                  and word["top"] >= page.height * .85
+                  and (word["text"].upper() == "BODYPUMP" or word["text"].startswith("©"))),
+                 default=page.height)
+    cues = []
+    for index, lane in enumerate(lanes):
+        left, right = edges[index:index + 2]
+        local = [word for word in words if left <= word["x0"] < right]
+        labels = sorted((top, number) for x, top, number in sets if left - 12 <= x < left + 17)
+        marks = sorted(lane, key=lambda mark: mark[0]["top"])
+        for (clock, time), (next_clock, _) in pairwise([*marks, ({"top": footer}, None)]):
+            top = clock["top"]
+            music, *actions = row_lines(word for word in local
+                                       if abs(word["top"] - top) <= 3
+                                       or top + 3 < word["top"] < next_clock["top"] - 3)
+            action_lines, repetitions = [], []
+            following_set = next((y for y, _ in labels if y > top), next_clock["top"])
+            for action in actions:
+                if action[0]["top"] >= following_set:
+                    break
+                repeat = [word for word in action if word["x0"] >= left + (right - left) * .7
+                          and re.fullmatch(r"\d+\s*[x×]", word["text"], re.I)]
+                action_lines.append(" ".join(word["text"] for word in action if word not in repeat))
+                repetitions.extend(word["text"] for word in repeat)
+            if not action_lines:
+                continue
+            first = re.match(r"^((?:\d+\s*)?[¼½¾]?\s*[x×]\s*8)(?:\s+|$)", action_lines[0], re.I)
+            cue = {"time": time, "page": page_number, "action": "\n".join(action_lines).strip(),
+                   "music": " ".join(word["text"] for word in music
+                                     if word is not clock and word["text"].upper() != "REPS").strip("/ "),
+                   "repetitions": "\n".join(repetitions)}
+            if first and (movement := action_lines[0][first.end():].strip()):
+                cue["action"] = "\n".join([movement, *action_lines[1:]]).strip()
+                cue["_phraseCounts"] = first[1].replace(" ", "")
+                cue["musicPhraseCounts"] = [cue["_phraseCounts"]]
+            if label := next((number for y, number in reversed(labels) if y < top), None):
+                if not any(row.get("block") == label for row in cues):
+                    cue["block"] = label
+            if cue["action"]:
+                cues.append(cue)
+    return cues if len(cues) >= 3 and all(a["time"] < b["time"] for a, b in pairwise(cues)) else []
 
 
 def heavy_weight_selection(lines, width):
@@ -138,7 +232,7 @@ def block_boundaries(page, words, marks, exercise, *, split_lanes=False, rule_co
 
 
 def split_directive(action):
-    lines = action.splitlines()
+    lines = [line for line in action.splitlines() if not re.match(r"^\s*©\s*Les Mills\b", line, re.I)]
     note_index = next((index for index, line in enumerate(lines) if index and NOTE.match(line)), len(lines))
     return BLOCK_REPEAT.fullmatch(" ".join(lines[:note_index]).strip()), "\n".join(lines[note_index:])
 
@@ -157,13 +251,19 @@ def transform_actions(rows, qualifier):
     if not qualifier:
         return True
     text = "\n".join(row["action"] for row in rows)
-    stance = re.fullmatch(r"(?:in|with(?:\s+SQUAT)?)\s+(MID|WIDE|WIDER|SET)\s+Stance\.?", qualifier, re.I)
+    stance = re.fullmatch(r"(?:(?:in|with(?:\s+SQUAT)?)\s+)?(MID|WIDE|WIDER|SET)\s+Stance\.?", qualifier, re.I)
+    grip = re.fullmatch(r"(?:in|with)\s+(MID|WIDE|NARROW)[ -]GRIP\.?", qualifier, re.I)
+    grip_source = r"\b(?:MID|WIDE|NARROW)[ -]GRIP\b|\bWIDE(?=\s+CHEST\b)"
     side = re.fullmatch(r"(?:with\s+(.+?)\s+)?on\s+(?:([LR])(?:\s+side)?|(other side))(?:,\s*([LR])\s+leg\s+B)?\.?",
                         qualifier, re.I)
     if stance and re.search(r"\b(?:MID|WIDE|WIDER|SET)\s+stance\b", text, re.I):
         for row in rows:
             row["action"] = re.sub(r"\b(?:MID|WIDE|WIDER|SET)\s+stance\b",
                                    stance[1].upper() + " Stance", row["action"], flags=re.I)
+        return True
+    if grip and re.search(grip_source, text, re.I):
+        for row in rows:
+            row["action"] = re.sub(grip_source, f"{grip[1].upper()}-GRIP", row["action"], flags=re.I)
         return True
     named_setup = re.fullmatch(r"for\s+(.+?)\s+([LR]),\s*([LR])\s+leg\s+B\.?", qualifier, re.I)
     if not side and named_setup:
@@ -263,6 +363,10 @@ def expand_blocks(rows, duration, *, phrase_key="counts", heavy_score=False):
         if (len(beats) > 1 and all(beat is not None for beat in beats)
                 and re.fullmatch(r"(?:HOLD|Lower bar to thigh)[.!]?", origin[-1]["action"].strip(), re.I)
                 and beats[-1] <= Fraction(1, 2) and sum(beats[:-1]) == size):
+            origin, beats = origin[:-1], beats[:-1]
+        if (len(beats) > 1 and all(beat is not None for beat in beats) and sum(beats[:-1]) == size
+                and note.upper().startswith("RECOVERY:")
+                and origin[-1]["action"].upper().startswith("RECOVERY:")):
             origin, beats = origin[:-1], beats[:-1]
         distance = target["time"] - origin[0]["time"]
         end = rows[index+1]["time"] if index+1 < len(rows) else duration

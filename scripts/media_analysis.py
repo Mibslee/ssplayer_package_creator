@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from itertools import combinations, product
 import json
@@ -18,7 +18,7 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
-from bodypump import (block_boundaries, expand_blocks, heavy_action_paragraphs, heavy_weight_selection,
+from bodypump import (block_boundaries, expand_blocks, heavy_action_paragraphs, heavy_weight_selection, legacy_set_rows,
                       mirror, phrase_size, phrase_words)
 from music_phrases import phrase_column
 from rpm_score import read_rpm_rows
@@ -30,19 +30,21 @@ from score_evidence import (ScorePageReader, header_labels, normalized_label, nu
 SAMPLE_POSITIONS = ((0.14, "前段"), (0.48, "中段"), (0.80, "尾段"))
 
 STRUCTURAL_REPEAT = re.compile(
-    r"\b(?:REPEAT|RPT)\s+(?:(?:THE\s+|LUNGE\s+)?(?:BLOCKS?|SEQUENCES?|COMBOS?|SECTIONS?|PARTS?)\s+"
+    r"\b(?:REPEAT|RPT)\s+(?:(?:THE\s+|LUNGE\s+)?(?:BLOCKS?|SEQUENCES?|COMBOS?|SECTIONS?|PARTS?|SETS?)\s+"
     r"(?:\d+|[A-Z][0-9¹²³⁴⁵⁶⁷⁸⁹⁰]*)(?!\w)|[A-Z][0-9]*\s*(?:[-–—&+]|AND|TO)\s*[A-Z][0-9]*\b)"
     r"|^(?:(?:REPEAT|RPT)\s+)?SEQ\s*UENCES?\s+[A-Z][0-9]{0,2}(?=\s*(?:,|AND\b))"
     r"|(?:重复|重做)\s*(?:第\s*)?(?:段落|部分|组合|区块|小节|段)\s*[A-Z0-9一二三四五六七八九十]",
     re.IGNORECASE | re.MULTILINE,
 )
+REPEAT_REFERENCE_LABEL = re.compile(
+    r"^\s*Block\s+\d+\s*[·:–—-]\s*variation of block\s+\d+[.!]?[^\S\n]*(?:\n|$)", re.I)
 
 
 def unresolved_repeat_times(rows):
     """Identify structural shorthand that cannot be a finished cue row."""
     return [row["time"] for row in rows if any(
         STRUCTURAL_REPEAT.search(row.get(key) or "") for key in ("action", "coaching")
-    )]
+    ) or REPEAT_REFERENCE_LABEL.match(row.get("action") or "")]
 
 
 def rpm_repeat_parameter_rows(source_rows, authored_rows):
@@ -678,6 +680,29 @@ def timing_failure_detail(evidence):
     return measurements
 
 
+def verify_proposed_chapter(track, video, video_duration, alignment):
+    chapter = track["chapter"]
+    evidence = timing_windows(track, track["file"], video, alignment)
+    if evidence["status"] == "measured":
+        return chapter, evidence
+    windows = evidence["windows"]
+    offsets = sorted(row["offsetMS"] for row in windows)
+    if not (len(offsets) == 3 and max(abs(value) for value in offsets) <= 150
+            and offsets[-1] - offsets[0] <= 45 and abs(offsets[1]) >= 8
+            and min(row["correlation"] for row in windows) >= .10
+            and max(row["runnerUpGap"] for row in windows) >= .035):
+        return chapter, evidence
+    # The same small error in separate phrases can be a misplaced chapter
+    # start. Retry the full matcher on the adjusted clock before using it.
+    start = round(chapter["start"] + offsets[1] / 1000, 4)
+    end = round(start + track["duration"], 4)
+    if not 0 <= start < end <= video_duration:
+        return chapter, evidence
+    corrected = {**chapter, "start": start, "end": end}
+    verified = timing_windows({**track, "chapter": corrected}, track["file"], video, alignment)
+    return (corrected, verified) if verified["status"] == "measured" else (chapter, evidence)
+
+
 def locate_chapters(video, rows, duration, audio_duration):
     alignment = alignment_module()
     chapters = [None] * len(rows)
@@ -725,17 +750,17 @@ def locate_chapters(video, rows, duration, audio_duration):
 
     def verify_candidate(candidate):
         index, chapter = candidate
-        track = rows[index]
-        evidence = timing_windows({**track, "chapter": chapter}, track["file"], video, alignment)
-        return index, evidence
+        track = {**rows[index], "chapter": chapter}
+        selected, evidence = verify_proposed_chapter(track, video, duration, alignment)
+        return index, selected, evidence
 
-    for index, evidence in map_recordings(verify_candidate, candidates):
-        chapter = chapters[index]
+    for index, chapter, evidence in map_recordings(verify_candidate, candidates):
+        chapters[index] = chapter
         chapter["windows"] = evidence["windows"]
         chapter["approved"] = evidence["status"] == "measured"
         if not chapter["approved"]:
             chapter["evidence"] = "approximate"
-            warnings.append(f"{rows[index]['section']} did not pass the three-window audio clock check.")
+            warnings.append(f"{rows[index]['section']} did not pass the multi-window audio clock check.")
     return chapters, warnings
 
 
@@ -798,9 +823,14 @@ def expand_sequence(action, definitions):
 
 
 def detached_score_footer(body, exercise, counts, page):
+    lines = row_lines(body)
+    copyright_lines = [line for line in row_lines(body, tolerance=5) if line[0]["top"] >= page.height * .86
+                       and any(word["text"].startswith("©") for word in line)
+                       and re.search(r"\bLES\s+M\s*[Il]?\s*LLS\b", " ".join(word["text"] for word in line), re.I)]
+    if copyright_lines:
+        return [word for word in body if word["top"] < copyright_lines[0][0]["top"] - 3]
     if not exercise < counts < page.width:
         return body
-    lines = row_lines(body)
     # A wide prose line after a clearly detached gap can cross all of the
     # table's columns. Keep the complete table above it, including sparse rows.
     for previous, current in zip(lines, lines[1:]):
@@ -826,6 +856,12 @@ def score_action_rows(actions, count_lines):
     return result
 
 
+def bodypump_footer(page, words):
+    return any(re.search(r"\bBODY\s*PUMP\s*(?:[™®]\s*)?(?:\d+|UNITED)\b", " ".join(
+        word["text"] for word in line), re.I)
+        for line in row_lines(word for word in words if word["top"] >= page.height * .86))
+
+
 def bodypump_heavy_footer(page, words):
     return any(re.search(r"\bBODY\s*PUMP\s*HEAVY\s*(?:[™®]\s*)?\d+\b",
                          " ".join(word["text"] for word in line), re.I)
@@ -836,6 +872,21 @@ def core_score_footer(page, words):
     return any(re.search(r"\bLES MILLS CORE\s+\d+\b",
                          " ".join(word["text"] for word in line), re.I)
                for line in row_lines(word for word in words if word["top"] >= page.height * .86))
+
+
+def positioned_score_times(words, right, parse_time):
+    """Read clock cells, including a split minute or colon in positioned text."""
+    marks = []
+    for line in row_lines(word for word in words if word["x0"] < right):
+        for word in line:
+            if (second := parse_time(word["text"])) is not None:
+                marks.append((word["top"], second))
+        for left, following in zip(line, line[1:]):
+            merged = left["text"] + following["text"]
+            if (following["x0"] - left["x1"] <= 3 and re.fullmatch(r"\d{1,3}:[0-5]\d", merged)
+                    and parse_time(following["text"]) is None and (second := parse_time(merged)) is not None):
+                marks.append((left["top"], second))
+    return sorted(set(marks))
 
 
 def read_page_rows(page, words, page_number, parse_time, definitions=None):
@@ -860,14 +911,15 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                   " ".join(word["text"] for word in line), re.I)
         for line in row_lines(word for word in words if word["top"] > page.height * .86))
     core_score = core_score_footer(page, words)
-    for line in row_lines(words):
+    for line in row_lines(words, tolerance=5):
         headers = {}
         for word in line:
             for label in header_labels(word["text"]):
                 headers[label] = word
         if "MUSIC" not in headers or "EXERCISE" not in headers:
             continue
-        bp_layout = (bodypump_score or heavy_score) and any("SEQUENCE/EXERCISE" in word["text"].upper() for word in line)
+        bp_layout = bodypump_score or (heavy_score and any(
+            word["text"].upper() in {"SEQUENCE/EXERCISE", "SET"} for word in line))
         if not bp_layout and not any(h in headers for h in ("CTS", "REPS", "LEVEL")):
             continue
         def leading(key):
@@ -886,14 +938,24 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                 reps = (right + left) / 2
         floor = line[0]["top"] + 5
         # Captions and copyright at the bottom are outside the choreography table.
-        words = [w for w in words if floor < w["top"] < page.height * 0.92]
-        music_phrases = [] if bp_layout else phrase_column(words, music + 8, min(exercise, counts))
+        body_words = page.extract_words(x_tolerance=1) if bodypump_score and any(
+            word["text"].upper() == "SET" for word in line) and not any(word.get("ocr") for word in words) else words
+        words = [w for w in body_words if floor < w["top"] < page.height * 0.92]
         def source_time(text):
             if bp_layout and re.fullmatch(r"\d{1,2}\.[0-5]\d", text):
                 text = text.replace(".", ":")
             return parse_time(text)
-        marks = sorted((w["top"], source_time(w["text"])) for w in words
-                       if w["x0"] < music and source_time(w["text"]) is not None)
+        marks = positioned_score_times(words, music, source_time)
+        if (any(a[1] > b[1] for a, b in zip(marks, marks[1:])) and not any(w.get("ocr") for w in words)):
+            # The vector text can join a section label to the adjacent clock.
+            # Re-read the same row positions without adjusting the printed times.
+            tighter = [w for w in page.extract_words(x_tolerance=.45) if floor < w["top"] < page.height * .92]
+            alternative = positioned_score_times(tighter, music, source_time)
+            if (len(alternative) == len(marks)
+                    and all(abs(first[0] - second[0]) <= 3 for first, second in zip(marks, alternative))
+                    and all(a[1] <= b[1] for a, b in zip(alternative, alternative[1:]))):
+                words, marks = tighter, alternative
+        music_phrases = [] if bp_layout else phrase_column(words, music + 8, min(exercise, counts))
         blocks = (block_boundaries(page, words, marks, exercise, split_lanes=bodyattack_score or core_score)
                   if bp_layout or bodyattack_score or core_score else {})
         rows = []
@@ -985,7 +1047,7 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
             if weight_note:
                 rows[0]["coaching"] = weight_note
             return rows
-    return []
+    return legacy_set_rows(page, words, page_number, parse_time, row_lines)
 
 
 def pdf_recording_variant(variant):
@@ -1108,18 +1170,24 @@ def heading_matches_recording(heading, song):
 def choreography_headings(words, width, alignment, parsed, *, page_text=""):
     if heading := section_heading(words, width, alignment, parsed):
         text = " ".join(word["text"] for line in row_lines(words) for word in line)
-        if heading.variant == "standard" and (replacement := replacement_on_shared_score(page_text)):
-            return [heading, SectionHeading(heading.number, heading.segment, "alternative", "explicit",
+        bodypump = re.search(r"\bBODY\s*PUMP\s*(?:[™®]\s*)?(?:\d+|UNITED)\b", text, re.I)
+        if bodypump:
+            combined = normalized_function_title(heading.title) in {"triceps / biceps", "lunges / shoulders"}
+            if combined:
+                combination_variant = {"standard": "combo45", "combo45": "combo45",
+                                       "alternative": "combo45Alternative", "bonus": "combo45Bonus"}.get(heading.variant)
+                if combination_variant:
+                    heading = replace(heading, variant=combination_variant, variant_source="explicit")
+        if heading.variant in {"standard", "combo45"} and (replacement := replacement_on_shared_score(page_text)):
+            alternate = "combo45Alternative" if heading.variant == "combo45" else "alternative"
+            return [heading, SectionHeading(heading.number, heading.segment, alternate, "explicit",
                                             heading.title, replacement[1].strip())]
         if heading.variant == "standard" and (express := re.search(
                 rf"please\s+use\s+the\s+Express\s+0*{heading.number}\s+music\s+track\.\s+"
                 r"The\s+choreography\s+finishes\s+after\s+Block\s+(\d+)\b", page_text, re.I)):
             return [heading, SectionHeading(heading.number, heading.segment, "alternative", "explicit",
                                             heading.title, through_block=int(express[1]))]
-        if re.search(r"\bBODY\s*PUMP\s*(?:[™®]\s*)?(?:\d+|UNITED)\b", text, re.I):
-            combined = normalized_function_title(heading.title) in {"triceps / biceps", "lunges / shoulders"}
-            if combined and heading.variant_source in {"default", "structured"}:
-                heading = SectionHeading(heading.number, heading.segment, "combo45", "explicit", heading.title)
+        if bodypump:
             if (heading.variant in {"standard", "combo45"}
                     and re.search(rf"same choreography when teaching Track\s+0*{heading.number}\b", text, re.I)
                     and re.search(r"alternative song|replacement", text, re.I)):
@@ -1296,8 +1364,9 @@ def class_format_suggestions(path, pages=None):
     if path is None:
         return []
     import pdfplumber
-    from class_templates import (FormatLine, TOTAL_LINE, combine_equivalent_pages, format_columns,
-                                 format_header, join_heavy_either_or, join_wrapped_track_labels, line_text,
+    from class_templates import (FormatLine, TOTAL_LINE, bodypump_format_columns, combine_equivalent_pages, format_columns,
+                                 format_header, join_heavy_either_or, join_touching_fragments,
+                                 join_wrapped_track_labels, line_text,
                                  mark_heavy_omittable_slot, matches_printed_role,
                                  recheck_ocr_track_labels)
     from score_evidence import ScorePageReader
@@ -1442,10 +1511,12 @@ def class_format_suggestions(path, pages=None):
                 if match[2]:
                     slot.update(variantPreference="alternative", enforcesVariant=True,
                                 requiredDurationMinutes=current["minutes"])
-                elif edition := re.match(r"^\((\d{2})(?:\s*MIN)?\)\s*(.*)$", rest, re.I):
-                    slot["requiredDurationMinutes"] = int(edition[1])
-                    if edition[2]:
-                        slot["name"] = edition[2]
+                elif edition := re.match(r"^\((?:(BONUS)\s+)?(\d{2})(?:\s*MIN)?\)\s*(.*)$", rest, re.I):
+                    slot["requiredDurationMinutes"] = int(edition[2])
+                    if edition[1]:
+                        slot.update(variantPreference="alternative", enforcesVariant=True)
+                    if edition[3]:
+                        slot["name"] = edition[3]
                 current["slots"].append(slot)
             elif current is not None and (re.match(r"^TRACK\s*\(", line, re.I)
                                           or (raw.ocr_words and re.match(r"^TRACK\b", line, re.I))):
@@ -1498,6 +1569,7 @@ def class_format_suggestions(path, pages=None):
                 guesses.extend(find_numbered_structure(text, number))
             if not has_format:
                 continue
+            words = join_touching_fragments(words, row_lines)
             midpoint = (page.bbox[0] + page.bbox[2]) / 2
             if uses_ocr:
                 left, right = ("\n".join(map(line_text, row_lines(
@@ -1505,7 +1577,10 @@ def class_format_suggestions(path, pages=None):
             else:
                 left = page.crop((page.bbox[0], page.bbox[1], midpoint, page.bbox[3])).extract_text() or ""
                 right = page.crop((midpoint, page.bbox[1], page.bbox[2], page.bbox[3])).extract_text() or ""
-            columns = format_columns(words, page.width, row_lines, source_row)
+            if bodypump_footer(page, words) and re.search(r"\bEXPRESS\s+FORMATS\b", normalized, re.I):
+                columns = bodypump_format_columns(words, page.width, row_lines)
+            else:
+                columns = format_columns(words, page.width, row_lines, source_row)
             if columns:
                 if uses_ocr:
                     recheck_ocr_track_labels(columns, path, number, source_row)
@@ -1578,7 +1653,10 @@ def class_format_suggestions(path, pages=None):
         kind, option = template.pop("_kind"), template.pop("_option")
         suffix = chr(64 + counts[minutes]) if sum(t["minutes"] == minutes for t in guesses) > 1 else ""
         label = f"{minutes} 分钟"
-        if kind in {"STRENGTH", "FLEXIBILITY"}:
+        if kind in {"NEW FORMAT", "FUNCTIONAL FORMAT", "BONUS FORMAT"}:
+            label += f" {kind.split()[0].title()}"
+            suffix = ""
+        elif kind in {"STRENGTH", "FLEXIBILITY"}:
             label += f" {kind.title()}"
             suffix = ""
         elif any(slot.get("enforcesVariant") for slot in template["slots"]):
@@ -1594,7 +1672,7 @@ def class_format_suggestions(path, pages=None):
     return sorted([*guesses, *named], key=lambda item: item["page"])
 
 
-def inspect_section_functions(path, songs):
+def inspect_section_functions(path, songs, *, program=None):
     claimed = [song for song in songs if song.get("sectionFunction")]
     if not claimed:
         return []
@@ -1607,8 +1685,11 @@ def inspect_section_functions(path, songs):
             if not 1 <= index <= len(pdf.pages):
                 raise ValueError(f"The actual PDF does not contain section function page {index}.")
             page = pdf.pages[index - 1]
-            headings[index] = choreography_headings(reader.words(page, index), page.width, alignment, None,
-                                                   page_text=page.extract_text(x_tolerance=1) or "")
+            positioned = reader.words(page, index)
+            candidate = alignment.parse_cue_page_words(index, page.width, positioned) if program == "BP" else None
+            legacy = legacy_bodypump_page(page, positioned, index, alignment, candidate) if program == "BP" else None
+            headings[index] = ([legacy[0]] if legacy else choreography_headings(
+                positioned, page.width, alignment, candidate, page_text=page.extract_text(x_tolerance=1) or ""))
         return [check_section_function(song, heading_for_song(song, headings[song["sectionFunction"]["page"]]))
                 for song in claimed]
 
@@ -1642,9 +1723,58 @@ def printed_recording_heading(words, page, alignment):
             pdf_recording_variant(alignment.classify_pdf_variant(words, page.width)))
 
 
+def bodypump_set_heading(page, words):
+    """Read the large heading above a legacy SET table or card layout."""
+    opening = [word for word in words if word["top"] < page.height * .20]
+    for line in row_lines(opening, tolerance=9):
+        first = line[0]
+        if first["x0"] >= page.width * .20:
+            continue
+        number = re.fullmatch(r"0*(\d{1,2})\.?$", first["text"])
+        if not number or not 1 <= int(number[1]) <= 128:
+            continue
+        names = []
+        for word in line[1:]:
+            if word["x0"] - first["x1"] > max(18, first["bottom"] - first["top"]) or re.match(r"\d", word["text"]):
+                break
+            names.append(word["text"])
+            first = word
+        marker = names[0].rstrip(".") if names and names[0].rstrip(".") in {"ALT", "ALTERNATE", "BONUS"} else ""
+        title = " ".join(names[1:] if marker else names)
+        if not title or not title.isupper() or len(title) > 58:
+            continue
+        label = normalized_function_title(title)
+        edition = any(re.match(r"45[-–]MIN", word["text"], re.I) and word["top"] <= line[0]["top"] + 2
+                      for word in opening)
+        combo = edition or label in {"triceps / biceps", "lunges / shoulders"}
+        if marker == "BONUS":
+            variant = "combo45Bonus" if combo else "bonus"
+        elif marker:
+            variant = "combo45Alternative" if combo else "alternative"
+        else:
+            variant = "combo45" if combo else "standard"
+        source = "explicit" if marker or edition else "structured" if combo else "default"
+        return SectionHeading(int(number[1]), "", variant, source, title)
+    return None
+
+
+def legacy_bodypump_page(page, positioned, index, alignment, parsed):
+    if not any(word["text"].upper() == "SET" for word in positioned):
+        return None
+    set_grid = any({"SET", "MUSIC", "EXERCISE"} <= {word["text"].upper() for word in line}
+                   for line in row_lines(positioned))
+    if parsed is not None and not set_grid:
+        return None
+    if heading := bodypump_set_heading(page, positioned):
+        rows = read_page_rows(page, positioned, index, alignment.parse_timestamp)
+        if len(rows) >= 3:
+            return heading, rows
+    return None
+
+
 def has_continuation_clock(words, page, parse_time):
-    return sum(word["x0"] < page.width * .17 and word["top"] > 115 and
-               parse_time(word["text"]) is not None for word in words) >= 3
+    return len(positioned_score_times((word for word in words if word["top"] > 115),
+                                      page.width * .17, parse_time)) >= 3
 
 
 def _rows_on_pages(document, words, pages, parse_time):
@@ -1656,7 +1786,7 @@ def _rows_on_pages(document, words, pages, parse_time):
             raise ValueError(f"Invalid physical PDF page {number}")
         page, positioned = document.pages[number - 1], words[number]
         recording = printed_recording_heading(positioned, page, alignment)
-        header = next((line for line in row_lines(positioned)
+        header = next((line for line in row_lines(positioned, tolerance=5)
                        if {"MUSIC", "EXERCISE"} <= {name for word in line for name in header_labels(word["text"])}), None)
         if (header is None and prior_header and prior_page + 1 == number and recording
                 and recording == prior_recording and has_continuation_clock(positioned, page, parse_time)):
@@ -1667,16 +1797,20 @@ def _rows_on_pages(document, words, pages, parse_time):
     return rows
 
 
-def extract_cues(path, songs, ocr=False, *, page_numbers=None):
+def extract_cues(path, songs, ocr=False, *, page_numbers=None, program=None):
     """Use physical source pages. The older OCR flag remains compatible with automatic fallback."""
     import pdfplumber
     alignment = alignment_module()
     reader = ScorePageReader(path)
+    has_shared_score_candidate = any(song["variant"] in {"alternative", "combo45Alternative"} for song in songs)
     with pdfplumber.open(path) as pdf:
         words = {}
         found = []
         headings = {}
-        numbers = range(1, len(pdf.pages) + 1) if page_numbers is None else sorted(set(page_numbers))
+        pinned_pages = {number for song in songs for number in song.get("pdfPages", ())}
+        # A scan range narrows discovery. It cannot hide a course page already
+        # assigned to a specific recording.
+        numbers = range(1, len(pdf.pages) + 1) if page_numbers is None else sorted(set(page_numbers) | pinned_pages)
         for index in numbers:
             if type(index) is not int or not 1 <= index <= len(pdf.pages):
                 raise ValueError(f"Invalid physical PDF page {index}")
@@ -1684,12 +1818,18 @@ def extract_cues(path, songs, ocr=False, *, page_numbers=None):
             positioned = reader.words(page, index)
             words[index] = positioned
             parsed = alignment.parse_cue_page_words(index, page.width, positioned)
+            legacy = legacy_bodypump_page(page, positioned, index, alignment, parsed) if program == "BP" else None
+            if legacy:
+                heading, rows = legacy
+                parsed = alignment.CuePage(index, heading.number, heading.variant, tuple(row["time"] for row in rows),
+                                           variant_source=heading.variant_source)
             if parsed:
                 found.append(parsed)
-            page_text = page.extract_text(x_tolerance=1) or "" if any(
-                song["variant"] == "alternative" for song in songs) else ""
-            if page_headings := choreography_headings(positioned, page.width, alignment, parsed,
-                                                       page_text=page_text):
+            page_text = (page.extract_text(x_tolerance=1) or "") if has_shared_score_candidate else ""
+            if legacy:
+                headings[index] = [legacy[0]]
+            elif page_headings := choreography_headings(positioned, page.width, alignment, parsed,
+                                                         page_text=page_text):
                 headings[index] = page_headings
         timelines, warnings = alignment._build_pdf_timelines(found)
         parsed_pages = {page.page_number: page for page in found}
@@ -1698,10 +1838,11 @@ def extract_cues(path, songs, ocr=False, *, page_numbers=None):
         for song in songs:
             recording = recording_identity(song)
             candidates = _source_timelines(song, timelines, parsed_pages)
-            if not candidates and recording[2] == "alternative":
+            if not candidates and recording[2] in {"alternative", "combo45Alternative"}:
                 shared = {page: heading for page, items in headings.items() for heading in items
                           if (heading.replacement or heading.through_block) and heading_matches_recording(heading, song)}
-                candidates = [timeline for timeline in timelines if timeline.variant == "standard"
+                primary = "combo45" if recording[2] == "combo45Alternative" else "standard"
+                candidates = [timeline for timeline in timelines if pdf_recording_variant(timeline.variant) == primary
                               and set(shared).intersection(timeline.pages)]
             else:
                 shared = {}

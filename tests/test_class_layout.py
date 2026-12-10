@@ -126,6 +126,78 @@ class ClassLayoutTests(unittest.TestCase):
             self.assertEqual(check_class_template_sources(score, [{**template, "page": 2}],
                                                           include_omissions=True), [])
 
+    def test_bp_express_formats_read_independent_header_bands(self):
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "bp-formats.pdf"
+            write_pdf(score, [[
+                (100, "EXPRESS FORMATS", 300),
+                (135, "30-MINUTE FORMAT", 300), (135, "45-MINUTE FORMAT", 426),
+                (153, "Track 01 Warm-up", 300), (153, "Track 01 Warm-up", 435),
+                (171, "Track 09 Core", 300), (171, "Track 07 Lunges", 435),
+                (189, "Total Time 24:00", 300), (189, "Track 08 Shoulders", 435),
+                (207, "Total Time 39:05", 435),
+                (242, "NEW 45-MINUTE FORMAT", 300),
+                (260, "Track 01 Warm-up", 300),
+                (278, "Track 05 Triceps/Biceps", 300), (291, "(45)", 300),
+                (309, "Track 07 (45) Lunges/Shoulders", 300),
+                (327, "Total Time 40:03", 300),
+                (361, "FUNCTIONAL 45-MINUTE FORMAT", 300),
+                (379, "Track 01 Warm-up", 300),
+                (397, "Track 09 (Bonus 45) Functional Training", 300),
+                (415, "Total Time 39:49", 300),
+                (950, "BODYPUMP 122", 30),
+            ]])
+            templates = class_format_suggestions(score)
+            self.assertEqual(list(map(section_order, templates)), [
+                [["T1"], ["T9"]], [["T1"], ["T7"], ["T8"]], [["T1"], ["T5"], ["T7"]], [["T1"], ["T9"]],
+            ])
+            self.assertEqual([slot.get("requiredDurationMinutes") for slot in templates[2]["slots"]],
+                             [None, 45, 45])
+            self.assertEqual(templates[3]["slots"][1]["requiredDurationMinutes"], 45)
+            self.assertEqual(check_class_template_sources(score, templates, include_omissions=True), [])
+
+    def test_source_limited_format_only_omits_a_verified_unfillable_table(self):
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "bp-formats.pdf"
+            write_pdf(score, [[
+                (100, "EXPRESS FORMATS"),
+                (138, "30-MINUTE FORMAT"), (157, "Track 01 Warm-up"), (174, "Track 09 Core"),
+                (190, "Total Time 25:00"),
+                (236, "NEW 45-MINUTE FORMAT"), (255, "Track 01 Warm-up"),
+                (272, "Track 05 (45) Triceps/Biceps"), (289, "Total Time 40:00"),
+                (950, "BODYPUMP 103"),
+            ]])
+            short, long = class_format_suggestions(score)
+            music = [{"section": f"T{number}", "variant": "standard"} for number in (1, 5, 9)]
+            self.assertTrue(check_class_template_sources(score, [short], include_omissions=True))
+            notices = []
+            self.assertEqual(check_class_template_sources(score, [short], include_omissions=True,
+                source_limited_songs=music, source_limitations=notices), [])
+            self.assertIn("T5（45 分钟版）", notices[0])
+            music.append({"section": "T5", "variant": "combo45", "classDurationMinutes": 45})
+            self.assertTrue(check_class_template_sources(score, [short], include_omissions=True,
+                                                        source_limited_songs=music))
+            self.assertEqual(check_class_template_sources(score, [short, long], include_omissions=True,
+                                                          source_limited_songs=music), [])
+
+    def test_numbered_course_position_can_be_mapped_to_a_verified_recording_role(self):
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "bp-formats.pdf"
+            write_pdf(score, [[
+                (100, "EXPRESS FORMATS"),
+                (138, "45-MINUTE FORMAT"), (157, "Track 01 Warm-up"), (174, "Track 05 Lunges"),
+                (190, "Total Time 40:00"), (950, "BODYPUMP 105"),
+            ]])
+            original, = class_format_suggestions(score)
+            template = {**original, "slots": [original["slots"][0],
+                {**original["slots"][1], "sectionNumbers": [7], "printedSectionNumber": 5}]}
+            approved = [{"section": "T7", "variant": "standard", "sectionFunction": {"name": "LUNGES"}}]
+            validate_class_templates([template], {"pageCount": 1})
+            self.assertEqual(check_class_template_sources(score, [template], songs=approved), [])
+            for variant in (None, [{**approved[0], "sectionFunction": {"name": "SHOULDERS"}}]):
+                with self.assertRaisesRegex(ValueError, "原谱"):
+                    check_class_template_sources(score, [template], songs=variant)
+
     def test_unnumbered_role_must_match_an_independent_numbered_source(self):
         with tempfile.TemporaryDirectory() as directory:
             score = Path(directory) / "source-role.pdf"

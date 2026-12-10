@@ -279,12 +279,16 @@ def _classify_pdf_variant_with_source(
         ),
     )
     marker_words = {_word_text(word).upper() for word in heading_words}
+    if any(marker.startswith("45-MIN") for marker in marker_words):
+        if "BONUS" in marker_words:
+            return "combo45Bonus", "explicit"
+        if marker_words & {"ALT", "ALTERNATE"}:
+            return "combo45Alternative", "explicit"
+        return "45-minute", "explicit"
     if "BONUS" in marker_words:
         return "bonus", "explicit"
     if marker_words & {"ALT", "ALTERNATE"}:
         return "alternate", "explicit"
-    if any(marker.startswith("45-MIN") for marker in marker_words):
-        return "45-minute", "explicit"
     # Express is a separate edit. The class table provides its nominal duration.
     if marker_words & {"EXP", "EXP.", "EXPRESS"}:
         return "express", "explicit"
