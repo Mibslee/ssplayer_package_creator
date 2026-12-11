@@ -104,12 +104,12 @@ Windows PowerShell 可用 `py -3 -m venv .venv`，后两条命令的 Python 路�
 ```text
 BP/
   套路资源包/
-    BP_129_1.ssroutine
+    BP_129_261210a.ssroutine
     …
   BP.ssfingerprints.json
 ```
 
-指纹逐份记录待签资源包和质检九宫格的校验值。增补或换版时，先在临时位置准备完整的交付集合，核对套路编号、修订和哈希。把待签包和对应的一份项目指纹提交给作者审核。可单独运行 `qa_preview.py`，在本地保留质检图和报告。
+指纹逐份记录待签资源包和质检九宫格的校验值。核对成品主干和指纹的 `displayFilename` 符合[日期版次规则](quality-check.md#输入与命名)。增补或换版时，先在临时位置准备完整的交付集合，核对套路编号、修订和哈希。把待签包和对应的一份项目指纹提交给作者审核。可单独运行 `qa_preview.py`，在本地保留质检图和报告。
 
 
 用 `finish` 处理一套或多套已核对的方案。进度会显示音乐、视频和质检阶段；完成后可以看到各阶段耗时。已有成品可从本机工作区选出并直接提交。
@@ -118,11 +118,11 @@ BP/
 
 让智能体直接显示 `finish` 的标准错误进度，或写入日志后按需查看。长视频会报告编码百分比。已完成的资源包使用 `submit` 接续，省去重新编码。生成正式批次时，`finish` 已包含 `submit` 和九宫格质检。
 
-    python scripts/ssroutine.py submit "/本机工作区/成品/TONE_26_1.ssroutine" "/本机工作区/成品/CORE_63_3.ssroutine" --workspace "/当前项目工作目录"
+    python scripts/ssroutine.py submit "/本机工作区/成品/TONE_26_261210a.ssroutine" "/本机工作区/成品/CORE_63_261211b.ssroutine" --workspace "/当前项目工作目录"
 
 多套制作时加 `--keep-going`。工具先核对所有方案，再逐套构建和质检。仍有阻塞时会给出 `partial` 汇总，指纹只包含通过质检的包。全部阻塞时不生成批次。下一次可合并已完成的成品和新修好的方案，重复传 `--include-package` 加入已有包，并使用新的批次 ID。已有批次和指纹保留。
 
-    python scripts/ssroutine.py finish review-fixed.json --include-package "/先前成品/TONE_26_1.ssroutine" --workspace "/当前项目工作目录" --batch-id TONE-combined-2 --keep-going
+    python scripts/ssroutine.py finish review-fixed.json --include-package "/先前成品/TONE_26_261210a.ssroutine" --workspace "/当前项目工作目录" --batch-id TONE-combined-2 --keep-going
 
 多个成品已逐一看过抽样帧时，可为 `finish` 或 `submit` 提供 `--subtitle-observations captions.json`。JSON 的键是规范包名，每项提供该包完整 SHA-256 和 `status`（`present` 或 `absent`）。哈希可从 `verify` 的输出读取。只有匹配同一份成品的记录可以通过该项确认，未填写的包继续自动抽查。
 
@@ -182,7 +182,7 @@ BP/
 
 无需 Pro 即可在本机执行。正式批次质检使用包内署名。单独预览可用 `--credit` 临时标注。若已知准确的制作时间，用 `--made-at` 给出 ISO 8601 时间，省略时显示质检生成时间。可用 `--font` 指定本机带中文的字体。
 
-    python scripts/qa_preview.py "/成品/TONE_26_1.ssroutine" --output-dir "/成品" --strict
+    python scripts/qa_preview.py "/成品/TONE_26_261210a.ssroutine" --output-dir "/成品" --strict
 
 输出一个同名 `.qa` 目录，包含九张单图、`3x3-overview.png` 和 `report.html`。左上首图 `01-identity.png` 汇总套路、封面、发行时间、包版本、署名、总包大小、视频实测参数、音乐与原谱。视频有独立字幕轨时显示轨数，压进画面的字幕需看片确认。其余八图覆盖素材完整性、曲目及小节功能、视频画面、对位实测、动作时间线、原谱打开页、响度和课型识别。可视报告把复核项放在前面，每首歌可以展开看具体结果。`qa.json` 是工具间交换用的数据。
 

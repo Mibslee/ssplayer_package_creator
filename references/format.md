@@ -1,6 +1,6 @@
 # SSplayer portable routine v1
 
-The file name is PROJECT_ROUTINE_REVISION.ssroutine. PROJECT uses 2–16 ASCII uppercase letters/digits and starts with a letter. ROUTINE is a positive number or a short uppercase release code with optional internal hyphens. REVISION is a positive integer. The manifest is the identity and may survive a Files rename.
+New delivery filenames use `PROJECT_ROUTINE_YYMMDDx.ssroutine`, with the manifest's exact `revisionLabel` in the last segment. Legacy packages can have a numeric filename. PROJECT uses 2–16 ASCII uppercase letters or digits and starts with a letter. ROUTINE is a positive number or a short uppercase release code with optional internal hyphens. The manifest carries the identity when the external file is renamed.
 
 ## Container
 
@@ -12,7 +12,7 @@ Manifest length is at most 4 MiB. The total file is at most 12 GiB. Each asset d
 | --- | --- |
 | schemaVersion | Integer 1 |
 | program, routine, revision | Package identity |
-| revisionLabel | Optional dated edition, for example `261203a`. The numeric revision still determines updates and signing. |
+| revisionLabel | Build date and lowercase edition letters, for example `261210a`. Required for new deliveries. Older manifests may omit it. The numeric `revision` still determines updates. |
 | music[].scoreClock | Verified mapping from printed seconds to this particular recording. Package cue times are already in playback seconds. |
 | music[].cues[].musicPhraseCounts | Ordered printed music phrases, for example `["4x8","4x8"]`. The compatible music text ends with the same values on a separate line. |
 | projectName, routineName | Optional display names confirmed by the creator. New custom projects and routines use them when available. |
@@ -59,18 +59,18 @@ The private plan and review files are local editing inputs. `plan.music` items u
 
 After reviewing cover and sources, run `ssroutine.py finish` with one or more reviewed plans. Use `ssroutine.py submit` to verify and group packages that already exist. Pass `--workspace` for the current project or `--output-dir` for an explicitly selected destination. Both produce the following layout.
 
-    SSplayer-20261124-xxxxxxxx/
+    SSplayer-20261210-xxxxxxxx/
       套路资源包/
-        CORE_63_2.ssroutine
-      SSplayer-20261124-xxxxxxxx.ssfingerprints.json
+        CORE_63_261210a.ssroutine
+      SSplayer-20261210-xxxxxxxx.ssfingerprints.json
 
-The batch fingerprint records the package's name, release identity, revision, byte size, complete file SHA-256, manifest SHA-256, and overview image SHA-256. After any media or metadata change, regenerate the fingerprints and review the exact new bytes. Send the unsigned packages and corresponding fingerprint file to the publisher for review. Use the local preview command to keep any visual QA separately.
+The batch fingerprint records the delivery name in `displayFilename` and keeps a numeric `filename` identifier for compatibility. It also records the release identity, revision, byte size, complete file SHA-256, manifest SHA-256, and overview image SHA-256. After any media or metadata change, regenerate the fingerprints and review the exact new bytes. Send the unsigned packages and corresponding fingerprint file to the publisher for review. Use the local preview command to keep any visual QA separately.
 
 ## Correcting an already shared package
 
-    python3 scripts/ssroutine.py manifest CORE_63_1.ssroutine --output review-manifest.json
-    python3 scripts/ssroutine.py revise CORE_63_1.ssroutine review-manifest.json --output-dir "/local-work/revised"
-    python3 scripts/ssroutine.py submit "/local-work/revised/CORE_63_2.ssroutine" --workspace "/current-project"
+    python3 scripts/ssroutine.py manifest CORE_63_261210a.ssroutine --output review-manifest.json
+    python3 scripts/ssroutine.py revise CORE_63_261210a.ssroutine review-manifest.json --revision 261211b --output-dir "/local-work/revised"
+    python3 scripts/ssroutine.py submit "/local-work/revised/CORE_63_261211b.ssroutine" --workspace "/current-project"
 
 Between the first two commands, correct the timelines, positions or metadata in `review-manifest.json` against the source. An ordinary revision reuses the original audio, video and PDF byte for byte. Use an explicitly approved `--cover /path/to/artwork.jpg` to change the cover, or `--without-cover` if the creator chooses to omit it.
 
