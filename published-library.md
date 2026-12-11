@@ -60,7 +60,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
-| BP 101 | R4 | `BP/BP_101_4.ssroutinesigned` |
+| BP 101 | R4 | `BP/BP_101_261211d.ssroutinesigned` |
 | BP 102 | R3 | `BP/BP_102_3.ssroutinesigned` |
 | BP 103 | R2 | `BP/BP_103_2.ssroutinesigned` |
 | BP 104 | R4 | `BP/BP_104_261211d.ssroutinesigned` |
