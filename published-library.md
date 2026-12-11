@@ -19,8 +19,8 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | [RPM](#rpm) | 6 |
 | [SPRINT](#sprint) | 3 |
 | [LKZY · 肌肉塑造](#肌肉塑造) | 1 |
-| [SMZY · 活力蹦床](#活力蹦床) | 1 |
-| **合计** | **97** |
+| [SMZY · 活力蹦床](#活力蹦床) | 10 |
+| **合计** | **106** |
 
 ## BA
 
@@ -183,6 +183,15 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
+| 活力蹦床 14 | 261211a | `SMZY/活力蹦床/SM_14_261211a.ssroutinesigned` |
+| 活力蹦床 15 | 261211a | `SMZY/活力蹦床/SM_15_261211a.ssroutinesigned` |
+| 活力蹦床 16 | 261211a | `SMZY/活力蹦床/SM_16_261211a.ssroutinesigned` |
+| 活力蹦床 17 | 261211a | `SMZY/活力蹦床/SM_17_261211a.ssroutinesigned` |
+| 活力蹦床 18 | 261211a | `SMZY/活力蹦床/SM_18_261211a.ssroutinesigned` |
+| 活力蹦床 19 | 261211a | `SMZY/活力蹦床/SM_19_261211a.ssroutinesigned` |
+| 活力蹦床 20 | 261211a | `SMZY/活力蹦床/SM_20_261211a.ssroutinesigned` |
+| 活力蹦床 21 | 261211a | `SMZY/活力蹦床/SM_21_261211a.ssroutinesigned` |
+| 活力蹦床 22 | 261211a | `SMZY/活力蹦床/SM_22_261211a.ssroutinesigned` |
 | 活力蹦床 24 | 261211d | `SMZY/活力蹦床/SM_24_261211d.ssroutinesigned` |
 
-请使用支持此资源包的 SSplayer 版本体验视频随播、原谱分段卡片、节拍和次数分栏，并在动作行中查看原谱符号。
+请使用支持相应资源包的 SSplayer 版本。已校准的教学片段可随播定位，动作分段、拍数、次数与符号按随包原谱显示。
