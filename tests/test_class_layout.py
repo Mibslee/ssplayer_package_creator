@@ -18,6 +18,79 @@ def section_order(template):
 
 
 class ClassLayoutTests(unittest.TestCase):
+    def test_numbered_song_roster_uses_aligned_roles_and_the_printed_music_total(self):
+        rows = [
+            (100, "No.", 35), (100, "Section", 100), (100, "Duration", 240), (100, "Song", 335),
+            (130, "1", 35), (130, "Warm Up", 100), (130, "04:15", 240), (130, "Morning Sky", 335),
+            (157, "2", 35), (157, "Pulse", 100), (157, "04:45", 240), (157, "Another Day", 335),
+            (184, "3", 35), (184, "Cool Down", 100), (184, "04:35", 240), (184, "After Midnight", 335),
+            (220, "Total Time", 35), (220, "13:35", 240),
+            (263, "4", 35), (263, "Alternate", 100), (263, "04:40", 240), (263, "Blue River", 335),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "roster.pdf"
+            write_pdf(score, [rows])
+            template, = class_format_suggestions(score)
+            self.assertEqual(template["minutes"], 14)
+            self.assertEqual(section_order(template), [["T1"], ["T2"], ["T3"]])
+            self.assertEqual([slot["name"] for slot in template["slots"]], ["Warm Up", "Pulse", "Cool Down"])
+            self.assertEqual(check_class_template_sources(score, [template], include_omissions=True), [])
+            write_pdf(score, [[(y, "14" if text == "13:35" else text, x) for y, text, x in rows]])
+            self.assertEqual(class_format_suggestions(score)[0]["minutes"], 14)
+            write_pdf(score, [[(75, "15-MINUTE FORMAT", 35), *rows]])
+            labelled, = class_format_suggestions(score)
+            self.assertEqual(labelled["minutes"], 15)
+            self.assertEqual(section_order(labelled), [["T1"], ["T2"], ["T3"]])
+
+    def test_outlined_roster_uses_decodable_numbers_and_does_not_guess_glyphs(self):
+        import pdfplumber
+
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "outlined.pdf"
+            write_pdf(score, [[
+                (100, "No.", 35), (100, "Role", 100), (100, "Duration", 240), (100, "Song", 335),
+                (130, "1", 35), (130, "Warmup", 100), (130, "04:15", 240), (130, "Title", 335),
+                (157, "2", 35), (157, "Pulse", 100), (157, "04:45", 240), (157, "Morning", 335),
+                (184, "3", 35), (184, "Rest", 100), (184, "04:35", 240), (184, "Night", 335),
+                (220, "Total", 35), (220, "Music", 100), (220, "13:35", 240),
+            ]])
+            replacements = {"No.": "(cid:1)", "Role": "(cid:2)", "Duration": "(cid:3)", "Song": "(cid:4)",
+                            "Warmup": "(cid:5)", "Pulse": "Pulse\x00One", "Music": "(cid:6)"}
+            with pdfplumber.open(score) as document:
+                words = [{**word, "text": replacements.get(word["text"], word["text"])}
+                         for word in document.pages[0].extract_words()]
+            with patch("score_evidence.ScorePageReader.words", return_value=words):
+                template, = class_format_suggestions(score)
+            self.assertEqual(template["minutes"], 14)
+            self.assertEqual(section_order(template), [["T1"], ["T2"], ["T3"]])
+            self.assertNotIn("name", template["slots"][0])
+            self.assertEqual(template["slots"][1]["name"], "Pulse One")
+
+    def test_numbered_music_notes_do_not_become_a_class_without_matching_table_evidence(self):
+        rows = [
+            (77, "Tutorial rehearsal notes", 35),
+            (100, "No.", 35), (100, "Scene", 100), (100, "Offset", 240), (100, "Lyric", 335),
+            (130, "1", 35), (130, "Warm Up", 100), (130, "04:15", 240), (130, "Morning Sky", 335),
+            (157, "2", 35), (157, "Pulse", 100), (157, "04:45", 240), (157, "Another Day", 335),
+            (184, "3", 35), (184, "Cool Down", 100), (184, "04:35", 240), (184, "After Midnight", 335),
+            (220, "Total Time", 35), (220, "13:35", 240),
+        ]
+        headings = {"Scene": "Section", "Offset": "Duration", "Lyric": "Song"}
+        roster = [(y, headings.get(text, text), x) for y, text, x in rows]
+        variants = {
+            "tutorial columns": rows,
+            "misplaced clock": [(y, text, 278 if text == "04:45" else x) for y, text, x in roster],
+            "discontinuous positions": [(y, "4" if text == "3" else text, x) for y, text, x in roster],
+            "wrong total": [(y, "16:35" if text == "13:35" else text, x) for y, text, x in roster],
+            "competing totals": roster + [(247, "Total Time", 35), (247, "13:36", 240)],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "notes.pdf"
+            for reason, lines in variants.items():
+                with self.subTest(reason=reason):
+                    write_pdf(score, [lines])
+                    self.assertEqual(class_format_suggestions(score), [])
+
     def test_selection_note_uses_its_printed_format_page(self):
         template = {"key": "express-a", "name": "Express A", "minutes": 30, "page": 2,
                     "slots": [{"sectionNumbers": [1]}],

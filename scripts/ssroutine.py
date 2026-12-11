@@ -44,7 +44,7 @@ from score_clock import lead_in_review, recording_rows, validate_clock, verify_r
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.8.9"
+VERSION = "1.8.11"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -1189,21 +1189,40 @@ def cycling_layout(value):
     return declared
 
 
+def has_declared_chapter_clock(chapter):
+    return chapter.get("clockAnchors") is not None or chapter.get("partialClockAnchors") is not None
+
+
 def validate_chapter_clock(chapter, duration):
-    anchors = chapter.get("clockAnchors")
+    full = chapter.get("clockAnchors")
+    partial = chapter.get("partialClockAnchors")
+    require(full is None or partial is None, "A chapter cannot declare both full and partial clock anchors")
+    anchors = full if full is not None else partial
     if anchors is None:
         return
-    require(chapter["evidence"] == "visuallyConfirmed" and isinstance(anchors, list)
+    require(chapter.get("evidence") == "visuallyConfirmed" and isinstance(anchors, list)
             and 2 <= len(anchors) <= 64, "Calibrated chapter needs 2–64 reviewed clock anchors")
+    start, end = chapter.get("start"), chapter.get("end")
+    require(all(type(bound) is int or (type(bound) is float and math.isfinite(bound))
+                for bound in (start, end)) and 0 <= start < end, "Invalid calibrated chapter bounds")
     for anchor in anchors:
         require(isinstance(anchor, dict) and set(anchor) == {"trackTime", "videoTime"}
-                and all(type(second) in (float, int) and math.isfinite(second) for second in anchor.values()),
+                and all(type(second) is int or (type(second) is float and math.isfinite(second))
+                        for second in anchor.values()),
                 "Invalid chapter clock anchor")
-    require(anchors[0] == {"trackTime": 0, "videoTime": chapter["start"]}
-            and anchors[-1] == {"trackTime": duration, "videoTime": chapter["end"]}
-            and all(left["trackTime"] < right["trackTime"] and left["videoTime"] < right["videoTime"]
-                    for left, right in zip(anchors, anchors[1:])),
-            "Chapter clock must span both recordings with strictly increasing anchors")
+    require(all(left["trackTime"] < right["trackTime"] and left["videoTime"] < right["videoTime"]
+                for left, right in zip(anchors, anchors[1:])),
+            "Chapter clock anchors must strictly increase on both recordings")
+    first, last = anchors[0], anchors[-1]
+    if partial is not None:
+        require(0 <= first["trackTime"] < last["trackTime"] <= duration
+                and (first["trackTime"] > 0 or last["trackTime"] < duration)
+                and start <= first["videoTime"] < last["videoTime"] <= end,
+                "Partial chapter clock must cover a proper interval of the recording inside the video chapter")
+    else:
+        require(first == {"trackTime": 0, "videoTime": start}
+                and last == {"trackTime": duration, "videoTime": end},
+                "Chapter clock must span both recordings")
 
 
 def validate_manifest(value):
@@ -1406,11 +1425,14 @@ def verify_source_chapter_limits(path, songs, video):
 
 def chapter_preflight(songs, paths, video, video_duration):
     matches = [(song, path) for song, path in zip(songs, paths, strict=True)
-               if (song.get("chapter") or {}).get("evidence") == "audioMatched"
-               or has_visual_action_chapter(song)]
+               if (chapter := song.get("chapter")) and (
+                   chapter.get("evidence") == "audioMatched" or has_declared_chapter_clock(chapter)
+                   or has_visual_action_chapter(song))]
     if not matches:
         return []
-    alignment = alignment_module()
+    alignment = (alignment_module()
+                 if any(not has_declared_chapter_clock(song["chapter"]) for song, _ in matches)
+                 else None)
 
     def inspect(item):
         song, path = item
@@ -1419,6 +1441,9 @@ def chapter_preflight(songs, paths, video, video_duration):
         start, end = chapter["start"], chapter["end"]
         if not 0 <= start < end <= video_duration + 0.05:
             return f"{label} · 音画章节超出视频时长。"
+        if has_declared_chapter_clock(chapter):
+            validate_chapter_clock(chapter, song["duration"])
+            return None
         if has_visual_action_chapter(song):
             if recheck_visual_action_clock(song, path, video, alignment):
                 return f"{label} · 已复测到同钟，包仍只有章节定位。核对边界并补录音频校准后再制作。"
@@ -1465,12 +1490,14 @@ def reviewed_song(song, findings, pdf, video, *, reference_rows=None, program=No
         require(video and 0 <= chapter["start"] < chapter["end"] <= video["duration"] + 0.05
                 and chapter["evidence"] in {"audioMatched", "visuallyConfirmed", "approximate"},
                 f"{row['section']} · 音画章节超出视频时长或未经核实。")
+        for key in ("clockAnchors", "partialClockAnchors"):
+            if (anchors := chapter.get(key)) is not None:
+                row["chapter"][key] = anchors
+        validate_chapter_clock(row["chapter"], row["duration"])
         if chapter["evidence"] == "audioMatched":
             row["chapter"]["end"] = round(chapter["start"] + row["duration"], 6)
-        elif (anchors := chapter.get("clockAnchors")) is not None:
-            row["chapter"]["clockAnchors"] = anchors
-            validate_chapter_clock(row["chapter"], row["duration"])
-        elif confirmed_visual_clock(chapter, findings.get("visualClockSightings"), row["duration"]):
+        elif ("clockAnchors" not in row["chapter"] and "partialClockAnchors" not in row["chapter"]
+                and confirmed_visual_clock(chapter, findings.get("visualClockSightings"), row["duration"])):
             row["visualClockSightings"] = findings["visualClockSightings"]
     if audio_only_score_variant(song, findings):
         row["sourceVariantWithoutVideo"] = True
@@ -1674,6 +1701,8 @@ def package(args, *, review=None, content=None):
                 row["cues"] = [cycling_compatible_cue(cue, sprint=layout == "load-tempo") for cue in row["cues"]]
             if (chapter := row.get("chapter")) and chapter["evidence"] == "audioMatched":
                 row["chapter"] = {**chapter, "end": round(chapter["start"] + duration, 6)}
+            elif chapter:
+                validate_chapter_clock(chapter, row["duration"])
             validate_cues(row, content.source_pdf)
             return path, row, levels
 
@@ -2061,7 +2090,14 @@ def review_problems(review, *, source_limited=False):
         supplement = record.get("supplementary") is True or source_limit.get("reason") == "supplementaryOutro"
         chapter = record.get("chapter") or {}
         chapter_review = {**record, "cues": (record.get("cues") or {}).get("rows")}
+        declared_clock = has_declared_chapter_clock(chapter)
+        if video and chapter.get("approved") is True and declared_clock:
+            try:
+                validate_chapter_clock(chapter, record["duration"])
+            except ValueError as error:
+                problems.append(f"{section} · {error}")
         video_clock = chapter.get("approved") is True and (chapter.get("evidence") == "audioMatched"
+            or declared_clock
             or confirmed_visual_clock(chapter, record.get("visualClockSightings"), record["duration"])
             or (plan["program"] == MUSCLE_GROWTH and valid_muscle_growth_chapter(chapter_review, video)))
         if video and not supplement and not source_limit and not audio_only_score_variant(song, record) and not video_clock:
@@ -2119,7 +2155,8 @@ def check_review(args):
             cues = record.get("cues") or {}
             candidate = {**song, "duration": record["duration"], "chapter": chapter,
                          "cues": cues.get("rows") if cues.get("approved") is True else None}
-            if chapter.get("evidence") == "audioMatched" or has_visual_action_chapter(candidate):
+            if (chapter.get("evidence") == "audioMatched" or has_declared_chapter_clock(chapter)
+                    or has_visual_action_chapter(candidate)):
                 paths.append(same_source(song["file"], record["source"]))
                 songs.append(candidate)
         blockers.extend(chapter_preflight(songs, paths, video, review["video"]["duration"]))

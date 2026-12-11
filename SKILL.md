@@ -3,12 +3,14 @@ name: ssplayer-package-creator
 description: "Create, repair, or verify local SSplayer routine packages from music, video, choreography PDFs and cover art. Interpret the score, bind recordings to cues and class formats, and prepare a checked contribution for the publisher."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.8.9"
+  version: "1.8.11"
 ---
 
 # SSplayer package creator
 
 Use the source material to decide what a coach should hear, see, and select in SSplayer. The model owns that interpretation. The scripts extract candidates and verify the selected files, times, pages, playable formats, and package bytes.
+
+Use the shared package fields for course differences. Keep identity, source references and clock bounds exact. Choose how to read a page, match a recording or interpret a graph from the evidence in that edition. For an unfamiliar batch, take one representative routine through review and, when available, App playback before repeating the approach. Recheck any edition that changes layout or material.
 
 ## Establish the batch
 
@@ -26,9 +28,16 @@ For 乐刻自研「肌肉塑造」, use `LKMG` after checking the printed MUSCLE
 
 For course-format choices (Express A/B, A/B/C/D, or named alternatives), compare the actual slots on the format page for this release and duration. Verify explicit section codes, alternatives, consecutive sections and edition requirements. Use the printed name, including Express. Where the score explicitly explains the purpose of an option, store its short verbatim wording in `classTemplates[].selectionNote.source` and optionally a faithful Chinese rendering in `zhHans`. The declared template page is the evidence. Review the association with the correct column or row before sealing. When the score only lists tracks, omit the note; compatible players compare the stored slots. Never infer difficulty or audience from a letter. Older packages remain valid.
 
+## Declare the course in the package
+
+- Use the shared package fields for a new course. Write the verified course name and appearance, recording identities and alternatives, source pages, original exercise text, section functions, and class-format slot order. Place course-specific interpretation in the reviewed package so the same player can open another edition or program with the same rules.
+- Define each recording's presentation with its own `timelineLayout`, timed `block` openings and optional printed `blockTitle`. Put printed phrases, movement counts and repetitions into `musicPhraseCounts`, `actionRows`/`counts` and `repetitions` according to their source columns. Preserve the original notation. Leave uncertain fields absent and verify the default display.
+- Describe each teaching recording independently. Keep music cues on the independent recording's clock. Use `clockAnchors` for a fully verified correspondence, `partialClockAnchors` for a verified continuous interval, or a reviewed chapter for navigation only. Compare the action in the picture when the same song plays under an introduction, a phrase repeats, or a demonstration changes the timing. Keep unsupported intervals available on the music clock. See [chapter and clock declarations](references/video-clock.md#播放验收).
+- If the course needs a capability outside the documented schema, describe the missing behavior and keep the useful package fields. Propose a shared reader only when the requirement cannot be expressed in the existing format. Keep prior packages usable and check a different course against any new reader behavior.
+
 ## Interpret the score and the recordings
 
-Start with the original page and its recording. Use `inspect-score` for page images and positioned text when the layout matters. If OCR or extraction loses a column, a continuation or a variant, correct the affected draft from the original. A focused extraction or transcription is enough for an unusual page.
+Start with the original page and its recording. Use `inspect-score` for page images and positioned text when the layout matters. If OCR or extraction loses a column, a continuation or a variant, correct the affected draft from the original. For slide decks or damaged text layers, verify the exported physical pages and affected tables against the source before binding cues to them. See [reviewing unfamiliar scores](references/quality-check.md#模型如何复核原谱).
 
 - **Identify the recording.** A printed A/B can be a playable recording, a course choice or a movement sequence. Check the music list, song, duration, and score relationship. A source may explicitly assign one choreography to a named substitute or a portion of it to a short edit. Verify that edit's own clock. Keep the PDF opening page distinct from the pages used for cues.
 - **Read the page like a coach.** Identify the role of each column and number before turning it into data. Absolute starts, elapsed durations, counts, repeats, and simultaneous exercises have different meanings. Use the visible group boundaries and continuation pages. Expand supported repeated sequences, preserving direction, counts, cues, and color. Keep an unclocked group together at its known start. Write individual action-to-count links only where the layout supports them. Use the common package fields for unfamiliar courses. Add the printed `blockTitle` to a verified opening row and use the reviewed recording's `timelineLayout` when coaches need a continuous list or block cards. Omit uncertain declarations. For RPM and SPRINT, preserve cycling instructions in English, declare the cycling columns, and check the aligned values in the phone and HTML previews. See [package fields](references/format.md#music-and-analysis) and [RPM guidance](references/quality-check.md#rpm-阻力踏频与-pi-色带).
@@ -42,7 +51,7 @@ When the MUSIC column has an aligned phrase-length column, keep its ordered valu
 
 ## Verify, build and deliver
 
-- Run `check-review` before encoding and use its actual exit status. Use `--measure-video` for fresh alignment measurements, including visually confirmed chapters with timed actions. When available, import the signed package in SSplayer. Play across action boundaries and verify the highlighted row advances, then check manual action seeks. Switch from playing video to music and verify the independent song starts and advances. Record the observed checks in [playback acceptance](references/video-clock.md#播放验收). Record genuine source limits separately from contradictory recording, action, and class evidence. Continue independent routines while a specific one needs work.
+- Run `check-review` before encoding and use its actual exit status. Use `--measure-video` to refresh applicable audio measurements. For reviewed anchors, keep evidence for the matching actions, and check their declared bounds. Where available, import the exact signed package in the target SSplayer build. Check manual seeks, natural playback, switching to music, and reopening. For revisions verify the existing recording identity and user edits. For a multi-edition batch confirm that the editions coexist in one project. Record the observed checks in [playback acceptance](references/video-clock.md#播放验收). Continue independent routines while a specific one needs work.
 - Use `finish` for reviewed material and `--keep-going` for a batch. Preserve the audio packets, original dynamics, and selected video timing. Cover tag repairs use the confirmed artwork and leave the audio packets intact. Validate H.265, frame timing, audio/subtitle streams, and sampled quality. Apply an explicitly requested alternate video preset when relevant.
 - Open `qa_preview.py PACKAGE --strict` on blocked packages and repair the failing layer. Use `submit` or `finish --include-package` to reuse verified packages. Check existing encoders before restarting. See [local repairs](references/agent-setup.md#失败恢复与局部修订) and [subtitle evidence](references/agent-setup.md#字幕与交付范围).
 - For shared production, keep each running job on its loaded Skill version. Use [batch handoff and recovery](references/agent-setup.md#批次接手与中断恢复) to exchange evidence and reuse completed work.

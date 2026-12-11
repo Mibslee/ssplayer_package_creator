@@ -27,8 +27,9 @@ from media_analysis import (SAMPLE_POSITIONS, alignment_module, extract_cues, ma
                             mismatched_rpm_parameters, original_peak_notice, probe, rpm_preview_rows,
                             recheck_visual_action_clock, timing_failure_detail, timing_windows,
                             unresolved_repeat_times, video_info)
-from qa_phone import (FONT_PATHS, PhonePreview, clock, cycling_reading, level_rgb, score_metadata,
-                      section_title, select_preview_tracks, timeline_sample, video_position, wrapped_lines)
+from qa_phone import (FONT_PATHS, PhonePreview, clock, clock_overlap_label, cycling_reading, level_rgb,
+                      partial_clock_overlap, score_metadata, section_title, select_preview_tracks, timeline_sample,
+                      video_position, wrapped_lines)
 from report_html import write_html
 from rpm_score import read_rpm_outros, rpm_outro_roster_issues
 from ssroutine import (MAGIC, MAX_PACKAGE, RejectAudioEdit, check_class_template_sources, compatible_phrase_cue, consume, container_digest,
@@ -199,12 +200,15 @@ def inspect_tracks(manifest, paths, optional):
         except (ValueError, OSError):
             artwork_problem = "unreadable"
         chapter = song.get("chapter")
+        overlap = partial_clock_overlap(chapter)
         try:
             timing = timing_windows(song, path, optional["video"], alignment) if chapter else {"status": "unlocated", "windows": []}
         except (ValueError, OSError):
             timing = {"status": "review", "windows": []}
         rows = len(song.get("cues") or [])
-        if timing["status"] == "visuallyConfirmed" and not (chapter or {}).get("clockAnchors"):
+        if overlap:
+            timing["partialClockOverlap"] = overlap
+        elif timing["status"] == "visuallyConfirmed" and not (chapter or {}).get("clockAnchors"):
             proof = recheck_visual_action_clock(song, path, optional["video"], alignment)
             if proof:
                 timing["recoverableActionSeek"] = proof
@@ -415,7 +419,7 @@ def video_seek_card(card, routine, pair, files, report, *, layout=None):
     if frame and position:
         if position.uses_music_clock and song.get("cues"):
             phone.timeline(song["cues"], position.local_seconds, layout=layout,
-                           presentation=song.get("timelineLayout"))
+                           presentation=song.get("timelineLayout"), music_range=position.music_range)
         elif track and track["status"] == "review":
             phone.empty("音画对位需复核", "画面取自包内声明的章节")
         elif not track:
@@ -434,7 +438,8 @@ def video_seek_card(card, routine, pair, files, report, *, layout=None):
     title = (song.get("title") or song["section"]) if song else routine
     card.text(511, 181, title, 40, limit=620)
     state = track["status"] if track else "unlocated"
-    card.text(511, 247, TIMING_STATES[state], 26, WARNING if state == "review" else SECONDARY)
+    state_label = "视频与音乐部分对齐" if position.music_range and state != "review" else TIMING_STATES[state]
+    card.text(511, 247, state_label, 26, WARNING if state == "review" else SECONDARY)
     label = "小节内时间" if position.uses_music_clock else "视频章内时间" if track else "全片时间"
     for x, title, value in ((511, label, clock(position.local_seconds)),
                             (835, "整课取帧时间", clock(position.source_seconds))):
@@ -444,8 +449,12 @@ def video_seek_card(card, routine, pair, files, report, *, layout=None):
     if track:
         chapter = track["chapter"]
         card.text(511, 445, f"整课章节  {clock(chapter['start'])} – {clock(chapter['end'])}", 26)
-        windows = measured_offsets(track)
-        if state in {"measured", "review"}:
+        if overlap := partial_clock_overlap(chapter):
+            card.text(511, 496, f"音乐对齐  {clock_overlap_label(overlap['trackStart'], overlap['trackEnd'])}", 25)
+            card.text(511, 536, f"视频对齐  {clock_overlap_label(overlap['videoStart'], overlap['videoEnd'])}", 25)
+            card.text(511, 584, "范围内可跟随并跳转视频，范围外动作保留音乐时间。", 23, SECONDARY, limit=624)
+        elif state in {"measured", "review"}:
+            windows = measured_offsets(track)
             card.text(511, 516, "音画偏差（毫秒）", 25, SECONDARY)
             positions = sorted(windows) if len(windows) == 3 else [part for part, _ in SAMPLE_POSITIONS]
             for index, (fraction, (_, name)) in enumerate(zip(positions, SAMPLE_POSITIONS)):
@@ -553,6 +562,7 @@ def screenshot_cards(manifest, files, report, font_path):
     art = f"{manifest['program']} {manifest['routine']}"
     chapter_set = [entry for entry in tracks if entry["chapter"]]
     measured = sum(entry["status"] == "measured" for entry in tracks)
+    partial = sum(bool(entry.get("partialClockOverlap")) for entry in tracks)
     with_pages = [entry for entry in tracks if entry["pdfPage"]]
     with_cues = sum(entry["cueRows"] for entry in tracks)
     marker = report["sha256"][:12]
@@ -585,10 +595,13 @@ def screenshot_cards(manifest, files, report, font_path):
         caption = " · ".join(caption_parts)
     templates = report.get("classTemplates", [])
     template_rows = [("排课模板", f"{len(templates)} 套 · " + " / ".join(t["name"] for t in templates))] if templates else []
+    video_chapters = f"{len(chapter_set)} 个 · 实测吻合 {measured} 个"
+    if partial:
+        video_chapters += f" · 已声明部分对齐 {partial} 个"
     counts.rows([("音乐", f"{len(tracks)} 首"), ("视频", video_format), ("字幕", caption),
                  ("原谱", f"{pages} 页" if pages else "待核对" if "pdf" in files else "未附原谱"),
                  ("封面", "已包含" if "cover" in files else "App 会用占位图"),
-                 ("视频定位", f"{len(chapter_set)} 个 · 实测吻合 {measured} 个"),
+                 ("视频定位", video_chapters),
                  ("原谱入口", f"{len(with_pages)} 个物理页入口"),
                  ("小节功能", f"{sum(bool(row['sectionFunction']) for row in tracks)} / {len(tracks)} 首已有定义"),
                  *template_rows,
@@ -622,6 +635,8 @@ def screenshot_cards(manifest, files, report, font_path):
     timing = card(5, "音乐与视频时钟复测")
     if picture and measured:
         timing.text(48, 695, "前／中／尾三个窗口 · 数值为相对包内定位偏移（ms）", 23, SECONDARY)
+    elif picture and partial:
+        timing.text(48, 695, "部分对齐按包内声明展示可跟随视频的音乐时间范围。", 23, SECONDARY)
     timing_rows = []
     for row in tracks if picture else ():
         values = " / ".join(f"{window['offsetMS']:+.1f}" for window in row["windows"])
@@ -631,6 +646,8 @@ def screenshot_cards(manifest, files, report, font_path):
             result = "保留音乐与原谱 · 未附可靠视频定位"
         elif row.get("supplementary") and not row["chapter"]:
             result = "收尾曲 · 仅音乐"
+        elif overlap := row.get("partialClockOverlap"):
+            result = "部分对齐  " + clock_overlap_label(overlap["trackStart"], overlap["trackEnd"])
         elif row.get("recoverableActionSeek"):
             result = "可校准 · 待更新包内证据"
         elif row.get("visualClockSightings"):
@@ -771,6 +788,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                             and not track.get("sourceVariantWithoutVideo")]
         uncertain_chapters = [track for track in tracks if track["status"] in {"approximate", "visuallyConfirmed"}
                               and not (track.get("chapter") or {}).get("clockAnchors")
+                              and not track.get("partialClockOverlap")
                               and not track.get("visualClockSightings") and not track.get("sourceChapterReview")]
         missing_cues = [track for track in tracks if not track["cueRows"] and not is_supplement(track)]
         missing_functions = [track for track in tracks if not track["sectionFunction"]]
@@ -807,16 +825,21 @@ def generate(args, *, sealed_copy=None, overview_only=False):
             ("visualClockSightings", "可以打开已核实的视频小节。动作时间仅供参照，点按动作无法跳转视频。"),
             ("sourceVariantWithoutVideo", "备选录音仅供音乐备课和排课，原教学视频无对应片段。"),
         ):
-            if affected := [track for track in tracks if track.get(code)]:
+            if affected := [track for track in tracks if track.get(code)
+                            and not (code == "visualClockSightings" and track.get("partialClockOverlap"))]:
                 report["advisories"].append({"check": "video", "code": code,
                     "detail": f"{sections_for(affected)} · {detail}"})
         if chapter_only := [track for track in tracks if track.get("sourceChapterReview")
+                            and not track.get("partialClockOverlap")
                             and not (track.get("chapter") or {}).get("clockAnchors")]:
             add_source_limitation(report, "video", "source_visual_clock",
                                   f"{sections_for(chapter_only)} 可打开教学视频小节。独立音乐时间用于动作跳转。")
         if calibrated := [track for track in tracks if (track.get("chapter") or {}).get("clockAnchors")]:
             report["advisories"].append({"check": "video", "code": "calibrated_chapter_clock",
                 "detail": f"{sections_for(calibrated)} 提供逐段校准。用支持该格式的 App 实测视频随播和音乐切换。"})
+        if partial := [track for track in tracks if track.get("partialClockOverlap")]:
+            report["advisories"].append({"check": "video", "code": "partial_video_clock",
+                "detail": f"{sections_for(partial)} 提供部分对齐。仅在标注的音乐时间范围内跟随和跳转视频。"})
         for track in tracks:
             reason = (track.get("sourceWithoutChapter") or {}).get("reason")
             if reason == "missingStretchClip":

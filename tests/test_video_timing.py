@@ -1,6 +1,10 @@
 """Exercise the real waveform matcher on synthetic recordings and clocks."""
 
+from argparse import Namespace
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -10,6 +14,137 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from media_analysis import alignment_module, timing_windows, verify_proposed_chapter
+from ssroutine import (ReviewedContent, chapter_preflight, identity, package, read_manifest,
+                       review_problems, reviewed_song, validate_chapter_clock, validate_manifest)
+
+
+class PartialChapterClockContractTests(unittest.TestCase):
+    chapter = {"start": 158.0, "end": 423.0, "evidence": "visuallyConfirmed"}
+    duration = 266.125
+    # The synthetic mapping starts at music zero and leaves an uncovered tail.
+    partial = [
+        {"trackTime": 0.0, "videoTime": 158.0},
+        {"trackTime": 251.25, "videoTime": 409.625},
+        {"trackTime": 252.5, "videoTime": 411.125},
+        {"trackTime": 265.25, "videoTime": 422.875},
+    ]
+
+    def validate(self, **changes):
+        validate_chapter_clock({**self.chapter, **changes}, self.duration)
+
+    def test_partial_clock_allows_one_recording_edge_and_both_video_edges(self):
+        self.validate(partialClockAnchors=self.partial)
+        self.validate(partialClockAnchors=[
+            {"trackTime": 1, "videoTime": self.chapter["start"]},
+            {"trackTime": self.duration, "videoTime": self.chapter["end"]},
+        ])
+        self.validate(clockAnchors=[
+            {"trackTime": 0, "videoTime": self.chapter["start"]},
+            {"trackTime": self.duration, "videoTime": self.chapter["end"]},
+        ])
+        self.validate(partialClockAnchors=[{"trackTime": i, "videoTime": 160 + i} for i in range(64)])
+        self.validate()
+        self.validate(clockAnchors=None, partialClockAnchors=None)
+
+    def test_partial_clock_rejects_missing_or_unbounded_evidence(self):
+        first, last = self.partial[0], self.partial[-1]
+        invalid = {
+            "non-list": {"partialClockAnchors": {}},
+            "empty": {"partialClockAnchors": []},
+            "one": {"partialClockAnchors": [first]},
+            "too many": {"partialClockAnchors": [{"trackTime": i, "videoTime": 160 + i} for i in range(65)]},
+            "unknown anchor field": {"partialClockAnchors": [{**first, "review": "local"}, last]},
+            "nonfinite music": {"partialClockAnchors": [{**first, "trackTime": float("nan")}, last]},
+            "nonfinite video": {"partialClockAnchors": [first, {**last, "videoTime": float("inf")}]},
+            "boolean": {"partialClockAnchors": [{**first, "trackTime": False}, last]},
+            "music before start": {"partialClockAnchors": [{**first, "trackTime": -1}, last]},
+            "music after end": {"partialClockAnchors": [first, {**last, "trackTime": self.duration + 1}]},
+            "whole music with cropped video": {"partialClockAnchors": [first, {**last, "trackTime": self.duration}]},
+            "video before chapter": {"partialClockAnchors": [{**first, "videoTime": 157}, last]},
+            "video after chapter": {"partialClockAnchors": [first, {**last, "videoTime": 423.1}]},
+            "equal music": {"partialClockAnchors": [first, {**last, "trackTime": 0}]},
+            "reversed video": {"partialClockAnchors": [first, {**last, "videoTime": 157}]},
+            "concurrent full": {"clockAnchors": [first, last], "partialClockAnchors": self.partial},
+            "approximate": {"evidence": "approximate", "partialClockAnchors": self.partial},
+            "audio match": {"evidence": "audioMatched", "partialClockAnchors": self.partial},
+        }
+        for label, changes in invalid.items():
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                self.validate(**changes)
+
+    def test_only_approved_declared_partial_clock_is_sealed_and_revalidated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            audio, video = root / "test.wav", root / "test.mp4"
+            # Only the clock contract and manifest seal are tested. Stand in for
+            # media probing with tiny bytes whose actual hashes are still checked.
+            audio.write_bytes(b"synthetic recording")
+            video.write_bytes(b"synthetic picture")
+            photo = {"duration": 500}
+            song = {"file": str(audio), "section": "T1", "variant": "standard"}
+            approved = {**self.chapter, "approved": True, "partialClockAnchors": self.partial, "reviewNote": "local"}
+            findings = {"source": identity(audio), "duration": self.duration, "chapter": approved}
+            track = reviewed_song(song, findings, None, photo)
+            self.assertEqual(track["chapter"], {**self.chapter, "partialClockAnchors": self.partial})
+            self.assertNotIn("chapter", reviewed_song(song, {**findings, "chapter": {**approved, "approved": False}},
+                                                      None, photo))
+            self.assertEqual(reviewed_song(song, {**findings, "chapter": {**approved, "partialClockAnchors": None}},
+                                           None, photo)["chapter"], self.chapter)
+            with self.assertRaises(ValueError):
+                reviewed_song(song, {**findings, "chapter": {**approved, "evidence": "audioMatched"}}, None, photo)
+
+            plan = {"program": "CUSTOM", "routine": "3", "revision": 1, "video": str(video), "music": [song]}
+            review = {"plan": plan, "tracks": [findings], "video": {"source": identity(video)}}
+            content = ReviewedContent(("CUSTOM", "3", 1), [track], None, None, [], [], None)
+            options = Namespace(output_dir=root / "result", video_quality="original", video_codec=None,
+                                video_max_height=None, video_bitrate_kbps=None)
+            with (patch("ssroutine.measure", return_value=(-16, -2)),
+                  patch("ssroutine.probe", return_value=(self.duration, {})),
+                  patch("ssroutine.video_info", return_value=photo),
+                  redirect_stdout(StringIO()), redirect_stderr(StringIO())):
+                built = package(options, review=review, content=content)
+            with built.open("rb") as stream:
+                _, manifest = read_manifest(stream)
+            self.assertEqual(manifest["music"][0]["chapter"], track["chapter"])
+            manifest["music"][0]["chapter"]["partialClockAnchors"][0]["trackTime"] = -0.1
+            with self.assertRaises(ValueError):
+                validate_manifest(manifest)
+
+    def test_declared_clocks_check_video_bounds_without_replacing_reviewed_alignment(self):
+        full = [
+            {"trackTime": 0, "videoTime": self.chapter["start"]},
+            {"trackTime": self.duration, "videoTime": self.chapter["end"]},
+        ]
+        for key, anchors in (("clockAnchors", full), ("partialClockAnchors", self.partial)):
+            with (self.subTest(declaration=key),
+                  patch("ssroutine.alignment_module") as load_whole_song_matcher,
+                  patch("ssroutine.recheck_visual_action_clock") as whole_song_check):
+                track = {"duration": self.duration, "section": "T1", "variant": "standard",
+                         "cues": [{"time": 10}], "chapter": {**self.chapter, key: anchors}}
+                self.assertEqual(chapter_preflight([track], ["music"], "video", 500), [])
+                self.assertRegex(chapter_preflight([track], ["music"], "video", 400)[0], "音画章节超出视频时长")
+                load_whole_song_matcher.assert_not_called()
+                whole_song_check.assert_not_called()
+
+    def test_review_gate_uses_approved_bounded_anchors_for_any_program(self):
+        base = {"start": 30, "end": 110, "evidence": "visuallyConfirmed", "approved": True}
+        full = [{"trackTime": 0, "videoTime": 30}, {"trackTime": 60, "videoTime": 110}]
+        partial = [{"trackTime": 2, "videoTime": 34}, {"trackTime": 11, "videoTime": 51},
+                   {"trackTime": 45, "videoTime": 85}]
+        review = {"plan": {"program": "CUSTOM", "video": "teaching.mp4",
+                           "music": [{"section": "T1", "variant": "standard"}]},
+                  "tracks": [{"duration": 60}]}
+
+        def findings(chapter):
+            review["tracks"][0]["chapter"] = chapter
+            return review_problems(review, source_limited=True)
+
+        self.assertEqual(findings({**base, "clockAnchors": full}), [])
+        self.assertEqual(findings({**base, "partialClockAnchors": partial}), [])
+        self.assertIn("曲内时钟未核实", findings(base)[0])
+        self.assertIn("曲内时钟未核实", findings({**base, "approved": False, "partialClockAnchors": partial})[0])
+        self.assertIn("proper interval", findings({**base, "partialClockAnchors": full})[0])
+        self.assertIn("bounds", findings({**base, "end": float("inf"), "partialClockAnchors": partial})[0])
 
 
 class VideoTimingTests(unittest.TestCase):

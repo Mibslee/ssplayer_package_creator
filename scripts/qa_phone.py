@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from math import ceil, isfinite
 import re
+from typing import Optional
 
 from PIL import Image, ImageDraw, ImageOps
 from music_phrases import split_legacy_music
@@ -40,10 +41,26 @@ LEGACY_RESISTANCE_SYMBOLS = {"基础": "B↑", "竞速": "R↑", "爬坡": "C↑
 LEGACY_INTENSITY_LABELS = {"易": "E", "中": "M", "高": "H"}
 
 
-def clock(seconds):
-    minutes, whole = divmod(int(max(0, seconds)), 60)
+def clock(seconds, *, precise=False):
+    whole = int(max(0, seconds))
+    if precise:
+        whole, millis = divmod(round(max(0, seconds) * 1000), 1000)
+    minutes, whole = divmod(whole, 60)
     hours, minutes = divmod(minutes, 60)
-    return f"{hours}:{minutes:02d}:{whole:02d}" if hours else f"{minutes}:{whole:02d}"
+    time = f"{hours}:{minutes:02d}:{whole:02d}" if hours else f"{minutes}:{whole:02d}"
+    return f"{time}.{millis:03d}" if precise else time
+
+
+def partial_clock_overlap(chapter):
+    anchors = (chapter or {}).get("partialClockAnchors")
+    if anchors:
+        first, last = anchors[0], anchors[-1]
+        return {"trackStart": first["trackTime"], "trackEnd": last["trackTime"],
+                "videoStart": first["videoTime"], "videoEnd": last["videoTime"]}
+
+
+def clock_overlap_label(start, end):
+    return f"{clock(start, precise=True)} – {clock(end, precise=True)}"
 
 
 def section_title(song):
@@ -140,10 +157,26 @@ def level_rgb(row):
         return tuple(round(255 * level[key]) for key in ("red", "green", "blue"))
 
 
-def timeline_sample(song):
+def is_music_reference(time, music_range):
+    return music_range is not None and not music_range[0] <= time <= music_range[1]
+
+
+def timeline_sample(song, music_range=None):
     rows = song.get("cues") or []
+    if music_range is not None:
+        rows = [row for row in rows if not is_music_reference(row["time"], music_range)]
     row = next((row for row in rows if row.get("repeatsBlock") is not None), rows[0] if rows else None)
-    return row["time"] if row is not None else 0.0
+    if row is not None:
+        return row["time"]
+    return sum(music_range) / 2 if music_range else 0.0
+
+
+def video_time_at(anchors, track_time):
+    for left, right in zip(anchors, anchors[1:]):
+        if left["trackTime"] <= track_time <= right["trackTime"]:
+            fraction = (track_time - left["trackTime"]) / (right["trackTime"] - left["trackTime"])
+            return left["videoTime"] + fraction * (right["videoTime"] - left["videoTime"])
+    return None
 
 
 @dataclass(frozen=True)
@@ -152,6 +185,7 @@ class VideoPosition:
     local_seconds: float
     local_duration: float
     uses_music_clock: bool
+    music_range: Optional[tuple[float, float]] = None
 
 
 def video_position(song, track, video_duration):
@@ -160,14 +194,15 @@ def video_position(song, track, video_duration):
         point = min(3.0, video_duration / 2)
         return VideoPosition(point, point, video_duration, False)
     interval = chapter["end"] - chapter["start"]
+    if overlap := partial_clock_overlap(chapter):
+        music_range = overlap["trackStart"], overlap["trackEnd"]
+        target = min(music_range[1], timeline_sample(song, music_range) + 0.25)
+        video_time = video_time_at(chapter["partialClockAnchors"], target)
+        return VideoPosition(video_time, target, music_range[1], True, music_range)
     if anchors := chapter.get("clockAnchors"):
         duration = song["duration"]
         target = min(duration, timeline_sample(song) + 0.25)
-        left, right = next((left, right) for left, right in zip(anchors, anchors[1:])
-                           if target <= right["trackTime"])
-        fraction = (target - left["trackTime"]) / (right["trackTime"] - left["trackTime"])
-        video_time = left["videoTime"] + fraction * (right["videoTime"] - left["videoTime"])
-        return VideoPosition(video_time, target, duration, True)
+        return VideoPosition(video_time_at(anchors, target), target, duration, True)
     if track["status"] != "measured" or not track["windows"]:
         elapsed = min(interval / 2, 12.0)
         return VideoPosition(chapter["start"] + elapsed, elapsed, interval, False)
@@ -195,9 +230,16 @@ def select_preview_tracks(songs, tracks):
         return (sum(row.get("repeatsBlock") is not None for row in rows),
                 sum(bool(row.get("level")) for row in rows), len(rows))
 
+    def video_detail(pair):
+        song, track = pair
+        overlap = partial_clock_overlap(track["chapter"])
+        rows = song.get("cues") or []
+        shows_reference = bool(overlap and rows and rows[0]["time"] < overlap["trackStart"])
+        return (track["status"] == "review", bool(overlap), shows_reference,
+                track["status"] == "measured", cue_detail(song))
+
     video = max((pair for pair in indexed if pair[1]["chapter"]),
-                key=lambda pair: (pair[1]["status"] == "review", pair[1]["status"] == "measured",
-                                  cue_detail(pair[0])), default=None)
+                key=video_detail, default=None)
     timeline = (video if video and video[0].get("cues") else
                 max((pair for pair in indexed if pair[0].get("cues")),
                     key=lambda pair: cue_detail(pair[0]), default=None))
@@ -293,8 +335,10 @@ class PhonePreview:
         ImageDraw.Draw(mask).rounded_rectangle((0, 0, width - 1, height - 1), 14, fill=255)
         self.card.image.paste(surface, (x, y), mask)
 
-    def timeline(self, rows, at, linked=True, *, layout=None, presentation=None):
-        focus = active_row(rows, at) if linked else None
+    def timeline(self, rows, at, linked=True, *, layout=None, presentation=None, music_range=None):
+        focus = active_row(rows, at) if linked and not is_music_reference(at, music_range) else None
+        if focus is not None and is_music_reference(rows[focus]["time"], music_range):
+            focus = None
         if not rows:
             self.empty("缺少可用动作时间线")
             return focus
@@ -310,7 +354,7 @@ class PhonePreview:
             if focus is not None:
                 focus -= start
         if layout:
-            self.cycling_timeline(rows, focus, sprint=layout == "load-tempo")
+            self.cycling_timeline(rows, focus, sprint=layout == "load-tempo", music_range=music_range)
             return None if focus is None else focus + start
 
         reading_right = self.right - 15
@@ -326,6 +370,9 @@ class PhonePreview:
             extra = 21 * max(0, len(row.get("musicPhraseCounts") or []) - 1)
             return extra + (16 if not row.get("actionRows") and score_metadata(row.get("counts")) else 0)
 
+        def header_extra(row):
+            return max(phrase_header_extra(row), 15 if is_music_reference(row["time"], music_range) else 0)
+
         def row_text(row):
             mapped = {value["actionLine"]: value["counts"] for value in row.get("actionRows", [])}
             action = []
@@ -338,7 +385,7 @@ class PhonePreview:
             else:
                 action = [(value, None) for value in wrapped_lines(self.draw, row["action"], self.card.font(18), width, 4)]
             note = wrapped_lines(self.draw, row.get("coaching") or "", self.card.font(14), width, 2)
-            return action, note, 35 + phrase_header_extra(row) + len(action) * 21 + len(note) * 16
+            return action, note, 35 + header_extra(row) + len(action) * 21 + len(note) * 16
 
         first = self.visible_timeline_start(rows, focus, row_text)
         y = self.content_y
@@ -357,6 +404,8 @@ class PhonePreview:
                 y = self.block_header(row, y)
             self.timeline_row_background(row, y, height, current)
             self.text(self.left + 13, y + 10, clock(row["time"]), 17, RED if current else MUTED)
+            if is_music_reference(row["time"], music_range):
+                self.text(self.left + 13, y + 29, "音乐时间", 12, MUTED)
             counts = "" if row.get("actionRows") else score_metadata(row.get("counts"))
             repetitions = score_metadata(row.get("repetitions"))
             if uses_phrase_columns(row):
@@ -383,7 +432,7 @@ class PhonePreview:
             if lyric := split_legacy_music(row):
                 self.text(self.left + 65, y + 11, lyric, 14,
                           RED if current else MUTED, max(1, lyric_right - self.left - 65))
-            detail_y = y + 32 + phrase_header_extra(row)
+            detail_y = y + 32 + header_extra(row)
             for value, count in action:
                 self.text(self.left + 13, detail_y, value, 18)
                 if count:
@@ -395,7 +444,7 @@ class PhonePreview:
             y += height
         return None if focus is None else focus + start
 
-    def cycling_timeline(self, rows, focus, *, sprint):
+    def cycling_timeline(self, rows, focus, *, sprint, music_range=None):
         columns = cycling_headers(sprint)
         gutter = 7
         left, right = self.left + 13, self.right - 13
@@ -416,7 +465,8 @@ class PhonePreview:
             keys = ("resistance", "pace") if sprint else ("resistance", "pace", "intensity")
             parameters = [wrapped_lines(self.draw, cycling.get(key) or "—", self.card.font(14), width, 4)
                           for key, (_, _, width) in zip(keys, slots[2:])]
-            height = 22 + max(len(action) * 19 + len(note) * 15, max(map(len, parameters)) * 16)
+            reference_height = 27 if is_music_reference(row["time"], music_range) else 0
+            height = 22 + max(len(action) * 19 + len(note) * 15, max(map(len, parameters)) * 16, reference_height)
             return action, note, parameters, height
 
         first = self.visible_timeline_start(rows, focus, row_text)
@@ -438,6 +488,8 @@ class PhonePreview:
                 y = self.block_header(row, y, sprint=sprint, english=True)
             self.timeline_row_background(row, y, height, current, shows_level=not sprint, connected_level=True)
             self.text(slots[0][1], y + 10, clock(row["time"]), 15, RED if current else MUTED)
+            if is_music_reference(row["time"], music_range):
+                self.text(slots[0][1], y + 28, "Music", 11, MUTED)
             detail_y = y + 10
             for line in action:
                 self.text(slots[1][1], detail_y, line, 17)

@@ -7,7 +7,8 @@ from PIL import Image
 
 from delivery_policy import CHECK_NAMES
 from music_phrases import split_legacy_music
-from qa_phone import cycling_headers, cycling_reading, has_sprint_intro, level_rgb, repeat_title
+from qa_phone import (clock_overlap_label, cycling_headers, cycling_reading, has_sprint_intro,
+                      is_music_reference, level_rgb, repeat_title)
 from ssroutine import cycling_layout
 from subtitle_check import subtitle_summary
 
@@ -73,7 +74,7 @@ def card(label, value):
     return f'<div class="stat"><strong>{show(value)}</strong>{show(label)}</div>'
 
 
-def cycling_cue_table(cues, *, sprint=False):
+def cycling_cue_table(cues, *, sprint=False, music_range=None):
     labels = [label for label, _ in cycling_headers(sprint)]
     entries = []
     if sprint and has_sprint_intro(cues):
@@ -94,8 +95,9 @@ def cycling_cue_table(cues, *, sprint=False):
             emphasis = " cycling-focus" if intensity_value else ""
             intensity = f'<td class="rpm-pi{emphasis}">{show(intensity_value or "—")}{stripe}</td>'
         resistance_emphasis = " cycling-focus" if sprint and cycling.get("resistance") else ""
+        reference = '<div class="rpm-meta">Music time</div>' if is_music_reference(cue["time"], music_range) else ""
         entries.append(
-            f'<tr><td><time datetime="PT{show(cue["time"])}S">{show(clock(cue["time"]))}</time></td>'
+            f'<tr><td><time datetime="PT{show(cue["time"])}S">{show(clock(cue["time"]))}</time>{reference}</td>'
             f'<td><strong class="rpm-action">{show(cue["action"])}</strong>'
             f'<div class="rpm-meta">{show(metadata)}</div>{note}</td>'
             f'<td class="rpm-resistance{resistance_emphasis}">{show(cycling.get("resistance") or "—")}</td>'
@@ -111,9 +113,13 @@ def track_panel(track, song, has_video, *, layout=None):
     title = track["title"] or track["section"]
     status = STATES[track["status"]]
     needs_review = track["status"] == "review" or (has_video and track["chapter"] is None) or not track["decoded"]
+    overlap = track.get("partialClockOverlap")
+    music_range = (overlap["trackStart"], overlap["trackEnd"]) if overlap else None
     if track.get("recoverableActionSeek"):
         needs_review = True
         status = "可校准 · 待更新包内证据"
+    elif overlap and track["status"] != "review":
+        status = "视频与音乐部分对齐"
     elif track["status"] == "visuallyConfirmed" and track["cueRows"]:
         status = "视频章节可打开 · 动作仅供参照"
     if not track["decoded"]:
@@ -130,6 +136,10 @@ def track_panel(track, song, has_video, *, layout=None):
         rows.append(("小节功能", evidence))
     if chapter := track["chapter"]:
         rows.append(("视频位置", f"{clock(chapter['start'])}–{clock(chapter['end'])}"))
+    if overlap:
+        rows.extend([("音乐对齐范围", clock_overlap_label(*music_range)),
+                     ("视频对齐范围", clock_overlap_label(overlap["videoStart"], overlap["videoEnd"])),
+                     ("视频备课", "范围内可跟随并跳转视频，范围外动作保留音乐时间。")])
     if track["windows"]:
         rows.append(("前／中／尾偏差", " / ".join(f"{window['offsetMS']:+.1f} ms（相关 {window['correlation']:.3f}、次峰差 {window['runnerUpGap']:.3f}）"
                                                 for window in track["windows"])))
@@ -139,11 +149,13 @@ def track_panel(track, song, has_video, *, layout=None):
     actions = ""
     if song.get("cues"):
         if layout:
-            rows_html = cycling_cue_table(song["cues"], sprint=layout == "load-tempo")
+            rows_html = cycling_cue_table(song["cues"], sprint=layout == "load-tempo", music_range=music_range)
         else:
             entries = []
             for cue in song["cues"]:
                 metadata = [f"原谱第 {cue['page']} 页"]
+                if is_music_reference(cue["time"], music_range):
+                    metadata.insert(0, "音乐时间")
                 if cue.get("block") is not None:
                     metadata.insert(0, f"Block {cue['block']}")
                 if lyric := split_legacy_music(cue):
@@ -210,9 +222,11 @@ def write_html(folder, manifest, report):
     image = b64encode(compact.getvalue()).decode("ascii")
     identity = f"{report['program']} {report['routine']}"
     stats = "".join([card("音乐解码", f"{sum(track['decoded'] for track in tracks)}/{len(tracks)}"),
-                     card("对位吻合", f"{sum(track['status'] == 'measured' for track in tracks)} 个定位"),
+                     card("实测对位吻合", f"{sum(track['status'] == 'measured' for track in tracks)} 个定位"),
                      card("原谱入口", sum(bool(track["pdfPage"]) for track in tracks)),
                      card("包内动作时间线", f"{sum(track['cueRows'] > 0 for track in tracks)}/{len(tracks)} 首")])
+    if partial := sum(bool(track.get("partialClockOverlap")) for track in tracks):
+        stats += card("已声明部分对齐", f"{partial} 个小节")
     picture = report.get("videoInfo")
     subtitle_panel = ""
     if picture:

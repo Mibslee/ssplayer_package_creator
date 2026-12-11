@@ -1359,6 +1359,105 @@ def named_grit_formats(text, page):
     return suggestions
 
 
+ROSTER_CLOCK = re.compile(r"(\d{1,3}):([0-5]\d)")
+ROSTER_DURATION = re.compile(r"(\d{1,3})(?::([0-5]\d))?")
+ROSTER_CID = re.compile(r"\(cid:\d+\)")
+ROSTER_HEADINGS = (
+    re.compile(r"#|no\.?|number|index|(?:track|section) (?:number|no\.?)|(?:小节|曲目)?(?:序号|编号)", re.I),
+    re.compile(r"role|(?:section|part|track)(?: name| role)?|小节(?:名称|功能)|曲目名称|名称|功能", re.I),
+    re.compile(r"time|duration|length|时长|时间", re.I),
+    re.compile(r"music|song(?: name| title)?|track title|音乐(?:名称)?|歌曲(?:名称)?|曲名", re.I),
+)
+ROSTER_TOTAL = re.compile(
+    r"(?:total(?: (?:time|duration|music(?: time| duration)?))?|(?:total )?(?:音乐|曲目|歌曲)?总(?:时长|时间)|合计|总计)\s*[:：]?",
+    re.I,
+)
+
+
+def numbered_music_roster(words, page, format_header):
+    """Read a numbered role/time/song grid when its columns and total agree."""
+    lines = [
+        [{**word, "text": " ".join(unicodedata.normalize("NFKC", word["text"])
+                                    .replace("\x00", " ").replace("⻓", "长").split())} for word in line]
+        for line in row_lines(words, tolerance=6)
+    ]
+
+    def center(word):
+        return (word["x0"] + word["x1"]) / 2
+
+    def cell(words):
+        return " ".join(word["text"] for word in words if word["text"])
+
+    def row_parts(line):
+        if not line or not re.fullmatch(r"\d{1,3}", line[0]["text"]):
+            return None
+        clocks = [index for index in range(2, len(line) - 1) if ROSTER_CLOCK.fullmatch(line[index]["text"])]
+        if len(clocks) != 1:
+            return None
+        clock = clocks[0]
+        return line[0], line[1:clock], line[clock], line[clock + 1:]
+
+    def header_kind(line, row):
+        number, role, time, music = row
+        cuts = ((number["x1"] + role[0]["x0"]) / 2, (role[-1]["x1"] + time["x0"]) / 2,
+                (time["x1"] + music[0]["x0"]) / 2)
+        columns = [[] for _ in range(4)]
+        for word in line:
+            columns[sum(center(word) >= cut for cut in cuts)].append(word)
+        labels = list(map(cell, columns))
+        if all(pattern.fullmatch(label) for pattern, label in zip(ROSTER_HEADINGS, labels, strict=True)):
+            return "printed"
+        if all(label and not ROSTER_CID.sub("", label).strip() for label in labels):
+            return "encoded"
+        return None
+
+    for index, first in enumerate(lines[1:], start=1):
+        first_row = row_parts(first)
+        if not first_row or int(first_row[0]["text"]) != 1:
+            continue
+        kind = header_kind(lines[index - 1], first_row)
+        if not kind:
+            continue
+        slots, totals, row_seconds = [], [], 0
+        number_start, clock_start = center(first_row[0]), center(first_row[2])
+        tolerance = max(6, (first_row[2]["x1"] - first_row[2]["x0"]) / 2)
+        for line in lines[index:]:
+            if len(line) >= 2 and abs(center(line[-1]) - clock_start) <= tolerance:
+                heading = cell(line[:-1])
+                has_cid = kind == "encoded" and ROSTER_CID.search(heading)
+                label = ROSTER_CID.sub("", heading).strip() if has_cid else heading
+                if ROSTER_TOTAL.fullmatch(label) and (total := ROSTER_DURATION.fullmatch(line[-1]["text"])):
+                    totals.append(total)
+                    continue
+            if totals:
+                continue
+            parts = row_parts(line)
+            if not parts:
+                break
+            number, role, duration, _music = parts
+            if (int(number["text"]) != len(slots) + 1 or len(slots) >= 64
+                    or abs(center(number) - number_start) > tolerance
+                    or abs(center(duration) - clock_start) > tolerance):
+                break
+            minutes, seconds = map(int, duration["text"].split(":"))
+            row_seconds += minutes * 60 + seconds
+            slot = {"sectionNumbers": [int(number["text"])]}
+            if (name := cell(role)) and not ROSTER_CID.search(name):
+                slot["name"] = name
+            slots.append(slot)
+        if len(slots) < 2 or len(totals) != 1:
+            continue
+        minutes, seconds = totals[0].groups()
+        total_seconds = int(minutes) * 60 + int(seconds or 0)
+        precision = 30 if seconds is None else 0
+        if abs(row_seconds - total_seconds) <= len(slots) + precision:
+            heading = format_header(cell(lines[index - 2])) if index > 1 else None
+            duration, label, option = heading or ((total_seconds + 30) // 60, "FORMAT", None)
+            if 5 <= duration <= 180:
+                return {"minutes": duration, "page": page, "slots": slots, "_kind": label, "_option": option}
+    return None
+
+
 def class_format_suggestions(path, pages=None):
     """Read printed class tables. An agent still verifies order and omissions."""
     if path is None:
@@ -1563,9 +1662,9 @@ def class_format_suggestions(path, pages=None):
             has_format = bool(re.search(r"format|分钟|小节设置|MINUTOS?\b|MIN(?:UTE)?S?\s+(?:STRENGTH|FLEXIBILITY)\b",
                                         normalized, re.I))
             has_chinese = "分钟" in normalized
-            if not (has_format or "课程结构" in normalized):
-                continue
-            if "课程结构" in normalized:
+            if roster := numbered_music_roster(words, number, format_header):
+                guesses.append(roster)
+            elif "课程结构" in normalized:
                 guesses.extend(find_numbered_structure(text, number))
             if not has_format:
                 continue
