@@ -26,7 +26,7 @@
 | [SMZY · 活力蹦床](#活力蹦床) | **10** | 14–22、24 | 23 |
 | **合计** | **267** | | |
 
-百度网盘「SSplayer 资源库 → 课程资料包」收录 12 个项目、106 套签注包，文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
+百度网盘「SSplayer 资源库」共收录 12 个项目、106 套签注包。其中 LKZY 和 SMZY 位于「自研课程资源库」，其余 10 个项目位于「LM课程资料包」。文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
 
 展开项目，按年份和季度查看。浅蓝日历表示「未发布」，灰色图框表示「暂缺」，淡虚线框表示该季度暂无收录。
 
@@ -703,28 +703,28 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 
 #### 肌肉塑造
 
-| 封面 | 套路 | 版本 | 原套路发行季 |
+| 封面 | 套路 | 版本 | 原套路发行时间 |
 | --- | --- | --- | --- |
 | <img src="assets/routine-covers/lkmg/02.jpg" width="60" height="60" alt="肌肉塑造 2"> | 肌肉塑造 2 | `261209c` | 待核实 |
 
-原谱五段按七首录音顺序播放。下肢 A1/A2 和上肢推/拉各自显示小节名称和原谱，动作时间线展示训练时长、换动作、组间休息和节奏。拉伸提供音乐、动作和原谱。[肌肉塑造制包规则](references/muscle-growth.md)
+原谱五段按七首录音顺序播放。下肢 A1/A2 和上肢推/拉各自显示小节名称和原谱，动作时间线展示训练时长、换动作、组间休息和节奏。拉伸提供音乐、动作和原谱。[肌肉塑造制包规则](references/muscle-growth.md) · [网盘发布版](published-library.md#肌肉塑造)
 
 ### SMZY
 
 #### 活力蹦床
 
-| 套路 | 版本 | 原套路发行年 |
-| --- | --- | --- |
-| 活力蹦床 14 | `261211a` | 2021 |
-| 活力蹦床 15 | `261211a` | 2021 |
-| 活力蹦床 16 | `261211a` | 待核实 |
-| 活力蹦床 17 | `261211a` | 2022 |
-| 活力蹦床 18 | `261211a` | 2022 |
-| 活力蹦床 19 | `261211a` | 2022 |
-| 活力蹦床 20 | `261211a` | 2023 |
-| 活力蹦床 21 | `261211a` | 2023 |
-| 活力蹦床 22 | `261211a` | 2023 |
-| 活力蹦床 24 | `261211d` | 2024 |
+| 封面 | 套路 | 版本 | 原套路发行时间 |
+| --- | --- | --- | --- |
+| <img src="assets/routine-covers/sm/14.jpg" width="60" height="60" alt="活力蹦床 14"> | 活力蹦床 14 | `261211a` | 2021 |
+| <img src="assets/routine-covers/sm/15.jpg" width="60" height="60" alt="活力蹦床 15"> | 活力蹦床 15 | `261211a` | 2021 |
+| <img src="assets/routine-covers/sm/16.jpg" width="60" height="60" alt="活力蹦床 16"> | 活力蹦床 16 | `261211a` | 待核实 |
+| <img src="assets/routine-covers/sm/17.jpg" width="60" height="60" alt="活力蹦床 17"> | 活力蹦床 17 | `261211a` | 2022 |
+| <img src="assets/routine-covers/sm/18.jpg" width="60" height="60" alt="活力蹦床 18"> | 活力蹦床 18 | `261211a` | 2022 |
+| <img src="assets/routine-covers/sm/19.jpg" width="60" height="60" alt="活力蹦床 19"> | 活力蹦床 19 | `261211a` | 2022 |
+| <img src="assets/routine-covers/sm/20.jpg" width="60" height="60" alt="活力蹦床 20"> | 活力蹦床 20 | `261211a` | 2023 |
+| <img src="assets/routine-covers/sm/21.jpg" width="60" height="60" alt="活力蹦床 21"> | 活力蹦床 21 | `261211a` | 2023 |
+| <img src="assets/routine-covers/sm/22.jpg" width="60" height="60" alt="活力蹦床 22"> | 活力蹦床 22 | `261211a` | 2023 |
+| <img src="assets/routine-covers/sm/24.jpg" width="60" height="60" alt="活力蹦床 24"> | 活力蹦床 24 | `261211d` | 2024 |
 
 第 24 套按原教案的 54 分钟课型预填 12 首，前 11 首按原谱分段，拉伸为连续列表。支持此功能的 SSplayer 版本可在已对齐的视频段内随播定位，分栏显示原谱节拍和次数，动作行保留原谱符号。教学合辑含安全提示及 12 个正课章节。[网盘发布版](published-library.md#活力蹦床)
 
