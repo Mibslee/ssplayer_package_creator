@@ -136,6 +136,41 @@ class ScorePageReader:
         return words
 
 
+def export_score_overview(source, destination):
+    """Make the whole score navigable even if headings, languages and text layers are unknown."""
+    import pypdfium2
+    from PIL import Image, ImageDraw, ImageFont
+
+    data = source.read_bytes()
+    sheets = []
+    with pypdfium2.PdfDocument(data) as document:
+        if not 1 <= len(document) <= 2000:
+            raise ValueError("The App supports 1–2000 physical pages.")
+        destination.mkdir(parents=True)
+        font = ImageFont.load_default(size=20)
+        for first in range(0, len(document), 12):
+            last = min(first + 12, len(document))
+            sheet = Image.new("RGB", (1280, 460 * ((last - first + 3) // 4)), "#e1e6ed")
+            draw = ImageDraw.Draw(sheet)
+            for index in range(first, last):
+                r, c = divmod(index - first, 4)
+                x, y = c * 320, r * 460
+                draw.text((x + 10, y + 5), f"PDF  {index + 1}", font=font, fill="#142841")
+                with closing(document[index]) as page:
+                    width, height = page.get_size()
+                    with closing(page.render(scale=min(300 / width, 418 / height))) as bitmap:
+                        image = bitmap.to_pil()
+                        sheet.paste(image, (x + (320 - image.width) // 2, y + 32))
+            file = destination / f"overview-{first + 1:04}-{last:04}.png"
+            sheet.save(file)
+            sheet.close()
+            sheets.append({"image": file.name, "firstPage": first + 1, "lastPage": last})
+    index = destination / "index.json"
+    index.write_text(json.dumps({"sourceSHA256": sha256(data).hexdigest(), "pageCount": last,
+                                 "sheets": sheets}, indent=2) + "\n", encoding="utf-8")
+    return index
+
+
 def export_score_pages(source, numbers, destination):
     """Render the original physical pages alongside positioned text observations."""
     import pdfplumber

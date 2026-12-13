@@ -21,8 +21,27 @@ def recording_time(second, clock):
     return second * clock.get("timeScale", 1) + clock.get("offsetSeconds", 0)
 
 
+def timing_evidence(song):
+    """Scaled score clocks are production evidence. The App consumes final cue seconds."""
+    return song.get("sourceScoreClock") or song.get("scoreClock")
+
+
+def reference_pair(clock, pairs):
+    """Two recordings can share section and variant while their catalog IDs differ."""
+    matches = [(song, value) for song, value in pairs
+               if song["section"] == clock["referenceSection"] and song["variant"] == clock["referenceVariant"]
+               and ("referenceCatalogTrackID" not in clock
+                    or song.get("catalogTrackID") == clock["referenceCatalogTrackID"])]
+    check(len(matches) <= 1, "Multiple clock references. Confirm referenceCatalogTrackID from the source recording.")
+    return matches[0] if matches else None
+
+
 def validate_clock(song):
-    clock = song.get("scoreClock")
+    if "sourceScoreClock" in song:
+        source = song["sourceScoreClock"]
+        check("scoreClock" not in song and isinstance(source, dict)
+              and source.get("basis") == "tempoMatchedRecording", "Invalid independent sourceScoreClock")
+    clock = timing_evidence(song)
     if clock is None:
         return
     check(isinstance(clock, dict), "Invalid scoreClock")
@@ -142,16 +161,16 @@ def tempo_recording_match(path, reference, start, reference_start, scale):
 
 
 def verify_recordings(songs, paths):
-    by_slot = {(s["section"], s["variant"]): (s, path) for s, path in zip(songs, paths, strict=True)}
-    for song, audio in zip(songs, paths, strict=True):
-        if not (clock := song.get("scoreClock")):
+    pairs = list(zip(songs, paths, strict=True))
+    for song, audio in pairs:
+        if not (clock := timing_evidence(song)):
             continue
         validate_clock(song)
         if clock["basis"] == "tempoMatchedRecording":
-            item = by_slot.get((clock["referenceSection"], clock["referenceVariant"]))
+            item = reference_pair(clock, pairs)
             check(item is not None and item[0] is not song, "Missing independent tempo reference recording")
             reference, reference_path = item
-            reference_clock = reference.get("scoreClock") or {}
+            reference_clock = timing_evidence(reference) or {}
             check(not reference_clock or reference_clock.get("basis") == "videoObservations",
                   "Tempo matching needs a reference on its original or independently measured score clock")
             for point in clock["observations"]:
@@ -166,10 +185,10 @@ def verify_recordings(songs, paths):
         check(onset is not None and abs(onset - shift) <= 0.25, f"{song['section']}: leading audio contradicts scoreClock")
         if clock["basis"] != "matchingRecording":
             continue
-        item = by_slot.get((clock["referenceSection"], clock["referenceVariant"]))
+        item = reference_pair(clock, pairs)
         check(item is not None, "Missing score clock reference recording")
         reference, reference_path = item
-        ref_clock = reference.get("scoreClock") or {}
+        ref_clock = timing_evidence(reference) or {}
         check(ref_clock.get("basis") == "videoObservations" and ref_clock.get("offsetSeconds") == shift,
               "The reference recording must have its own independent clock observations")
         for point in clock["observations"]:

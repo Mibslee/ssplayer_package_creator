@@ -23,6 +23,7 @@ from io import BytesIO
 from pathlib import Path
 from time import perf_counter
 
+from app_catalog import NATIVE_PROGRAMS, catalog_check, catalogue_path, config_directory, require_catalogue_match
 from cover_artwork import music_with_cover, prominent_qr
 from delivery_policy import class_recording_demands, class_recording_findings, class_slot_recordings
 from grit_evidence import check_grit_section_function, grit_source_evidence
@@ -33,18 +34,20 @@ from media_analysis import (alignment_module, audio_packet_hash, class_format_su
                             recheck_visual_action_clock, timing_failure_detail, timing_windows, unresolved_repeat_times, verify_video_conversion,
                             video_info, video_quality_samples)
 from rpm_score import read_rpm_outros, rpm_outro_roster_issues, rpm_title_key
-from score_evidence import export_score_pages, ocr_languages
+from score_evidence import export_score_overview, export_score_pages, ocr_languages
+from score_review import check_source_corrections, corrected_observations, validate_corrections
 from sprint_score import sprint_source_mismatches
 from muscle_growth import (PROGRAM as MUSCLE_GROWTH, audio_slot as muscle_growth_slot,
                            read_score as read_muscle_growth_score, score_mismatches as muscle_growth_mismatches,
                            valid_chapter_review as valid_muscle_growth_chapter)
 from music_phrases import PHRASE as MUSIC_PHRASE, legacy_music, split_legacy_music
 from package_revision import label_parts, package_stem, revision_fields
-from score_clock import lead_in_review, recording_rows, validate_clock, verify_recordings
+from score_clock import (lead_in_review, recording_rows, reference_pair, timing_evidence,
+                         validate_clock, verify_recordings)
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.8.12"
+VERSION = "1.9.0"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -65,7 +68,6 @@ PROGRAM_ALIASES = {**PROGRAM_ALBUMS, **{f"LESMILLS{name}": code for name, code i
                    "莱美核心": "CORE", "莱美核心训练": "CORE", "莱美GRIT": "GRIT", "莱美TONE": "TONE",
                    "莱美有氧": "BA", "莱美有氧训练": "BA", "MUSCLEGROWTH": MUSCLE_GROWTH,
                    "肌肉塑造": MUSCLE_GROWTH, "乐刻自研肌肉塑造": MUSCLE_GROWTH}
-NATIVE_PROGRAMS = {"BC", "BJ", "BP", "RPM"}
 # CustomProjectIcon raw values accepted by SSplayer, including legacy choices.
 PROJECT_ICONS = frozenset({
     "battleRopes", "trampoline", "dance", "rowing", "boxing", "strength", "cycling", "running",
@@ -353,10 +355,7 @@ def select_cover(args):
 
 
 def attribution_path():
-    if directory := os.environ.get("SSPLAYER_CREATOR_CONFIG_DIR"):
-        return Path(directory).expanduser() / "attribution.json"
-    directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    return directory / "ssplayer_package_creator" / "attribution.json"
+    return config_directory() / "attribution.json"
 
 
 def default_credit():
@@ -422,6 +421,11 @@ def confirm_plan(args):
         set_cover_selection(config, args.cover)
     require(config.get("coverSelection"), "Confirm the artwork or use --without-cover.")
     selected_cover(config)
+    native = require_catalogue_match(config["program"], config["routine"], config["music"])
+    if native["status"] != "custom":
+        config["catalogReview"] = native
+    else:
+        config.pop("catalogReview", None)
     config["identityConfirmation"] = confirm_recording_plan(config)
     write_json(args.output, config)
     if args.remember_credit:
@@ -659,8 +663,12 @@ def plan(args):
         value["identityConfirmation"] = confirm_recording_plan(value)
     value["reviewSources"] = review
     value["musicWarnings"] = warnings
+    native = catalog_check(program, routine, value["music"])
+    if native["status"] != "custom":
+        value["catalogReview"] = native
     write_json(args.output, value)
     print(json.dumps({"musicProposed": len(value["music"]), "reviewSources": len(review),
+                      "catalog": native["status"], "catalogBlockers": native["blockers"],
                       "musicWarnings": len(warnings),
                       "coverCandidates": len(value.get("coverCandidates", [])),
                       "projectName": value["projectName"], "routineName": value["routineName"],
@@ -714,6 +722,7 @@ def analyze(args):
     songs = config["music"]
     require(1 <= len(songs) <= 128, "Choose the music files in the plan")
     validate_slots(program, songs)
+    require_catalogue_match(program, routine, songs)
     def inspect_audio(row):
         path = Path(row["file"]).resolve(strict=True)
         require(extension(path) in AUDIO, f"Unsupported audio: {path.name}")
@@ -758,7 +767,7 @@ def analyze(args):
                 if intervals_for_track := intervals.get(song["section"]):
                     record["intervalReview"] = intervals_for_track
             stem = track_stem(Path(song["file"]).stem, program, config["routine"])
-            if song["variant"] in {"combo45", "combo45Alternative", "combo45Bonus"} and (
+            if song.get("scoreVariant", song["variant"]) in {"combo45", "combo45Alternative", "combo45Bonus"} and (
                     record.get("sectionFunction") or {}).get("page"):
                 record["classEdition"] = {"minutes": 45, "page": record["sectionFunction"]["page"], "approved": False}
             elif song["variant"] == "alternative" and re.match(r"(?i)^(?:EXPRESS|E)[ ._-]*\d+", stem):
@@ -811,13 +820,13 @@ def same_source(value, expected):
 
 
 def source_selection(song):
-    return {key: song[key] for key in ("section", "variant", "catalogTrackID", "pdfPages") if key in song}
+    return {key: song[key] for key in ("section", "variant", "catalogTrackID", "scoreVariant", "pdfPages") if key in song}
 
 
 def reviewed_recording_roster(config, reviewed):
     return [
         {
-            "selection": {key: song[key] for key in ("section", "variant", "catalogTrackID") if key in song},
+            "selection": {key: song[key] for key in ("section", "variant", "catalogTrackID", "scoreVariant") if key in song},
             "source": track["source"],
         }
         for song, track in zip(config["music"], reviewed, strict=True)
@@ -970,6 +979,10 @@ def validate_slots(program, songs):
                 f"Invalid music section or variant: {song['section']}")
         require(not section[2] or program == "BJ" or program not in NATIVE_PROGRAMS,
                 f"{program} requires a whole section: {song['section']}")
+        if "scoreVariant" in song:
+            require(program in NATIVE_PROGRAMS and song["scoreVariant"] in VARIANTS
+                    and song.get("catalogTrackID") and song["scoreVariant"] != song["variant"],
+                    f"{song['section']} · 原谱版别差异须绑定已核实的原生 catalogTrackID。")
         for key, limit in (("catalogTrackID", 128), ("title", 256)):
             if (value := song.get(key)) is not None:
                 require(value and valid_text(value, limit), f"Invalid {key} in {song['section']}")
@@ -1260,6 +1273,8 @@ def validate_manifest(value):
                 and re.fullmatch(r"[a-f0-9]{64}", asset["sha256"]) is not None, "Invalid media entry")
     for item in songs:
         require(type(item["duration"]) in (int, float) and 0 < item["duration"] <= 43200, "Invalid music duration")
+        if "scoreVariant" in item:
+            require(item.get("sectionFunction") and pdf, f"{item['section']} · 版别映射需要可核实的功能页。")
         if (edition := item.get("classDurationMinutes")) is not None:
             require(type(edition) is int and 5 <= edition <= 180, "Invalid recording edition.")
         if (chapter := item.get("chapter")) is not None:
@@ -1297,6 +1312,16 @@ def validate_manifest(value):
 def validate_cues(item, pdf):
     validate_clock(item)
     rows = item.get("cues")
+    if "scoreTimeCorrections" in item:
+        require(pdf and rows, "Timing observations need a score and playable cues.")
+        validate_corrections(item["scoreTimeCorrections"], pdf["pageCount"])
+    if clock := item.get("scoreClock"):
+        shift = clock["offsetSeconds"]
+        require(0 < shift <= 30 and rows and all(row["time"] >= shift for row in rows),
+                f"{item['section']} · App 的 scoreClock 只接受 0 到 30 秒的正片头偏移。"
+                "变速映射用 sourceScoreClock 保存证据，动作使用换算后的录音时间。")
+    if "sourceScoreClock" in item:
+        require(rows, "A source tempo map needs timed recording cues")
     require(rows is None or (pdf and isinstance(rows, list) and 1 <= len(rows) <= 4096),
             "Cues require a bounded source PDF")
     if "timelineLayout" in item:
@@ -1473,7 +1498,8 @@ class ReviewedContent:
 
 
 def reviewed_song(song, findings, pdf, video, *, reference_rows=None, program=None):
-    row = {key: song[key] for key in ("section", "variant", "catalogTrackID", "title", "pdfPage") if key in song}
+    row = {key: song[key] for key in ("section", "variant", "catalogTrackID", "scoreVariant", "title", "pdfPage")
+           if key in song}
     row["duration"] = findings["duration"]
     if "timelineLayout" in findings:
         row["timelineLayout"] = findings["timelineLayout"]
@@ -1505,10 +1531,16 @@ def reviewed_song(song, findings, pdf, video, *, reference_rows=None, program=No
     if "sourceWithoutChapter" in findings:
         row["sourceWithoutChapter"] = findings["sourceWithoutChapter"]
     if timeline := approved_timeline(song, findings):
+        if "scoreTimeCorrections" in findings:
+            row["scoreTimeCorrections"] = findings["scoreTimeCorrections"]
+        if "pdfPage" not in row and timeline[0].get("page"):
+            row["pdfPage"] = timeline[0]["page"]
         if "scoreClock" in findings:
-            row["scoreClock"] = findings["scoreClock"]
+            clock = findings["scoreClock"]
+            field = "sourceScoreClock" if clock.get("basis") == "tempoMatchedRecording" else "scoreClock"
+            row[field] = clock
             validate_clock(row)
-        row["cues"] = recording_rows(timeline, row.get("scoreClock"), reference_rows=reference_rows)
+        row["cues"] = recording_rows(timeline, timing_evidence(row), reference_rows=reference_rows)
         row["cues"] = [compatible_phrase_cue(cue) for cue in row["cues"]]
     if function := approved_section_function(song, findings, pdf):
         row["sectionFunction"] = function
@@ -1542,6 +1574,7 @@ def inspect_review_sources(review, *, for_delivery=False, source_limited=False):
     require(len(config["music"]) == len(review["tracks"]), "Review does not cover every music file")
     validate_confirmed_recordings(config, review["tracks"])
     validate_slots(program, config["music"])
+    require_catalogue_match(program, routine, config["music"])
     require(review.get("programRoutine", [program, routine]) == [program, routine],
             "Project or routine changed. Update the plan and run analyze again.")
     for song, findings in zip(config["music"], review["tracks"]):
@@ -1554,17 +1587,18 @@ def inspect_review_sources(review, *, for_delivery=False, source_limited=False):
         outro_issues = rpm_outro_roster_issues(read_rpm_outros(pdf_path), config["music"])
         require(not outro_issues, "\n".join(outro_issues))
     selections = list(zip(config["music"], review["tracks"], strict=True))
-    by_slot = {(song["section"], song["variant"]): (song, findings) for song, findings in selections}
     songs = []
     for song, findings in selections:
         reference_rows = None
         if (clock := findings.get("scoreClock")) and clock.get("mappedEnding"):
-            pair = by_slot.get((clock.get("referenceSection"), clock.get("referenceVariant")))
+            pair = reference_pair(clock, selections)
             require(pair is not None, "The mapped final block needs a reviewed reference score")
             reference_rows = approved_timeline(*pair)
         songs.append(reviewed_song(song, findings, source_pdf, source_video, reference_rows=reference_rows,
                                   program=program))
-    if any(track.get("scoreClock") for track in songs):
+    if source_pdf:
+        check_source_corrections(pdf_path, songs, program, source_pdf["pageCount"])
+    if any(timing_evidence(track) for track in songs):
         verify_recordings(songs, [same_source(Path(song["file"]), evidence["source"])
                                   for song, evidence in zip(config["music"], review["tracks"], strict=True)])
     if program == "RPM":
@@ -1575,7 +1609,8 @@ def inspect_review_sources(review, *, for_delivery=False, source_limited=False):
             _, observations, _ = extract_cues(pdf_path, [{**song, "pdfPages": pinned}
                                                         for song, pinned in claimed], page_numbers=pages)
             for (song, _), observation in zip(claimed, observations, strict=True):
-                mismatches = mismatched_rpm_parameters(recording_rows(observation["rows"], song.get("scoreClock")), song["cues"])
+                observation = corrected_observations(song, observation, source_pdf["pageCount"])
+                mismatches = mismatched_rpm_parameters(recording_rows(observation["rows"], timing_evidence(song)), song["cues"])
                 require(not mismatches, f"{song['section']} · 阻力、踏频或 PI 无法对应原谱，请核对时间与物理页。")
     if program == "SPRINT" and pdf_path:
         timed = [(song, sorted({cue["page"] for cue in song["cues"]})) for song in songs if song.get("cues")]
@@ -1584,7 +1619,8 @@ def inspect_review_sources(review, *, for_delivery=False, source_limited=False):
             _, observations, _ = extract_cues(pdf_path, [{**song, "pdfPages": pinned}
                                                         for song, pinned in timed], page_numbers=pages)
             for (song, _), observation in zip(timed, observations, strict=True):
-                if mismatches := sprint_source_mismatches(recording_rows(observation["rows"], song.get("scoreClock")), song["cues"]):
+                observation = corrected_observations(song, observation, source_pdf["pageCount"])
+                if mismatches := sprint_source_mismatches(recording_rows(observation["rows"], timing_evidence(song)), song["cues"]):
                     require(False, f"{song['section']} · 原谱可读的页码、时点、间歇、动作或骑行参数与审核不符："
                                    + str(mismatches[:4]))
     verify_source_chapter_limits(pdf_path, songs, source_video)
@@ -1769,6 +1805,7 @@ def package(args, *, review=None, content=None):
             manifest["classTemplatesFile"] = identity(path)
             files.append(path)
         assets = validate_manifest(manifest)
+        require_catalogue_match(manifest["program"], manifest["routine"], manifest["music"])
         encoded = json.dumps(manifest, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
         require(len(encoded) <= MAX_MANIFEST and 12 + len(encoded) + sum(a["bytes"] for a in assets) <= MAX_PACKAGE,
                 "Package exceeds the format size limit")
@@ -1847,10 +1884,12 @@ def verify(path, *, manual_functions=None):
         encoded, manifest = read_manifest(stream)
         package_digest = container_digest(encoded)
         assets = validate_manifest(manifest)
+        catalog = require_catalogue_match(manifest["program"], manifest["routine"], manifest["music"])
         template_asset = manifest.get("classTemplatesFile")
         checks_functions = manual_functions is None and any(item.get("sectionFunction") for item in manifest["music"])
         has_chapter_limits = any(song.get("sourceWithoutChapter") for song in manifest["music"])
-        pdf_asset = manifest["pdf"]["asset"] if checks_functions or template_asset or has_chapter_limits else None
+        edits = any("scoreTimeCorrections" in song for song in manifest["music"])
+        pdf_asset = manifest["pdf"]["asset"] if checks_functions or template_asset or has_chapter_limits or edits else None
         for asset in assets:
             mirror = pdf if asset is pdf_asset else class_file if asset is template_asset else None
             consume(stream, asset, package_digest=package_digest, mirror=mirror)
@@ -1860,6 +1899,10 @@ def verify(path, *, manual_functions=None):
             class_file.seek(0)
             templates = read_class_template_document(class_file, manifest["pdf"])
         if pdf_asset is not None:
+            if edits:
+                pdf.seek(0)
+                check_source_corrections(pdf, manifest["music"], manifest["program"], manifest["pdf"]["pageCount"])
+                pdf.seek(0)
             verify_source_chapter_limits(pdf, manifest["music"], manifest.get("video"))
             pdf.seek(0)
             grit = grit_source_evidence(pdf, manifest["music"], manifest["routine"]) if manifest["program"] == "GRIT" else None
@@ -1878,7 +1921,7 @@ def verify(path, *, manual_functions=None):
             (after.st_ino, after.st_size, after.st_mtime_ns), "Package changed during verification")
     return {"file": path.name, "bytes": before.st_size, "sha256": package_digest.hexdigest(),
             "manifestSHA256": hashlib.sha256(encoded).hexdigest(),
-            "releaseDate": manifest.get("releaseDate"),
+            "releaseDate": manifest.get("releaseDate"), "catalog": catalog,
             **({"projectAppearance": manifest["projectAppearance"]} if "projectAppearance" in manifest else {}),
             "music": len(manifest["music"]), "video": bool(manifest.get("video")), "pdf": bool(manifest.get("pdf")),
             "cover": bool(manifest.get("cover")), "chapters": sum("chapter" in m for m in manifest["music"]),
@@ -1889,9 +1932,19 @@ def verify(path, *, manual_functions=None):
             "classTemplateManualReview": manual_formats if templates else []}
 
 
+def move_tempo_evidence(manifest):
+    # Old authoring versions wrote tempo adjustments into the reader's positive lead-in field.
+    # Cue times already use the recording clock. Reapplying the transformation would shift them twice.
+    for song in manifest["music"]:
+        if (song.get("scoreClock") or {}).get("basis") == "tempoMatchedRecording":
+            require("sourceScoreClock" not in song, "Conflicting source clock declarations")
+            song["sourceScoreClock"] = song.pop("scoreClock")
+
+
 def extract_manifest(args):
     with args.package.open("rb") as stream:
         _, manifest = read_manifest(stream)
+    move_tempo_evidence(manifest)
     validate_manifest(manifest)
     write_json(args.output, manifest)
 
@@ -1906,7 +1959,9 @@ def revise(args):
             and updated.get("revisionLabel") == previous_manifest.get("revisionLabel"),
             "Revise the manifest from this exact prior edition")
     updated.update(revision_fields(args.revision, previous_manifest))
+    move_tempo_evidence(updated)
     reviewed_assets = validate_manifest(updated)
+    require_catalogue_match(program, routine, updated["music"])
     for song in updated["music"]:
         require(not unresolved_repeat_times(song.get("cues") or []),
                 f"Finish structural repeats before submitting {song['section']}")
@@ -1932,6 +1987,7 @@ def revise(args):
         _, old = read_manifest(source)
         require((program, routine) == (old["program"], old["routine"]) and updated["revision"] > old["revision"],
                 "A revision must retain the package identity and increase its version")
+        move_tempo_evidence(old)
         old_assets = validate_manifest(old)
         require(old_assets == reviewed_assets, "Changing media requires building a new package from source")
         scratch = Path(directory)
@@ -2020,6 +2076,7 @@ def revise(args):
 
 
 def doctor():
+    from app_catalog import load_catalogue
     import numpy
     import pdfplumber
 
@@ -2033,7 +2090,17 @@ def doctor():
     for path in sorted(files):
         fingerprints.update(path.relative_to(root).as_posix().encode("utf-8") + b"\0")
         fingerprints.update(hashlib.sha256(path.read_bytes()).digest())
+    available, issues = {}, {}
+    for program in sorted(NATIVE_PROGRAMS):
+        if not catalogue_path(program).is_file():
+            continue
+        try:
+            digest, releases, build = load_catalogue(program)
+            available[program] = {"snapshotBuild": build, "releases": len(releases), "sha256": digest}
+        except (ValueError, OSError) as error:
+            issues[program] = str(error)
     print(json.dumps({"version": VERSION, "implementationSHA256": fingerprints.hexdigest(),
+                      "localCatalogs": list(available), "catalogDetails": available, "catalogIssues": issues,
                       "python": sys.version.split()[0], "numpy": numpy.__version__,
                       "pdfplumber": pdfplumber.__version__,
                       "ocr": bool(shutil.which("tesseract")), "ocrLanguages": ocr_languages(),
@@ -2072,8 +2139,26 @@ def physical_pages(value):
 
 def inspect_score(args):
     source = checked_pdf_path(args.score)
-    index = export_score_pages(source, args.pages, args.output_dir)
-    print(json.dumps({"index": str(index.resolve()), "pages": args.pages}, ensure_ascii=False))
+    if getattr(args, "overview", False):
+        index = export_score_overview(source, args.output_dir)
+    else:
+        index = export_score_pages(source, args.pages, args.output_dir)
+    print(json.dumps({"index": str(index.resolve()), "pages": args.pages or read_json(index)["pageCount"]},
+                     ensure_ascii=False))
+
+
+def app_check(args):
+    from app_readiness import inspect_input
+    try:
+        result = inspect_input(args.input, payloads=args.payloads)
+    except (ValueError, TypeError, KeyError, AttributeError, IndexError, OSError) as error:
+        result = {"appImportVerified": False, "blockers": [str(error)]}
+    if args.output:
+        require(not args.output.exists() and not args.output.is_symlink(), "Choose a new report path.")
+        write_json(args.output, result)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if result["blockers"]:
+        raise SystemExit(2)
 
 
 def review_problems(review, *, source_limited=False):
@@ -2139,11 +2224,13 @@ def review_problems(review, *, source_limited=False):
 
 
 def check_review(args):
+    from app_readiness import readiness
     review = read_json(args.review)
     blockers = review_problems(review, source_limited=args.source_limited)
+    content = None
     if not blockers:
         try:
-            inspect_review_sources(review, for_delivery=True, source_limited=args.source_limited)
+            content = inspect_review_sources(review, for_delivery=True, source_limited=args.source_limited)
         except ValueError as error:
             blockers.extend(str(error).splitlines())
     if not blockers and getattr(args, "measure_video", False) and review["plan"].get("video"):
@@ -2161,7 +2248,11 @@ def check_review(args):
                 paths.append(same_source(song["file"], record["source"]))
                 songs.append(candidate)
         blockers.extend(chapter_preflight(songs, paths, video, review["video"]["duration"]))
-    print(json.dumps({"readyToBuild": not blockers, "blockers": blockers}, ensure_ascii=False, indent=2))
+    result = {"readyToBuild": not blockers, "blockers": blockers}
+    if content:
+        simulation = readiness({**review["plan"], "music": content.songs}, content.templates, stage="reviewed")
+        result.update(catalog=simulation["catalog"]["status"], observations=simulation["observations"])
+    print(json.dumps(result, ensure_ascii=False, indent=2))
     if blockers:
         raise SystemExit(2)
 
@@ -2235,6 +2326,18 @@ def main():
     parser.add_argument("--version", action="version", version=VERSION)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor")
+    p = commands.add_parser("app-check", help="Read-only import, class placement and action target diagnostics")
+    p.add_argument("input", type=Path, help="Plan, review, manifest, .ssroutine or .ssroutinesigned")
+    p.add_argument("--output", type=Path, help="Optional new private JSON report")
+    p.add_argument("--payloads", action="store_true", help="Stream and verify asset hashes independently of identity")
+    p = commands.add_parser("study", help="Compare one recording's score, waveform, actions and video frames locally")
+    p.add_argument("review", type=Path)
+    p.add_argument("--track", type=int, required=True, help="Recording position in review, starting at 1")
+    p.add_argument("--pages", type=physical_pages, help="Override the proposed physical pages for inspection only")
+    p.add_argument("--frames", action="store_true", help="Extract early, middle and late chapter observations")
+    p.add_argument("--find-clock", action="store_true", help="Compare bands around an approximate chapter without editing it")
+    p.add_argument("--audio-stream", type=int, default=0, help="Video audio track for --find-clock, starting at 0")
+    p.add_argument("--output-dir", type=Path, required=True, help="A new private evidence directory")
     p = commands.add_parser("plan")
     p.add_argument("source", type=Path)
     p.add_argument("--program", required=True)
@@ -2293,7 +2396,9 @@ def main():
     p.add_argument("--skip-alignment", action="store_true")
     p = commands.add_parser("inspect-score", help="Render selected original score pages and positioned text for review")
     p.add_argument("score", type=Path)
-    p.add_argument("--pages", type=physical_pages, required=True, help="Physical PDF pages such as 4,6-8")
+    scope = p.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--pages", type=physical_pages, help="Physical PDF pages such as 4,6-8")
+    scope.add_argument("--overview", action="store_true", help="Numbered contact sheets of every physical page")
     p.add_argument("--output-dir", type=Path, required=True, help="New local folder for the page images and text")
     p = commands.add_parser("build")
     p.add_argument("review", type=Path)
@@ -2364,12 +2469,16 @@ def main():
             doctor()
         elif args.command == "verify":
             print(json.dumps(verify(args.package), ensure_ascii=False, indent=2))
+        elif args.command == "study":
+            from score_study import study
+            study(args)
         elif args.command == "submit":
             from batch_submission import submit
             submit(args)
         else:
             {"plan": plan, "confirm-plan": confirm_plan, "text-cover": text_cover, "attribution": attribution,
              "select-cover": select_cover, "analyze": analyze, "inspect-score": inspect_score, "build": package,
+             "app-check": app_check,
              "manifest": extract_manifest, "revise": revise, "finish": finish, "check-review": check_review}[args.command](args)
     except (ValueError, KeyError, TypeError, OSError, ImportError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")

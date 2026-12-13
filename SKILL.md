@@ -1,59 +1,41 @@
 ---
 name: ssplayer-package-creator
-description: "Create, repair, or verify local SSplayer routine packages from music, video, choreography PDFs and cover art. Interpret the score, bind recordings to cues and class formats, and prepare a checked contribution for the publisher."
+description: "制作、诊断、修订和质检 SSplayer 课程资源包。适用于原谱或波形图、音乐、教学视频、课程封面、运动动作时间线、Block、课表、导入失败、动作无法跳转及 .ssroutine / .ssroutinesigned 文件。Create, repair and verify SSplayer workout packages from local media and choreography scores."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.8.12"
+  version: "1.9.0"
 ---
 
-# SSplayer package creator
+# 用教练的使用路径制作 SSplayer 资源包
 
-Use the source material to decide what a coach should hear, see, and select in SSplayer. The model owns that interpretation. The scripts extract candidates and verify the selected files, times, pages, playable formats, and package bytes.
+先弄清教练在这套课里如何选曲、看谱、找动作、跟视频和排短课，再把原始证据映射到 App 能读取的字段。提取器给出候选。由你阅读原页、辨认同一录音、解释图表、核实边界并在冲突时做取舍。全程使用当前模型的视觉与语言能力，无需另传私有资料给模型服务。
 
-Use the shared package fields for course differences. Keep identity, source references and clock bounds exact. Choose how to read a page, match a recording or interpret a graph from the evidence in that edition. For an unfamiliar batch, take one representative routine through review and, when available, App playback before repeating the approach. Recheck any edition that changes layout or material.
+## 选择起点
 
-## Establish the batch
+- **已有包出错**。先保留发生故障的原件、版次和 SHA-256。运行 `app-check 文件` 定位容器、曲库、课表或时钟问题。核对来源和本地下载是否同一份。能复现时用同一 App 做新导入和已有资料库对照。按[修订与故障处理](references/app-check.md)走最小修复，保留未涉及的音视频。
+- **首次制作或新运动**。运行 `doctor` 和 `plan`，用 `inspect-score 原谱.pdf --overview --output-dir 新目录` 看全册。先试一套有难点的课，完成一次实际阅读和操作验证，再复用方法。换版面、换编排或换录音时重新判断。
+- **接手批次**。先读已有 plan、review、交付指纹和实际输出。按[环境与批次恢复](references/agent-setup.md)沿用正在运行的版本，复用已验证的录音和视频。只重做受影响的阶段。不要在同一套课上启动重复队列。
 
-- Use the source and destination authorized for this project. Work in local scratch space. Use `--workspace` to deliver under the actual project's `交付` folder, or `--output-dir` for an explicitly selected destination. Show the resolved destination.
-- Run `doctor` and `plan`. Compare the candidate recordings with the score, track list, and video. Settle the program, edition, display names, and any real ambiguity in `reviewSources` or `musicWarnings`.
-- For a revision, use the same project workspace with `plan --workspace`, point `--previous-package` at its latest verified unsigned package, or use `revise`. Plan looks in the local source, plan folder and project deliveries for the newest edition of the same routine. New delivery filenames use `PROJECT_ROUTINE_YYMMDDx.ssroutine`, for example `BP_101_261210a.ssroutine`. Use the local build date and the next lowercase edition letter for this routine. The first dated edition is `a`, and the sequence continues across dates and from `z` to `aa`. Keep the same `revisionLabel` in the manifest, the QC report and the fingerprint's `displayFilename`. Preserve the increasing numeric `revision` for in-place updates. See [naming and revision checks](references/quality-check.md#输入与命名).
-- Present unresolved cover, attribution, media and destination choices together. Apply choices already given. Check all distinct embedded covers and use one confirmed exact-edition cover throughout the routine. The [cover guide](references/quality-check.md#封面) lists sources for missing covers, including LESMILLS MUSIC TRACK LIST. List “音频原样，封面标签统一” and the default H.265 (hvc1). Use a saved byline when appropriate and save a default on request. Use reliable edition-specific sources for any missing release date and keep their precision.
-- Propose a project icon based on the verified program and source score. On the confirmed cover, inspect the routine-number ink and its backing for a recognizable project accent. Carry only reliable choices into `confirm-plan`; honor the maker's overrides and omit any uncertain field. See [project appearance](references/format.md#project-appearance).
-- Run `confirm-plan` and `analyze`. Preserve the confirmed recording roster through delivery. If only one chapter has uncertain video timing, keep its verified music and score and document the video limitation. For an interrupted batch, start at its latest confirmed plan, reviewed files, and verified packages. See [setup and resuming a batch](references/agent-setup.md#批次接手与中断恢复).
-- For RPM, compare the source score's music tracklist with the actual recordings before confirming that roster. Keep a source-listed OUTRO recording even when the video ends after the main class. See [RPM outro checks](references/quality-check.md#rpm-阻力踏频与-pi-色带).
-- Use project code `BPH` for BODYPUMP HEAVY. Match the printed track number and full recording when a section is assembled from several edits. See [BPH score checks](references/quality-check.md#bph-课种与动作时间线).
-- For LES MILLS CORE, cross-check the `CR45` filenames, embedded track tags, printed MUSIC list and 45-minute class order. Read each 45-minute or bonus choreography table on its own physical page. See [CORE score checks](references/quality-check.md#core-30-与-45-分钟课型).
+文中命令省略 `python3 scripts/ssroutine.py`。按项目授权选本地工作目录、交付目录和处理范围。用户已给出的名称、跳过规则、署名和发布范围直接沿用。先通过现有材料解决问题，只把确实影响成品且无法判断的选择汇总给用户。
 
-For 乐刻自研「肌肉塑造」, use `LKMG` after checking the printed MUSCLE GROWTH and Chinese edition numbers. Read the project-specific [score and recording guide](references/muscle-growth.md) before reviewing the timeline or teaching clips.
+## 先读出这套课的结构
 
-For course-format choices (Express A/B, A/B/C/D, or named alternatives), compare the actual slots on the format page for this release and duration. Verify explicit section codes, alternatives, consecutive sections and edition requirements. Use the printed name, including Express. Where the score explicitly explains the purpose of an option, store its short verbatim wording in `classTemplates[].selectionNote.source` and optionally a faithful Chinese rendering in `zhHans`. The declared template page is the evidence. Review the association with the correct column or row before sealing. When the score only lists tracks, omit the note; compatible players compare the stored slots. Never infer difficulty or audience from a letter. Older packages remain valid.
+1. 看目录、MUSIC、课型表、图例、动作页和续页。区分曲目、录音版本、动作段、教学提示、备用录音和课时方案。把可单独播放的文件与曲名、时长、谱页、片内标题逐一对应。原谱、文件名、音频标签与视频顺序可能各自不同。核清 `reviewSources` 和 `musicWarnings`，保留有依据的可选曲和片尾曲。
+2. 用最能解释这一页的方式阅读。先认轴和单位，再定时间起点。力量看组次、负荷和换边，舞蹈看组合与叠加，间歇看工作、恢复与轮次，骑行看阻力、速度与强度，身心课看保持和过渡。允许同一课程随段落改变结构。遇到新项目或难页，使用[按运动内容研判](references/coach-reading.md)和[原谱复核](references/quality-check.md)。课程名只帮助定位相关经验。
+3. 确认项目代码、期号、项目与套路显示名、发行时间及精度、公开署名、封面和可选图标配色。项目代码和展示名分开。发行时间与制作版次分开。对照每组内嵌封面，避开广告页、二维码和错期图。使用一张核实过的同版图统一封面与歌曲标签，缺图时参照[封面来源](references/quality-check.md#封面)。
+4. 运行 `app-check plan.json`。对原生项目按目标曲库确认唯一录音。纸谱版别、课时、App 曲库身份分别保存。资料不足时先保留候选。自建项目可直接用通用字段表达。按[字段说明](references/format.md)确认后运行 `confirm-plan` 和 `analyze`。曲目身份、文件或选页发生变化，重新确认对应计划。
 
-## Declare the course in the package
+## 逐曲推演和修正
 
-- Use the shared package fields for a new course. Write the verified course name and appearance, recording identities and alternatives, source pages, original exercise text, section functions, and class-format slot order. Place course-specific interpretation in the reviewed package so the same player can open another edition or program with the same rules.
-- Define each recording's presentation with its own `timelineLayout`, timed `block` openings and optional printed `blockTitle`. Put printed phrases, movement counts and repetitions into `musicPhraseCounts`, `actionRows`/`counts` and `repetitions` according to their source columns. Preserve the original notation. Leave uncertain fields absent and verify the default display.
-- Describe each teaching recording independently. Keep music cues on the independent recording's clock. Use `clockAnchors` for a fully verified correspondence, `partialClockAnchors` for a verified continuous interval, or a reviewed chapter for navigation only. Compare the action in the picture when the same song plays under an introduction, a phrase repeats, or a demonstration changes the timing. Keep unsupported intervals available on the music clock. See [chapter and clock declarations](references/video-clock.md#播放验收).
-- If the course needs a capability outside the documented schema, describe the missing behavior and keep the useful package fields. Propose a shared reader only when the requirement cannot be expressed in the existing format. Keep prior packages usable and check a different course against any new reader behavior.
+- 用 `app-check review.json` 看尚未确认的候选。对陌生版式、同节多录音、错位或漏读，用 `study review.json --track 录音序号 --frames --output-dir 新目录`。打开原页图、定位文字、真实波形和抽帧，结合试听判断。用 `--pages 4,6-8` 指定物理页。可重建整段动作，或仅更正有原页依据的一行。保留判断依据，逐项设 `approved`。禁止把所有候选直接批量通过。
+- 时间线按独立音乐的实际播放秒数写入。保留动作原文和简短图例，乐句、动作拍数、重复次数各归其位。遇到分组时核对开头、换边、重复展开和最后一次变化，按录音选 `block-cards` 或 `continuous`。同一秒多个动作在同一行组表达。没有时间依据的说明保持为说明。
+- 区分原谱时刻、音乐曲内秒、教学视频绝对秒。已找到大致章节但无法按动作跳转时，给 study 加 `--find-clock`。对照相关峰、口令和不同位置的画面，检验起始偏移、变速和剪接。依据[视频时钟](references/video-clock.md)选择整首同速、完整校准、局部校准或仅章节。保留可靠区间外的音乐动作，绝不外推缺失视频。
+- 对照该期课型逐一试排。保留 Express 原名和 A/B 差异，区分可选、替换、连续、特定课时与跨套路。检查实际录音能否填入，并确认自动选曲是否选中正确版本。只在使用者需要手选时提示位置及依据。
+- 证据冲突时回到相关物理页、录音和邻近段落，修正最小范围。强制约束来自真实文件、读包格式、目标曲库和可验证时间范围。陌生语言、版式、可选字段、曲数、颜色或脚本低置信度本身均不构成拒绝理由。遇到 App 无法表达的内容，交付可用部分并说明使用边界。
 
-## Interpret the score and the recordings
+## 验证和交付
 
-Start with the original page and its recording. Use `inspect-score` for page images and positioned text when the layout matters. If OCR or extraction loses a column, a continuation or a variant, correct the affected draft from the original. For slide decks or damaged text layers, verify the exported physical pages and affected tables against the source before binding cues to them. See [reviewing unfamiliar scores](references/quality-check.md#模型如何复核原谱).
-
-- **Identify the recording.** A printed A/B can be a playable recording, a course choice or a movement sequence. Check the music list, song, duration, and score relationship. A source may explicitly assign one choreography to a named substitute or a portion of it to a short edit. Verify that edit's own clock. Keep the PDF opening page distinct from the pages used for cues.
-- **Read the page like a coach.** Identify the role of each column and number before turning it into data. Absolute starts, elapsed durations, counts, repeats, and simultaneous exercises have different meanings. Use the visible group boundaries and continuation pages. Expand supported repeated sequences, preserving direction, counts, cues, and color. Keep an unclocked group together at its known start. Write individual action-to-count links only where the layout supports them. Use the common package fields for unfamiliar courses. Add the printed `blockTitle` to a verified opening row and use the reviewed recording's `timelineLayout` when coaches need a continuous list or block cards. Omit uncertain declarations. For RPM and SPRINT, preserve cycling instructions in English, declare the cycling columns, and check the aligned values in the phone and HTML previews. See [package fields](references/format.md#music-and-analysis) and [RPM guidance](references/quality-check.md#rpm-阻力踏频与-pi-色带).
-- **Interpret graphs and audio together.** Read the axes, labels and legend for this edition. Use neighboring phrases and the recording to decide whether a change is an action, recovery, edit, or spoken cue. Place a separate timestamp where the source supports it. Keep the confirmed group playable while reviewing an ambiguous change.
-- **Verify the chapter and the class.** Check independent early, middle, and late points. For doubtful chapters, inspect the visible title and clock, including short or bonus footage after the main class. Record audio matching or visual clock evidence as observed. Preserve every printed slot and its recording requirements. When the score explicitly calls for mixing releases, identify slots that need recordings from another release.
-- **Resolve disagreements from the source.** Correct the smallest part of the draft that is wrong. For a printed role the model can see, place its page, visible label, and recording link in the matching `review.tracks[].sectionFunctionReview`. Keep uncertainty specific to the claim it affects. Ask only when a missing decision or genuinely conflicting source would change the delivery.
-
-Use [the score review guide](references/quality-check.md#模型如何复核原谱) for unfamiliar layouts, [the clock guide](references/video-clock.md) for offset and drift, and the course notes for [BODYATTACK](references/quality-check.md#bodyattack-替换曲express-与课型), [BODYPUMP](references/quality-check.md#bodypump-block-与重复段), [SPRINT](references/quality-check.md#sprint-间歇负荷与训练方式), or [duration tables](references/quality-check.md#分段时长表与曲内时钟) when relevant.
-
-When the MUSIC column has an aligned phrase-length column, keep its ordered values in `musicPhraseCounts` and the lyric in `music`. Keep each movement's printed CTS and REPS in their own fields. Check long and missing lyric cues on a phone. For a recording with opening silence or a different ending, use [score and recording clocks](references/video-clock.md#recording-specific-score-clocks). Verify each variant separately. When a BA Express recording splices in a different end block, confirm the splice and the individual anchors against both recordings. Use the [BODYATTACK guidance](references/quality-check.md#bodyattack-替换曲express-与课型) for mapping that block and labeling the BA T5 alternate as E5.
-
-## Verify, build and deliver
-
-- Run `check-review` before encoding and use its actual exit status. Use `--measure-video` to refresh applicable audio measurements. For reviewed anchors, keep evidence for the matching actions, and check their declared bounds. Where available, import the exact signed package in the target SSplayer build. Check manual seeks, natural playback, switching to music, and reopening. For revisions verify the existing recording identity and user edits. For a multi-edition batch confirm that the editions coexist in one project. Record the observed checks in [playback acceptance](references/video-clock.md#播放验收). Continue independent routines while a specific one needs work.
-- Use `finish` for reviewed material and `--keep-going` for a batch. Preserve the audio packets, original dynamics, and selected video timing. Cover tag repairs use the confirmed artwork and leave the audio packets intact. Validate H.265, frame timing, audio/subtitle streams, and sampled quality. Apply an explicitly requested alternate video preset when relevant.
-- Open `qa_preview.py PACKAGE --strict` on blocked packages and repair the failing layer. Use `submit` or `finish --include-package` to reuse verified packages. Check existing encoders before restarting. See [local repairs](references/agent-setup.md#失败恢复与局部修订) and [subtitle evidence](references/agent-setup.md#字幕与交付范围).
-- For shared production, keep each running job on its loaded Skill version. Use [batch handoff and recovery](references/agent-setup.md#批次接手与中断恢复) to exchange evidence and reuse completed work.
-- Deliver the unsigned `.ssroutine` files under `套路资源包`, and one `<project>.ssfingerprints.json` covering the exact set. The publisher handles signing and keeps the same stem for the `.ssroutinesigned` file and catalog entry. When replacing an existing delivery, build in a separate directory with `--output-dir`, then check the selected filenames and hashes before switching. Keep the previous batch recoverable and read back the published checksums. When agents share a project, agree which agent switches the delivery and confirm any handoff before changing the published directory. To retain visual QA locally, run `qa_preview.py` and save its report in the review workspace.
-- Keep original materials, draft reviews, raw evidence and working logs local. Share only the specified deliverables and destinations authorized by the user. Report the local checks and any separately observed verification in SSplayer.
+1. 运行 `check-review review.json --measure-video`，解决实际阻断。按[制作示例](references/agent-setup.md#命令行示例)运行 `finish`，批处理用 `--keep-going`。按用户范围处理缺资料课程，明确要求跳过的直接跳过。保留原音频包数据和动态，视频压缩后核对清晰度、时长、音轨和定位。
+2. 用 `python3 scripts/qa_preview.py 成品.ssroutine --strict --output-dir 新目录` 看九宫格、报告和音画测量。看成品封面、发行日期、原谱入口、动作布局、教学章节和字幕采样。用 `app-check 成品` 取验收点。报告里明确区分离线检查、App 导入、保存重开及真实跳转。能运行 App 时核对分段、点按跳转、播放高亮、切回音乐、课型填充和重复导入，检查用户已有编辑。
+3. 修订沿用上一有效版，按日期与递增小写字母命名，例如 `261210a`、`261213b`，同步提高内部版本。用 `submit` 或 `finish --include-package` 复用已核实成品。交付 `套路资源包` 内的 .ssroutine 和本批 .ssfingerprints.json。签注和发布仅按用户授权走发布者流程。回读发布文件，核对文件名、版次、摘要和目录条目，再将旧包移到可回退位置。
+4. 工作稿、私有曲库、源媒体和抽帧保留在本地。报告成品位置、已验证范围、已跳过项目、尚需手选和未实测的部分。不要把离线推演写成真机通过。

@@ -13,7 +13,10 @@ Manifest length is at most 4 MiB. The total file is at most 12 GiB. Each asset d
 | schemaVersion | Integer 1 |
 | program, routine, revision | Package identity |
 | revisionLabel | Build date and lowercase edition letters, for example `261210a`. Required for new deliveries. Older manifests may omit it. The numeric `revision` still determines updates. |
-| music[].scoreClock | Verified mapping from printed seconds to this particular recording. Package cue times are already in playback seconds. |
+| music[].scoreClock | A measured positive recording lead-in of at most 30 seconds. Package cue times are already in playback seconds. |
+| music[].sourceScoreClock | Authoring evidence for a measured tempo change. Mutually exclusive with scoreClock. Only the review uses the printed clock. Do not convert package cues again. |
+| music[].scoreVariant | Printed version label when a verified native catalogTrackID uses a different variant. Keep the actual catalog variant in variant and the printed edition in classDurationMinutes where applicable. Include the matching source function and PDF. |
+| music[].scoreTimeCorrections | Specific misread times checked against the original physical page, recording and final actions. See [review examples](coach-reading.md). |
 | music[].chapter.clockAnchors | Optional reviewed mapping for the full music recording. Each anchor links its music time to whole-video time. |
 | music[].chapter.partialClockAnchors | Optional reviewed mapping for a proper subset of the music recording. Only the time between its reviewed endpoints can drive video action controls. |
 | music[].cues[].musicPhraseCounts | Ordered printed music phrases, for example `["4x8","4x8"]`. The compatible music text ends with the same values on a separate line. |

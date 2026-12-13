@@ -127,6 +127,8 @@ def track_panel(track, song, has_video, *, layout=None):
     rows = [("音乐时长", clock(track["duration"])),
             ("原谱入口", f"第 {track['pdfPage']} 个物理页" if track["pdfPage"] else "无指定页"),
             ("动作提示", f"{track['cueRows']} 条")]
+    if track["cueRows"] and "videoTargets" in track:
+        rows.append(("动作对应的视频位置", f"{track['videoTargets']} / {track['cueRows']} 条（离线推演）"))
     if function := track.get("sectionFunction"):
         function_status = track.get("sectionFunctionCheck")
         evidence = f"{function['name']} · 原谱第 {function['page']} 页"
@@ -208,7 +210,11 @@ def write_html(folder, manifest, report):
                   + "".join(f'<p class="note">{show(reason)}</p>'
                             for check in report["checks"].values() for reason in check["conditions"])
                   + review)
-    delivery_sections += delivery_notes(report.get("advisories", []), "音频与视频观察")
+    advisory = report.get("advisories", [])
+    delivery_sections += delivery_notes([item for item in advisory if item.get("code") != "appReadiness"],
+                                        "音频与视频观察")
+    delivery_sections += delivery_notes([item for item in advisory if item.get("code") == "appReadiness"],
+                                        "课表与 App 读取提示")
     if review:
         review = f'<section class="panel"><h2>需要复核的曲目和发现</h2>{review}</section>'
     normal = "".join(panel for problem, panel in panels if not problem)

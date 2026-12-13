@@ -69,7 +69,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | BP 105 | R3 | `BP/BP_105_261211c.ssroutinesigned` |
 | BP 106 | R3 | `BP/BP_106_3.ssroutinesigned` |
 | BP 107 | R2 | `BP/BP_107_2.ssroutinesigned` |
-| BP 108 | R2 | `BP/BP_108_2.ssroutinesigned` |
+| BP 108 | 261213c | `BP/BP_108_261213c.ssroutinesigned` |
 | BP 109 | R3 | `BP/BP_109_3.ssroutinesigned` |
 | BP 110 | R2 | `BP/BP_110_2.ssroutinesigned` |
 | BP 111 | R4 | `BP/BP_111_4.ssroutinesigned` |
@@ -89,7 +89,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | BP 125 | R5 | `BP/BP_125_5.ssroutinesigned` |
 | BP 126 | R2 | `BP/BP_126_261211b.ssroutinesigned` |
 | BP 127 | R3 | `BP/BP_127_261211c.ssroutinesigned` |
-| BP 128 | R2 | `BP/BP_128_2.ssroutinesigned` |
+| BP 128 | 261213c | `BP/BP_128_261213c.ssroutinesigned` |
 | BP 129 | R3 | `BP/BP_129_261211a.ssroutinesigned` |
 | BP 130 | R2 | `BP/BP_130_2.ssroutinesigned` |
 | BP 131 | R2 | `BP/BP_131_2.ssroutinesigned` |

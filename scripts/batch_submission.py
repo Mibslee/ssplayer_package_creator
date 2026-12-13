@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 
+from app_catalog import require_catalogue_match
 from ssroutine import MAX_PACKAGE, author_identity, digest, read_json, read_manifest, require, validate_manifest, write_json
 from media_analysis import unresolved_repeat_times
 from delivery_policy import assess_delivery, blocker_lines
@@ -60,6 +61,7 @@ def package_header(source):
     with source.open("rb") as stream:
         encoded, manifest = read_manifest(stream)
     validate_manifest(manifest)
+    require_catalogue_match(manifest["program"], manifest["routine"], manifest["music"])
     for song in manifest["music"]:
         require(not unresolved_repeat_times(song.get("cues") or []),
                 f"{source.name} {song['section']} 仍有未展开的重复段")
@@ -87,6 +89,8 @@ def seal_package(source, header, work, font, source_limited, observation, observ
                           sealed_copy=package, overview_only=True)
     evidence = work / (stem + ".qa")
     report = read_json(evidence / "qa.json")
+    for note in report.get("appReadiness", {}).get("observations", []):
+        print(f"{name} · {note}", file=sys.stderr, flush=True)
     require(report["manifestSHA256"] == hashlib.sha256(encoded).hexdigest(),
             f"Package identity changed during review: {source.name}")
     if observed:

@@ -69,9 +69,12 @@ Windows PowerShell 可用 `py -3 -m venv .venv`，后两条命令的 Python 路�
     python scripts/ssroutine.py doctor
     python scripts/ssroutine.py attribution
     python scripts/ssroutine.py plan "/资料/TONE 26" --program TONE --routine 26 --release-date 2024Q3 --output plan.json
+    python scripts/ssroutine.py app-check plan.json
     python scripts/ssroutine.py confirm-plan plan.json --project-name "综合训练" --routine-name "TONE 第 26 期" --cover "/工作区/已确认.jpg" --credit "我的署名" --remember-credit --output confirmed-plan.json
     python scripts/ssroutine.py analyze confirmed-plan.json --output review.json
-    python scripts/ssroutine.py check-review review.json
+    python scripts/ssroutine.py study review.json --track 1 --frames --output-dir first-song
+    python scripts/ssroutine.py app-check review.json --output review-targets.json
+    python scripts/ssroutine.py check-review review.json --measure-video
     python scripts/ssroutine.py finish review.json --workspace "/当前项目工作目录"
 
 在创建 MiniMax Code 等项目时已选工作文件夹的，直接用该目录。提前显示完整的交付路径，放进原有的批次确认中。用户本轮明确指定其他交付位置时，用 `--output-dir`。历史批次位置只用于查阅已有成品。

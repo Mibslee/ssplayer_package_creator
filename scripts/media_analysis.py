@@ -18,6 +18,7 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
+from app_catalog import verified_collision
 from bodypump import (block_boundaries, expand_blocks, heavy_action_paragraphs, heavy_weight_selection, legacy_set_rows,
                       mirror, phrase_size, phrase_words)
 from music_phrases import phrase_column
@@ -1817,6 +1818,23 @@ def class_format_suggestions(path, pages=None):
     return sorted([*guesses, *named], key=lambda item: item["page"])
 
 
+def score_recording(song, headings, program):
+    """Read the printed edition without changing the catalogue identity used for import."""
+    if "scoreVariant" in song:
+        return {**song, "variant": song["scoreVariant"]}
+    function = song.get("sectionFunction")
+    if not function or not verified_collision(program, song):
+        return song
+    # Prior packages have no separate scoreVariant. Only recover the label on
+    # the verified function page, with an exact title and an unambiguous heading.
+    printed = [heading for heading in headings.get(function["page"], ())
+               if heading.variant_source == "explicit" and heading.replacement is None
+               and check_section_function({**song, "variant": heading.variant}, heading)[0] == "matched"]
+    if len(printed) == 1 and printed[0].variant != song["variant"]:
+        return {**song, "variant": printed[0].variant}
+    return song
+
+
 def inspect_section_functions(path, songs, *, program=None):
     claimed = [song for song in songs if song.get("sectionFunction")]
     if not claimed:
@@ -1835,8 +1853,9 @@ def inspect_section_functions(path, songs, *, program=None):
             legacy = legacy_bodypump_page(page, positioned, index, alignment, candidate) if program == "BP" else None
             headings[index] = ([legacy[0]] if legacy else choreography_headings(
                 positioned, page.width, alignment, candidate, page_text=page.extract_text(x_tolerance=1) or ""))
+        editions = [score_recording(song, headings, program) for song in claimed]
         return [check_section_function(song, heading_for_song(song, headings[song["sectionFunction"]["page"]]))
-                for song in claimed]
+                for song in editions]
 
 
 def _source_timelines(song, timelines, parsed_pages):
@@ -1947,7 +1966,8 @@ def extract_cues(path, songs, ocr=False, *, page_numbers=None, program=None):
     import pdfplumber
     alignment = alignment_module()
     reader = ScorePageReader(path)
-    has_shared_score_candidate = any(song["variant"] in {"alternative", "combo45Alternative"} for song in songs)
+    has_shared_score_candidate = any(song.get("scoreVariant", song["variant"]) in {"alternative", "combo45Alternative"}
+                                     for song in songs)
     with pdfplumber.open(path) as pdf:
         words = {}
         found = []
@@ -1980,7 +2000,8 @@ def extract_cues(path, songs, ocr=False, *, page_numbers=None, program=None):
         parsed_pages = {page.page_number: page for page in found}
         named_pages = sorted(headings)
         result = []
-        for song in songs:
+        for original in songs:
+            song = score_recording(original, headings, program)
             recording = recording_identity(song)
             candidates = _source_timelines(song, timelines, parsed_pages)
             if not candidates and recording[2] in {"alternative", "combo45Alternative"}:
@@ -2030,6 +2051,8 @@ def extract_cues(path, songs, ocr=False, *, page_numbers=None, program=None):
                 status = "needsExpansion" if pending else "review"
             result.append({"rows": rows, "pages": list(pages), "approved": False,
                            "status": status, "structuralRepeatTimes": repeats})
+            if song["variant"] != original["variant"]:
+                result[-1]["scoreVariant"] = song["variant"]
             if expansion:
                 result[-1]["blockExpansion"] = expansion
             selected = set(song.get("pdfPages") or ())

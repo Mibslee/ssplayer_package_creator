@@ -39,7 +39,8 @@ from ssroutine import (MAGIC, MAX_PACKAGE, RejectAudioEdit, check_class_template
 from sprint_score import sprint_source_mismatches
 from subtitle_check import inspect_screen_subtitles, read_frame, subtitle_summary
 from package_revision import package_stem
-from score_clock import recording_rows, verify_recordings
+from score_clock import recording_rows, reference_pair, timing_evidence, verify_recordings
+from score_review import check_source_corrections
 from music_phrases import mismatched_printed_phrases
 from muscle_growth import PROGRAM as MUSCLE_GROWTH, read_score as read_muscle_growth_score, score_mismatches
 
@@ -731,6 +732,8 @@ def screenshot_cards(manifest, files, report, font_path):
 
 
 def generate(args, *, sealed_copy=None, overview_only=False):
+    from app_readiness import readiness
+    templates = []
     root = args.output_dir
     root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="ssroutine-qa-") as staging, \
@@ -913,8 +916,12 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                 else:
                     _, proposals, warnings = extract_cues(optional["pdf"], manifest["music"],
                                                          program=manifest["program"])
-                source_recordings = {(song["section"], song["variant"]): (song, observation)
-                                     for song, observation in zip(manifest["music"], proposals, strict=True)}
+                try:
+                    proposals = check_source_corrections(optional["pdf"], manifest["music"], manifest["program"],
+                                                         manifest["pdf"]["pageCount"], proposals)
+                except ValueError as error:
+                    add_issue(report, "timeline", str(error))
+                source_recordings = list(zip(manifest["music"], proposals, strict=True))
                 if warnings:
                     report["pdfWarnings"] = warnings
                 if missing_cues:
@@ -994,13 +1001,12 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                     elif has_printed_timeline and not song.get("cues"):
                         add_condition(report, "timeline", f"{song['section']} 原谱有可读时间表，包内未提供对应的动作时间线。")
                     elif has_printed_timeline:
-                        score_clock = song.get("scoreClock")
+                        score_clock = timing_evidence(song)
                         reference_rows = None
                         mapped = (score_clock or {}).get("mappedEnding")
                         if mapped:
-                            slot = score_clock["referenceSection"], score_clock["referenceVariant"]
-                            reference_song, reference = source_recordings.get(slot, ({}, {}))
-                            shift = (reference_song.get("scoreClock") or {}).get("offsetSeconds")
+                            reference_song, reference = reference_pair(score_clock, source_recordings) or ({}, {})
+                            shift = (timing_evidence(reference_song) or {}).get("offsetSeconds")
                             if shift is not None and reference["status"] != "unresolved":
                                 first = mapped["referenceScoreSeconds"][0]
                                 printed = [row for row in reference["rows"] if row["time"] >= first]
@@ -1077,6 +1083,13 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                     ]}
             except (ValueError, OSError, pypdfium2.PdfiumError):
                 add_issue(report, "pdf", "原谱无法打开，或实际页数与清单不符。")
+        simulation = report["appReadiness"] = readiness(manifest, templates)
+        for detail in simulation["blockers"]:
+            add_issue(report, "contents", detail)
+        for detail in simulation["observations"]:
+            report["advisories"].append({"check": "contents", "code": "appReadiness", "detail": detail})
+        for row, coverage in zip(tracks, simulation["tracks"], strict=True):
+            row["videoTargets"] = coverage["videoTargets"]
         for key, reason in manifest.get("qualityNotes", {}).items():
             if report["checks"][key]["conditions"]:
                 add_condition(report, key, "制作者说明 · " + reason)
