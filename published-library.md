@@ -14,13 +14,14 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | [BPH](#bph) | 5 |
 | [BS](#bs) | 4 |
 | [CORE](#core) | 10 |
-| [DANCE](#dance) | 1 |
+| [DANCE](#dance) | 13 |
 | [GRIT](#grit) | 1 |
 | [RPM](#rpm) | 6 |
 | [SPRINT](#sprint) | 3 |
+| [TONE](#tone) | 13 |
 | [LKZY · 肌肉塑造](#肌肉塑造) | 1 |
 | [SMZY · 活力蹦床](#活力蹦床) | 10 |
-| **合计** | **106** |
+| **合计** | **131** |
 
 ## BA
 
@@ -140,7 +141,19 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
-| DANCE 13 | R1 | `DANCE/DANCE_13_1.ssroutinesigned` |
+| DANCE 01 | 261213a | `DANCE/DANCE_1_261213a.ssroutinesigned` |
+| DANCE 02 | 261213a | `DANCE/DANCE_2_261213a.ssroutinesigned` |
+| DANCE 03 | 261213a | `DANCE/DANCE_3_261213a.ssroutinesigned` |
+| DANCE 04 | 261213a | `DANCE/DANCE_4_261213a.ssroutinesigned` |
+| DANCE 05 | 261213a | `DANCE/DANCE_5_261213a.ssroutinesigned` |
+| DANCE 06 | 261213a | `DANCE/DANCE_6_261213a.ssroutinesigned` |
+| DANCE 07 | 261213a | `DANCE/DANCE_7_261213a.ssroutinesigned` |
+| DANCE 08 | 261213a | `DANCE/DANCE_8_261213a.ssroutinesigned` |
+| DANCE 09 | 261213a | `DANCE/DANCE_9_261213a.ssroutinesigned` |
+| DANCE 10 | 261213a | `DANCE/DANCE_10_261213a.ssroutinesigned` |
+| DANCE 12 | 261213a | `DANCE/DANCE_12_261213a.ssroutinesigned` |
+| DANCE 13 | 261213a | `DANCE/DANCE_13_261213a.ssroutinesigned` |
+| DANCE 14 | 261213a | `DANCE/DANCE_14_261213a.ssroutinesigned` |
 
 ## GRIT
 
@@ -166,6 +179,26 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | SPRINT 39 | R2 | `SPRINT/SPRINT_39_2.ssroutinesigned` |
 | SPRINT 40 | R2 | `SPRINT/SPRINT_40_2.ssroutinesigned` |
 | SPRINT 41 | R3 | `SPRINT/SPRINT_41_3.ssroutinesigned` |
+
+## TONE
+
+| 套路 | 版本 | 资源包相对路径 |
+| --- | --- | --- |
+| TONE 21 | 261213a | `TONE/TONE_21_261213a.ssroutinesigned` |
+| TONE 22 | 261213a | `TONE/TONE_22_261213a.ssroutinesigned` |
+| TONE 23 | 261213a | `TONE/TONE_23_261213a.ssroutinesigned` |
+| TONE 24 | 261213a | `TONE/TONE_24_261213a.ssroutinesigned` |
+| TONE 25 | 261213a | `TONE/TONE_25_261213a.ssroutinesigned` |
+| TONE 26 | 261213a | `TONE/TONE_26_261213a.ssroutinesigned` |
+| TONE 27 | 261213a | `TONE/TONE_27_261213a.ssroutinesigned` |
+| TONE 28 | 261213a | `TONE/TONE_28_261213a.ssroutinesigned` |
+| TONE 29 | 261213a | `TONE/TONE_29_261213a.ssroutinesigned` |
+| TONE 30 | 261213a | `TONE/TONE_30_261213a.ssroutinesigned` |
+| TONE 31 | 261213a | `TONE/TONE_31_261213a.ssroutinesigned` |
+| TONE 32 | 261213a | `TONE/TONE_32_261213a.ssroutinesigned` |
+| TONE 33 | 261213a | `TONE/TONE_33_261213a.ssroutinesigned` |
+
+TONE 26 第 8 曲保留在教学视频中。独立录音需同版的 Todo Mucho，待素材补齐。
 
 ## LKZY
 

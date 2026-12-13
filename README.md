@@ -6,7 +6,7 @@
 
 ## 已完成资源包
 
-截至 **2026-12-11**，收录 **14 个项目**。
+截至 **2026-12-13**，收录 **15 个项目**。
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
@@ -18,15 +18,16 @@
 | BPH | **5** | 01–05 | — |
 | BS | **4** | 137–141 | 139 |
 | CORE | **10** | 53–64 | 54、56 |
-| DANCE | **1** | 13 | — |
+| DANCE | **13** | 01–14 | 11 |
 | GRIT | **1** | 57 | — |
 | RPM | **6** | 106–111 | — |
 | SPRINT | **3** | 39–41 | — |
+| TONE | **13** | 21–35 | 34–35 |
 | [LKZY · 肌肉塑造](#肌肉塑造) | **1** | 02 | — |
 | [SMZY · 活力蹦床](#活力蹦床) | **10** | 14–22、24 | 23 |
-| **合计** | **267** | | |
+| **合计** | **292** | | |
 
-百度网盘「SSplayer 资源库」共收录 12 个项目、106 套签注包。其中 LKZY 和 SMZY 位于「自研课程资源库」，其余 10 个项目位于「LM课程资料包」。文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
+百度网盘「SSplayer 资源库」共收录 13 个项目、131 套签注包。其中 LKZY 和 SMZY 位于「自研课程资源库」，其余 11 个项目位于「LM课程资料包」。文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
 
 展开项目，按年份和季度查看。浅蓝日历表示「未发布」，灰色图框表示「暂缺」，淡虚线框表示该季度暂无收录。
 
@@ -607,7 +608,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </details>
 
 <details>
-<summary><strong>DANCE</strong> · 1 套</summary>
+<summary><strong>DANCE</strong> · 13 套</summary>
 
 <table>
 <thead>
@@ -616,10 +617,31 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-upcoming.png" width="60" height="60" align="absmiddle" alt="DANCE 14 · 未发布">&#8288;&numsp;&numsp;&thinsp;<strong>14</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/14.jpg" width="60" height="60" align="absmiddle" alt="DANCE 14 封面">&#8288;&numsp;&numsp;&thinsp;<strong>14</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/13.jpg" width="60" height="60" align="absmiddle" alt="DANCE 13 封面">&#8288;&numsp;&numsp;&thinsp;<strong>13</strong>&numsp;&numsp;&thinsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/12.jpg" width="60" height="60" align="absmiddle" alt="DANCE 12 封面">&#8288;&numsp;&numsp;&thinsp;<strong>12</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="DANCE 11 · 缺教学视频">&#8288;&numsp;&numsp;&thinsp;<strong>11</strong>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2025</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/10.jpg" width="60" height="60" align="absmiddle" alt="DANCE 10 封面">&#8288;&numsp;&numsp;&thinsp;<strong>10</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/09.jpg" width="60" height="60" align="absmiddle" alt="DANCE 09 封面">&#8288;&numsp;&numsp;&thinsp;<strong>09</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/08.jpg" width="60" height="60" align="absmiddle" alt="DANCE 08 封面">&#8288;&numsp;&numsp;&thinsp;<strong>08</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/07.jpg" width="60" height="60" align="absmiddle" alt="DANCE 07 封面">&#8288;&numsp;&numsp;&thinsp;<strong>07</strong>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2024</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/06.jpg" width="60" height="60" align="absmiddle" alt="DANCE 06 封面">&#8288;&numsp;&numsp;&thinsp;<strong>06</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/05.jpg" width="60" height="60" align="absmiddle" alt="DANCE 05 封面">&#8288;&numsp;&numsp;&thinsp;<strong>05</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/04.jpg" width="60" height="60" align="absmiddle" alt="DANCE 04 封面">&#8288;&numsp;&numsp;&thinsp;<strong>04</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/03.jpg" width="60" height="60" align="absmiddle" alt="DANCE 03 封面">&#8288;&numsp;&numsp;&thinsp;<strong>03</strong>&numsp;&numsp;&thinsp;<br><img src="assets/routine-covers/dance/02.jpg" width="60" height="60" align="absmiddle" alt="DANCE 02 封面">&#8288;&numsp;&numsp;&thinsp;<strong>02</strong>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2023</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/01.jpg" width="60" height="60" align="absmiddle" alt="DANCE 01 封面">&#8288;&numsp;&numsp;&thinsp;<strong>01</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
   </tr>
 </tbody>
 </table>
@@ -697,6 +719,47 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 
 </details>
 
+<details>
+<summary><strong>TONE</strong> · 13 套</summary>
+
+<table>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q4&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q3&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q2&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q1&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2026</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="TONE 35 · 缺教学视频">&#8288;&numsp;&numsp;&thinsp;<strong>35</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="TONE 34 · 缺教学视频">&#8288;&numsp;&numsp;&thinsp;<strong>34</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/33.jpg" width="60" height="60" align="absmiddle" alt="TONE 33 封面">&#8288;&numsp;&numsp;&thinsp;<strong>33</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/32.jpg" width="60" height="60" align="absmiddle" alt="TONE 32 封面">&#8288;&numsp;&numsp;&thinsp;<strong>32</strong>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2025</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/31.jpg" width="60" height="60" align="absmiddle" alt="TONE 31 封面">&#8288;&numsp;&numsp;&thinsp;<strong>31</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/30.jpg" width="60" height="60" align="absmiddle" alt="TONE 30 封面">&#8288;&numsp;&numsp;&thinsp;<strong>30</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/29.jpg" width="60" height="60" align="absmiddle" alt="TONE 29 封面">&#8288;&numsp;&numsp;&thinsp;<strong>29</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/28.jpg" width="60" height="60" align="absmiddle" alt="TONE 28 封面">&#8288;&numsp;&numsp;&thinsp;<strong>28</strong>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2024</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/27.jpg" width="60" height="60" align="absmiddle" alt="TONE 27 封面">&#8288;&numsp;&numsp;&thinsp;<strong>27</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/26.jpg" width="60" height="60" align="absmiddle" alt="TONE 26 封面">&#8288;&numsp;&numsp;&thinsp;<strong>26</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/25.jpg" width="60" height="60" align="absmiddle" alt="TONE 25 封面">&#8288;&numsp;&numsp;&thinsp;<strong>25</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/24.jpg" width="60" height="60" align="absmiddle" alt="TONE 24 封面">&#8288;&numsp;&numsp;&thinsp;<strong>24</strong>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2023</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/23.jpg" width="60" height="60" align="absmiddle" alt="TONE 23 封面">&#8288;&numsp;&numsp;&thinsp;<strong>23</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/22.jpg" width="60" height="60" align="absmiddle" alt="TONE 22 封面">&#8288;&numsp;&numsp;&thinsp;<strong>22</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/tone/21.jpg" width="60" height="60" align="absmiddle" alt="TONE 21 封面">&#8288;&numsp;&numsp;&thinsp;<strong>21</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+  </tr>
+</tbody>
+</table>
+
+</details>
+
 发行季按原套路发布资料归类，各地区上线时间可能不同。BJ NINA 按 2018 年 9 月的官方抢先公开时间归为 Q3。[2026 Q3 发行资料](https://www.lesmills.com.au/news/instructors/2026/08/q3-26-release-highlights) · [2026 Q4 发行资料](https://www.lesmills.com/de/articles/les-mills-q4-26-release-highlights-whats-new) · [2026 Q4 配发公告](https://www.lesmills.com/jp/articles/q4-26-releases-highlights-by-jp-trainers-jp) · [UNITED 特别版](https://www.lesmills.com/us/articles/q320-release) · [NINA 特别版](https://www.lesmills.com/articles/dance-likenina)
 
 ### LKZY
@@ -732,7 +795,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 
 [技能入口](SKILL.md) · [制作和质检](references/quality-check.md) · [音画校时](references/video-clock.md) · [文件格式](references/format.md)
 
-提供原始资料目录。已选择项目工作目录时，成品默认放在其中的「交付」文件夹。也可为本批指定其他位置。一次制作多套时，把来源子目录、项目、套路号、版本和已确认日期汇总成清单，在同一步确认名称、封面、设置和实际交付路径。署名可在本机保存，可只改本批或更新默认。可为整批设视频质量，再为个别套路调整。一个套路产出一个文件，例如 `TONE_26_1.ssroutine`。
+提供原始资料目录。已选择项目工作目录时，成品默认放在其中的「交付」文件夹。也可为本批指定其他位置。一次制作多套时，把来源子目录、项目、套路号、版本和已确认日期汇总成清单，在同一步确认名称、封面、设置和实际交付路径。署名可在本机保存，可只改本批或更新默认。可为整批设视频质量，再为个别套路调整。一个套路产出一个文件，例如 `TONE_26_261213a.ssroutine`。
 
 首次选公开署名时，输入你希望显示的名字。勾选「设为默认」后，下次确认时会预填。只想这次改名或不署名，可直接修改本批选项。
 

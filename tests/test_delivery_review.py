@@ -9,14 +9,24 @@ from unittest.mock import patch
 
 from delivery_policy import class_recording_findings
 from rpm_score import read_rpm_outros, rpm_outro_roster_issues
-from ssroutine import (audio_only_score_variant, check_class_template_sources, class_format_suggestions, confirm_recording_plan,
-                       confirmation_values, identity, inspect_review_sources, plan, reviewed_song,
+from ssroutine import (audio_only_score_variant, author_identity, check_class_template_sources, class_format_suggestions,
+                       confirm_recording_plan, confirmation_values, identity, inspect_review_sources, labeled_album, plan, reviewed_song,
                        validate_confirmation, validate_confirmed_recordings, validate_manifest,
                        validate_source_chapter_limit, verify_source_chapter_limits, video_coverage_review)
 from test_mixed_pdf import write_pdf
 
 
 class ConfirmedRosterTests(unittest.TestCase):
+    def test_dance_album_identifies_the_release_and_flags_another_project(self):
+        recording = Path("03 Track.mp3")
+        media = {"format": {"tags": {"album": "Les Mills DANCE 04"}}, "streams": []}
+        source = (180, media)
+        self.assertEqual(author_identity("LM DANCE", "04"), ("DANCE", "4"))
+        self.assertEqual(labeled_album(recording, "DANCE", "4", source=source), (180, None, []))
+        for program, edition in (("DANCE", "6"), ("TONE", "24")):
+            with self.subTest(program=program, edition=edition):
+                self.assertIn("DANCE 4", labeled_album(recording, program, edition, source=source)[1])
+
     def test_video_coverage_leaves_room_for_a_recording_the_matcher_missed(self):
         tracks = [
             {"selection": {"section": "T1", "variant": "standard"}, "duration": 108,

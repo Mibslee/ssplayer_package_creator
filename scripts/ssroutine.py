@@ -44,7 +44,7 @@ from score_clock import lead_in_review, recording_rows, validate_clock, verify_r
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.8.11"
+VERSION = "1.8.12"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -58,7 +58,8 @@ PROGRAM_ALBUMS = {
     "BODYCOMBAT": "BC", "BODYJAM": "BJ", "BODYPUMP": "BP", "BODYATTACK": "BA", "RPM": "RPM",
     "BODYPUMPHEAVY": "BPH", "BPHEAVY": "BPH", "BPH": "BPH",
     "BODYBALANCE": "BB", "BODYFLOW": "BB", "BODYSTEP": "BS",
-    "BC": "BC", "BJ": "BJ", "BP": "BP", "BA": "BA", "BB": "BB", "BS": "BS", "CORE": "CORE", "TONE": "TONE", "GRIT": "GRIT",
+    "BC": "BC", "BJ": "BJ", "BP": "BP", "BA": "BA", "BB": "BB", "BS": "BS",
+    "CORE": "CORE", "TONE": "TONE", "GRIT": "GRIT", "DANCE": "DANCE", "LMDANCE": "DANCE",
 }
 PROGRAM_ALIASES = {**PROGRAM_ALBUMS, **{f"LESMILLS{name}": code for name, code in PROGRAM_ALBUMS.items()},
                    "莱美核心": "CORE", "莱美核心训练": "CORE", "莱美GRIT": "GRIT", "莱美TONE": "TONE",

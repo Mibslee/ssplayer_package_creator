@@ -12,6 +12,30 @@ from score_evidence import ScorePageReader
 
 
 class ScoreActionRowTests(unittest.TestCase):
+    def test_dance_sequence_stays_with_the_movement_in_both_count_layouts(self):
+        import pdfplumber
+
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "dance-columns.pdf"
+            common = [(101, "01. WARM-UP"), (183, "MUSIC", 75), (183, "EXERCISE", 215),
+                      (183, "REPS", 504), (220, "0:10", 34), (220, "We see A", 75),
+                      (220, "A", 195), (220, "Rock", 215), (220, "2x", 510),
+                      (250, "0:35", 34), (250, "Next", 75), (250, "B1", 193),
+                      (250, "Reach", 215), (250, "4x", 510)]
+            write_pdf(score, [[*common, (183, "CTS", 156), (220, "4", 162), (250, "16", 159)],
+                              [*common, (183, "CTS", 456), (220, "4x8", 459), (250, "2x8", 459)]])
+            with pdfplumber.open(score) as document:
+                for page in document.pages:
+                    with self.subTest(page=page.page_number):
+                        cues = read_page_rows(page, page.extract_words(), page.page_number,
+                                             {"0:10": 10, "0:35": 35}.get, program="DANCE")
+                        self.assertEqual([row["action"] for row in cues], ["A · Rock", "B1 · Reach"])
+                        self.assertEqual([row["music"] for row in cues], ["We see A", "Next"])
+                        self.assertEqual([row["repetitions"] for row in cues], ["2x", "4x"])
+                        self.assertEqual(cues[0]["counts"], "4" if page.page_number == 1 else "4x8")
+                        if page.page_number == 1:
+                            self.assertNotIn("actionRows", cues[0])
+
     def test_legacy_bp_set_cards_read_down_each_lane_and_keep_phrase_counts(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "score.pdf"
@@ -151,6 +175,26 @@ NARRATIVE = [(135, "5:57mins"), (170, "TRACK FOCUS"), (190, "Follow the flow of 
              (220, "Use steady and comfortable breathing.")]
 
 class MixedEvidenceTests(unittest.TestCase):
+    def test_numeric_dance_function_requires_choreography_table_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "dance.pdf"
+            table = [(183, "MUSIC", 75), (183, "SEQUENCE/EXERCISE", 215), (183, "REPS", 474),
+                     (215, "0:10", 34), (215, "Step touch", 215),
+                     (240, "0:45", 34), (240, "Walk forward", 215)]
+            write_pdf(score, [[(101, "03. 100"), *table],
+                              [(101, "03. 100"), *NARRATIVE],
+                              [(101, "03. 0:15"), *table]])
+            song = {"section": "T3", "variant": "standard", "duration": 90}
+            checks = [
+                {**song, "sectionFunction": {"name": name, "page": page}}
+                for page, name in enumerate(("100", "100", "0:15"), start=1)
+            ]
+            results = inspect_section_functions(score, checks, program="DANCE")
+            self.assertEqual([result[0] for result in results], ["matched", "manual", "manual"])
+            _, [candidate], _ = extract_cues(score, [song], program="DANCE", page_numbers=[1])
+            self.assertEqual(candidate["sectionFunction"]["name"], "100")
+            self.assertEqual([row["time"] for row in candidate["rows"]], [10, 45])
+
     def test_distinguishes_recording_length_from_action_times(self):
         with tempfile.TemporaryDirectory() as directory:
             score = Path(directory) / "score.pdf"

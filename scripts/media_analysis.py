@@ -889,7 +889,41 @@ def positioned_score_times(words, right, parse_time):
     return sorted(set(marks))
 
 
-def read_page_rows(page, words, page_number, parse_time, definitions=None):
+def dance_sequence_cells(words, marks, exercise, counts, page_width):
+    """Locate the unlabelled sequence gutter using its repeated row position."""
+    left = counts + (exercise - counts) * .24 if counts < exercise else exercise - page_width * .082
+    gutter = [word for word in words if left <= word["x0"] < exercise]
+    label_pattern = rf"{SEQUENCE_CODE}(?:\s*(?:[+/&–-]|AND)\s*{SEQUENCE_CODE})*"
+    cells = {}
+    for position, (top, _) in enumerate(marks):
+        next_top = marks[position + 1][0] if position + 1 < len(marks) else float("inf")
+        row = sorted((word for word in gutter if abs(word["top"] - top) <= 5), key=lambda word: word["x0"])
+        for index, word in enumerate(row):
+            tail = row[index:]
+            label = " ".join(part["text"] for part in tail)
+            complete = bool(re.fullmatch(label_pattern, label))
+            wraps = re.fullmatch(rf"{label_pattern}\s*[+&/]", label)
+            if complete or wraps:
+                line_height = max(part["bottom"] - part["top"] for part in tail)
+                continuation_lines = row_lines(part for part in gutter if top + 5 < part["top"]
+                                               < min(top + line_height * 1.65, next_top - 3))
+                if continuation_lines:
+                    continuation = continuation_lines[0]
+                    wrapped = " ".join(part["text"] for part in continuation)
+                    aligned = abs(continuation[0]["x0"] - word["x0"]) <= page_width * .028
+                    if aligned and re.fullmatch(label_pattern, wrapped) and (wraps or " " in wrapped):
+                        label = f"{label} {wrapped}" if wraps else f"{label} / {wrapped}"
+                        tail += continuation
+                        complete = True
+            if complete:
+                cells[top] = (label, tail, word["x0"])
+                break
+    tolerance = page_width * .022
+    return {top: (label, cell) for top, (label, cell, x) in cells.items()
+            if sum(abs(x - other) <= tolerance for _, _, other in cells.values()) >= 2}
+
+
+def read_page_rows(page, words, page_number, parse_time, definitions=None, *, program=None):
     rpm_rows = read_rpm_rows(page, words, page_number, parse_time)
     if rpm_rows is not None:
         return rpm_rows
@@ -956,6 +990,8 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                     and all(a[1] <= b[1] for a, b in zip(alternative, alternative[1:]))):
                 words, marks = tighter, alternative
         music_phrases = [] if bp_layout else phrase_column(words, music + 8, min(exercise, counts))
+        dance = (program or "").upper() == "DANCE"
+        dance_sequences = dance_sequence_cells(words, marks, exercise, counts, page.width) if dance else {}
         blocks = (block_boundaries(page, words, marks, exercise, split_lanes=bodyattack_score or core_score)
                   if bp_layout or bodyattack_score or core_score else {})
         rows = []
@@ -975,11 +1011,12 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
             source_phrases = [word for word in sorted(body, key=lambda w: (w["top"], w["x0"]))
                               if word in music_phrases]
             ba_phrases = [word for word in source_phrases if abs(word["top"] - top) <= 5]
+            sequence_label, sequence_words = dance_sequences.get(top, ("", []))
             def column_lines(begin, end, top_bound=None, bottom_bound=None):
                 return row_lines([w for w in body if begin <= w["x0"] < end
                                   and (top_bound is None or w["top"] >= top_bound)
                                   and (bottom_bound is None or w["top"] < bottom_bound)
-                                  and w not in phrase and w not in source_phrases])
+                                  and w not in phrase and w not in source_phrases and w not in sequence_words])
             def column(begin, end, top_bound=None, bottom_bound=None):
                 return "\n".join(" ".join(w["text"] for w in line)
                                  for line in column_lines(begin, end, top_bound, bottom_bound))
@@ -1004,6 +1041,8 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                     if (text := column(exercise, action_end, start, end)) and not unresolved_repeat_times(
                             [{"time": time, "action": text}]):
                         definitions[unicodedata.normalize("NFKC", code["text"])] = text
+                if sequence_label and re.fullmatch(SEQUENCE_CODE, sequence_label):
+                    definitions[unicodedata.normalize("NFKC", sequence_label)] = action
                 lyric_lines = column_lines(music, min(sequence_left, counts))
                 if bodyattack_score or core_score:
                     lyric_lines = [[word for word in line if word not in codes] for line in lyric_lines]
@@ -1038,8 +1077,12 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None):
                     cue["action"], qualifier = expanded
                     if qualifier:
                         cue["coaching"] = qualifier
-                elif action_rows := score_action_rows(paragraphs, count_lines):
-                    cue["actionRows"] = action_rows
+                else:
+                    if sequence_label:
+                        cue["action"] = f"{sequence_label} · {action}"
+                    group_count = sequence_label and counts < exercise and len(count_lines) == 1
+                    if not group_count and (action_rows := score_action_rows(paragraphs, count_lines)):
+                        cue["actionRows"] = action_rows
                 if color := visible_level(page, level + 6, top + 3):
                     cue["level"] = color
                 rows.append(cue)
@@ -1239,7 +1282,8 @@ def has_printed_action_clock(words, width, alignment):
 
 def section_heading(words, width, alignment, parsed):
     """Read a function from a choreography table or a numbered coaching page."""
-    if parsed is None and not alignment._has_cue_table_header(width, words) and not has_track_narrative(words):
+    has_action_table = parsed is not None or alignment._has_cue_table_header(width, words)
+    if not has_action_table and not has_track_narrative(words):
         return None
     if alignment._has_modern_technique_and_coaching_heading(words) or any(
             re.match(r"^(?:TECNICA Y ENSENANZA|TECHNIQUE ET COACHING)\b",
@@ -1262,7 +1306,9 @@ def section_heading(words, width, alignment, parsed):
         inline = number.groupdict().get("label")
         title_words = ([inline] if inline else []) + [word["text"] for word in line[index + 1:]]
         title = " ".join(" ".join(title_words).split())
-        if not title or not any(character.isalpha() for character in title) or re.search(r"\b\d{1,2}:\d{2}", title):
+        named_role = any(character.isalpha() for character in title)
+        numeric_role = title.isdecimal() and has_action_table
+        if not (named_role or numeric_role) or re.search(r"\b\d{1,2}:\d{2}", title):
             continue
         headings.append((number, title))
     if len(headings) != 1:
@@ -1876,7 +1922,7 @@ def has_continuation_clock(words, page, parse_time):
                                       page.width * .17, parse_time)) >= 3
 
 
-def _rows_on_pages(document, words, pages, parse_time):
+def _rows_on_pages(document, words, pages, parse_time, *, program=None):
     rows, definitions = [], {}
     prior_header = prior_recording = prior_page = None
     alignment = alignment_module()
@@ -1891,7 +1937,7 @@ def _rows_on_pages(document, words, pages, parse_time):
                 and recording == prior_recording and has_continuation_clock(positioned, page, parse_time)):
             header = prior_header
             positioned = [*positioned, *({**word, "top": 120, "bottom": 124} for word in header)]
-        rows.extend(read_page_rows(page, positioned, number, parse_time, definitions))
+        rows.extend(read_page_rows(page, positioned, number, parse_time, definitions, program=program))
         prior_page, prior_recording, prior_header = number, recording, header
     return rows
 
@@ -1951,7 +1997,7 @@ def extract_cues(path, songs, ocr=False, *, page_numbers=None, program=None):
                        and printed_recording_heading(words[following], pdf.pages[following - 1], alignment) == recording
                        and has_continuation_clock(words[following], pdf.pages[following - 1], alignment.parse_timestamp)):
                     pages.append(following)
-            rows = _rows_on_pages(pdf, words, pages, alignment.parse_timestamp)
+            rows = _rows_on_pages(pdf, words, pages, alignment.parse_timestamp, program=program)
             through = {shared[page].through_block for page in pages if page in shared and shared[page].through_block}
             if len(through) == 1:
                 final_block = through.pop()
@@ -1964,7 +2010,7 @@ def extract_cues(path, songs, ocr=False, *, page_numbers=None, program=None):
                 # Some translations render a correct table with an unreadable
                 # numbered heading. It must reproduce the complete known
                 # track clock before its physical pages can replace the draft.
-                translated = _rows_on_pages(pdf, words, pinned, alignment.parse_timestamp)
+                translated = _rows_on_pages(pdf, words, pinned, alignment.parse_timestamp, program=program)
                 if [row["time"] for row in translated] == [row["time"] for row in rows]:
                     pages, rows = pinned, translated
             valid = all(0 <= row["time"] <= song["duration"] for row in rows)
