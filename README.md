@@ -6,7 +6,7 @@
 
 ## 已完成资源包
 
-截至 **2026-12-13**，收录 **15 个项目**。
+截至 **2026-12-19**，收录 **15 个项目**。
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
@@ -19,15 +19,15 @@
 | BS | **4** | 137–141 | 139 |
 | CORE | **10** | 53–64 | 54、56 |
 | DANCE | **13** | 01–14 | 11 |
-| GRIT | **1** | 57 | — |
+| GRIT | **7** | 51–57 | — |
 | RPM | **6** | 106–111 | — |
 | SPRINT | **3** | 39–41 | — |
 | TONE | **13** | 21–35 | 34–35 |
 | [LKZY · 肌肉塑造](#肌肉塑造) | **1** | 02 | — |
 | [SMZY · 活力蹦床](#活力蹦床) | **10** | 14–22、24 | 23 |
-| **合计** | **292** | | |
+| **合计** | **298** | | |
 
-百度网盘「SSplayer 资源库」共收录 13 个项目、131 套签注包。其中 LKZY 和 SMZY 位于「自研课程资源库」，其余 11 个项目位于「LM课程资料包」。文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
+百度网盘「SSplayer 资源库」共收录 13 个项目、137 套签注包。其中 LKZY 和 SMZY 位于「自研课程资源库」，其余 11 个项目位于「LM课程资料包」。文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
 
 展开项目，按年份和季度查看。浅蓝日历表示「未发布」，灰色图框表示「暂缺」，淡虚线框表示该季度暂无收录。
 
@@ -649,7 +649,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </details>
 
 <details>
-<summary><strong>GRIT</strong> · 1 套</summary>
+<summary><strong>GRIT</strong> · 7 套</summary>
 
 <table>
 <thead>
@@ -660,8 +660,15 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
     <th scope="row" valign="middle">2026</th>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-upcoming.png" width="60" height="60" align="absmiddle" alt="GRIT 58 · 未发布">&#8288;&numsp;&numsp;&thinsp;<strong>58</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/57.jpg" width="60" height="60" align="absmiddle" alt="GRIT 57 封面">&#8288;&numsp;&numsp;&thinsp;<strong>57</strong>&numsp;&numsp;&thinsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/56.jpg" width="60" height="60" align="absmiddle" alt="GRIT 56 封面">&#8288;&numsp;&numsp;&thinsp;<strong>56</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/55.jpg" width="60" height="60" align="absmiddle" alt="GRIT 55 封面">&#8288;&numsp;&numsp;&thinsp;<strong>55</strong>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2025</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/54.jpg" width="60" height="60" align="absmiddle" alt="GRIT 54 封面">&#8288;&numsp;&numsp;&thinsp;<strong>54</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/53.jpg" width="60" height="60" align="absmiddle" alt="GRIT 53 封面">&#8288;&numsp;&numsp;&thinsp;<strong>53</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/52.jpg" width="60" height="60" align="absmiddle" alt="GRIT 52 封面">&#8288;&numsp;&numsp;&thinsp;<strong>52</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/51.jpg" width="60" height="60" align="absmiddle" alt="GRIT 51 封面">&#8288;&numsp;&numsp;&thinsp;<strong>51</strong>&numsp;&numsp;&thinsp;</td>
   </tr>
 </tbody>
 </table>

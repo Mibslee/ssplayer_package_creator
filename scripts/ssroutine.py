@@ -26,11 +26,13 @@ from time import perf_counter
 from app_catalog import NATIVE_PROGRAMS, catalog_check, catalogue_path, config_directory, require_catalogue_match
 from cover_artwork import music_with_cover, prominent_qr
 from delivery_policy import class_recording_demands, class_recording_findings, class_slot_recordings
-from grit_evidence import check_grit_section_function, grit_source_evidence
-from grit_intervals import parse_grit_intervals, validate_interval_review
-from media_analysis import (alignment_module, audio_packet_hash, class_format_suggestions,
+from grit_evidence import check_grit_section_function, grit_song_key, grit_source_evidence
+from grit_intervals import (read_interval_pages, interval_projection, reviewed_interval_durations,
+                            validate_interval_review)
+from media_analysis import (alignment_module, audio_packet_hash, class_format_suggestions, compression_bitrate,
+                            compression_gain, reviewed_compression_picture,
                             efficient_video, extract_cues, has_visual_action_chapter, inspect_section_functions, locate_chapters,
-                            map_recordings, measure, mismatched_rpm_parameters, optimize_video, original_peak_notice, probe, run,
+                            map_recordings, measure, mismatched_rpm_parameters, original_peak_notice, probe, run,
                             recheck_visual_action_clock, timing_failure_detail, timing_windows, unresolved_repeat_times, verify_video_conversion,
                             video_info, video_quality_samples)
 from rpm_score import read_rpm_outros, rpm_outro_roster_issues, rpm_title_key
@@ -47,7 +49,7 @@ from score_clock import (lead_in_review, recording_rows, reference_pair, timing_
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.9.0"
+VERSION = "1.9.1"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -683,16 +685,53 @@ def grit_interval_proposals(pdf, songs, evidence):
     results = {}
     with pdfplumber.open(pdf) as document:
         for song in songs:
-            record = evidence["tracks"].get(song["section"], {})
-            if song["variant"] != "standard":
-                continue
-            for page in reversed(record.get("exercisePages", [])):
-                text = document.pages[page - 1].extract_text(layout=True) or ""
-                suggestion = parse_grit_intervals(text, page, song["duration"])
-                if suggestion["status"] != "notFound":
-                    results[song["section"]] = suggestion
-                    break
+            key = grit_song_key(song)
+            record = evidence["tracks"].get(key, {})
+            editions = []
+            for page in sorted(record.get("exercisePages", [])):
+                if not editions or page != editions[-1][-1] + 1:
+                    editions.append([])
+                editions[-1].append(page)
+            choices = []
+            durations = song.get("intervalDurationReviews")
+            if durations is not None:
+                require(isinstance(durations, list) and durations and all(isinstance(item, dict) for item in durations),
+                        f"{key} · 无效的区间核时记录。")
+            for pages in editions:
+                source = read_interval_pages([(page, document.pages[page - 1].extract_text(layout=True) or "")
+                                              for page in pages])
+                if source:
+                    if durations is not None:
+                        if not all(item.get("page") in pages for item in durations):
+                            continue
+                        source = reviewed_interval_durations(source, durations)
+                    choices.append(interval_projection(source, song["duration"]))
+            if durations is not None:
+                require(choices, f"{key} · 区间核时记录的原谱页未找到。")
+            if choices:
+                # A second language is another edition of the same score, not
+                # another part of the music. Prefer the complete readable table.
+                pinned = {cue["page"] for cue in song.get("cues", ())}
+                selected = [choice for choice in choices if pinned and pinned <= set(choice["pages"])]
+                if selected:
+                    choices = selected
+                results[key] = min(choices, key=lambda choice: (
+                    bool(choice["unresolvedRows"]), abs(choice["endDifferenceSeconds"]),
+                    -len(choice["rows"]), -choice["page"]))
     return results
+
+
+def verify_grit_duration_reviews(pdf, songs, evidence):
+    reviewed = [song for song in songs if "intervalDurationReviews" in song]
+    if not reviewed:
+        return
+    require(pdf and evidence, "Reviewed interval durations require their original score and course structure.")
+    proposals = grit_interval_proposals(pdf, reviewed, evidence)
+    for song in reviewed:
+        key = grit_song_key(song)
+        require(key in proposals, f"{key} · 原谱区间核时记录无法复现。")
+        state, detail = validate_interval_review(proposals[key], song.get("cues") or [])
+        require(state == "matched", f"{key} · {detail}")
 
 
 def video_coverage_review(tracks, duration):
@@ -760,12 +799,13 @@ def analyze(args):
                     record["leadInReview"] = lead_in
             else:
                 record["pdfOpeningPage"] = rows["pages"][0]
-            if grit and song["variant"] == "standard" and (source := grit["tracks"].get(song["section"])):
+            if grit and (source := grit["tracks"].get(grit_song_key(song))):
                 record.update(pdfOpeningPage=source["pdfPage"], supplementary=source["supplement"])
                 if function := source.get("sectionFunction"):
                     record["sectionFunction"] = function
-                if intervals_for_track := intervals.get(song["section"]):
+                if intervals_for_track := intervals.get(grit_song_key(song)):
                     record["intervalReview"] = intervals_for_track
+                    record["pdfOpeningPage"] = intervals_for_track["page"]
             stem = track_stem(Path(song["file"]).stem, program, config["routine"])
             if song.get("scoreVariant", song["variant"]) in {"combo45", "combo45Alternative", "combo45Bonus"} and (
                     record.get("sectionFunction") or {}).get("page"):
@@ -1533,6 +1573,9 @@ def reviewed_song(song, findings, pdf, video, *, reference_rows=None, program=No
     if timeline := approved_timeline(song, findings):
         if "scoreTimeCorrections" in findings:
             row["scoreTimeCorrections"] = findings["scoreTimeCorrections"]
+        if "intervalDurationReviews" in findings:
+            require(program == "GRIT", "Interval duration reviews require the original GRIT interval table.")
+            row["intervalDurationReviews"] = findings["intervalDurationReviews"]
         if "pdfPage" not in row and timeline[0].get("page"):
             row["pdfPage"] = timeline[0]["page"]
         if "scoreClock" in findings:
@@ -1625,6 +1668,7 @@ def inspect_review_sources(review, *, for_delivery=False, source_limited=False):
                                    + str(mismatches[:4]))
     verify_source_chapter_limits(pdf_path, songs, source_video)
     grit = grit_source_evidence(pdf_path, config["music"], routine) if pdf_path and program == "GRIT" else None
+    verify_grit_duration_reviews(pdf_path, songs, grit)
     if program == MUSCLE_GROWTH and pdf_path:
         _, proposals, _ = read_muscle_growth_score(pdf_path, songs, routine)
         mismatches = muscle_growth_mismatches(songs, proposals)
@@ -1770,22 +1814,35 @@ def package(args, *, review=None, content=None):
                 height, bitrate = VIDEO_PROFILES[args.video_quality]
                 codec = args.video_codec or "hevc"
                 height = args.video_max_height or height
+                minimum_similarity = .96 if args.video_quality == "efficient" else .90
                 if reuse_video:
                     reused_asset = identity(reuse_video)
                     encoded_picture = verify_video_conversion(path, reuse_video, height, codec)
                     scores = video_quality_samples(path, reuse_video, original_picture["duration"],
                                                    encoded_picture["width"], encoded_picture["height"])
-                    minimum_similarity = .96 if args.video_quality == "efficient" else .90
-                    require(min(scores) >= minimum_similarity, "既有编码与已确认原视频画面不符或画质不足。")
+                    gain = ({"savedBytes": 0, "sizeReductionPercent": 0}
+                            if reused_asset == review["video"]["source"]
+                            else compression_gain(original_picture, encoded_picture))
+                    if min(scores) < minimum_similarity:
+                        require(args.video_quality != "efficient", "既有编码未达到高画质档位。请检查实际画面后选择合适质量档。")
+                        encoded_picture["compressionVisualReview"] = reviewed_compression_picture(
+                            review["video"].get("compressionVisualReview"), review["video"]["source"],
+                            reused_asset, original_picture["duration"])
                     encoded_picture.update(compression="reusedVerifiedEncode",
-                                           sampleSSIM=[round(score, 5) for score in scores])
+                                           sampleSSIM=[round(score, 5) for score in scores], **gain)
                     path = reuse_video
                 else:
-                    encode = efficient_video if args.video_quality == "efficient" else optimize_video
-                    path, encoded_picture = encode(path, work / "encoded.mp4", height,
-                                                   args.video_bitrate_kbps or bitrate, codec)
+                    target = args.video_bitrate_kbps
+                    if target is None and bitrate is not None:
+                        target = compression_bitrate(original_picture, ceiling=bitrate)
+                    if minimum_similarity == .96:
+                        path, encoded_picture = efficient_video(path, work / "encoded.mp4", height, target, codec)
+                    else:
+                        path, encoded_picture = efficient_video(path, work / "encoded.mp4", height, target, codec,
+                                                                 minimum_similarity=minimum_similarity)
             else:
-                encoded_picture = video_info(path)
+                encoded_picture = {**video_info(path), "compression": "keptOriginal", "savedBytes": 0,
+                                   "sizeReductionPercent": 0}
             if args.video_quality != "original":
                 require(encoded_picture["codec"] == codec and (codec != "hevc" or encoded_picture["codecTag"] == "hvc1"),
                         "成品视频编码与交付要求不符。请调整编码并重新验证。")
@@ -1867,8 +1924,7 @@ def require_matching_section_functions(checks):
 
 def section_function_checks(pdf, songs, grit=None, *, program=None):
     songs = [song for song in songs if song.get("sectionFunction")]
-    checked = [check_grit_section_function(song, grit) if song["variant"] == "standard" else None
-               for song in songs]
+    checked = [check_grit_section_function(song, grit) for song in songs]
     generic_songs = [song for song, result in zip(songs, checked) if result is None]
     generic = iter(inspect_section_functions(pdf, generic_songs, program=program)) if generic_songs else iter(())
     actual = [result if result is not None else next(generic) for result in checked]
@@ -1906,6 +1962,7 @@ def verify(path, *, manual_functions=None):
             verify_source_chapter_limits(pdf, manifest["music"], manifest.get("video"))
             pdf.seek(0)
             grit = grit_source_evidence(pdf, manifest["music"], manifest["routine"]) if manifest["program"] == "GRIT" else None
+            verify_grit_duration_reviews(pdf, manifest["music"], grit)
             pdf.seek(0)
             manual_formats = check_class_template_sources(pdf, templates, source_evidence=grit, songs=manifest["music"])
             if manifest["program"] == MUSCLE_GROWTH:
@@ -2025,6 +2082,7 @@ def revise(args):
                     consume(source, original, destination=destination)
                 source.seek(first)
             verified = verify_video_conversion(original_video, args.hevc_video, None, "hevc")
+            compression_gain(video_info(original_video), verified)
             scores = video_quality_samples(original_video, args.hevc_video, verified["duration"],
                                            verified["width"], verified["height"])
             require(min(scores) >= 0.96, "替换的 H.265 未通过对比画质抽检。")
@@ -2400,6 +2458,12 @@ def main():
     scope.add_argument("--pages", type=physical_pages, help="Physical PDF pages such as 4,6-8")
     scope.add_argument("--overview", action="store_true", help="Numbered contact sheets of every physical page")
     p.add_argument("--output-dir", type=Path, required=True, help="New local folder for the page images and text")
+    from video_study import candidate as compression_candidate
+    p = commands.add_parser("video-study", help="Compare actual picture samples and average bitrate before compression")
+    p.add_argument("video", type=Path)
+    p.add_argument("--output-dir", type=Path, required=True, help="New local folder for comparison images and short clips")
+    p.add_argument("--candidate", type=compression_candidate, action="append", help="HEIGHT:AVERAGE_VIDEO_KBPS, repeat for candidates")
+    p.add_argument("--codec", choices=("hevc", "h264"), default="hevc")
     p = commands.add_parser("build")
     p.add_argument("review", type=Path)
     p.add_argument("--output-dir", required=True, type=Path)
@@ -2472,6 +2536,9 @@ def main():
         elif args.command == "study":
             from score_study import study
             study(args)
+        elif args.command == "video-study":
+            from video_study import study as study_video
+            study_video(args)
         elif args.command == "submit":
             from batch_submission import submit
             submit(args)

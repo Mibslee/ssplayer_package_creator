@@ -15,13 +15,13 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | [BS](#bs) | 4 |
 | [CORE](#core) | 10 |
 | [DANCE](#dance) | 13 |
-| [GRIT](#grit) | 1 |
+| [GRIT](#grit) | 7 |
 | [RPM](#rpm) | 6 |
 | [SPRINT](#sprint) | 3 |
 | [TONE](#tone) | 13 |
 | [LKZY · 肌肉塑造](#肌肉塑造) | 1 |
 | [SMZY · 活力蹦床](#活力蹦床) | 10 |
-| **合计** | **131** |
+| **合计** | **137** |
 
 ## BA
 
@@ -159,6 +159,12 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
+| GRIT 51 | 261219a | `GRIT/GRIT_51_261219a.ssroutinesigned` |
+| GRIT 52 | 261219a | `GRIT/GRIT_52_261219a.ssroutinesigned` |
+| GRIT 53 | 261219b | `GRIT/GRIT_53_261219b.ssroutinesigned` |
+| GRIT 54 | 261219a | `GRIT/GRIT_54_261219a.ssroutinesigned` |
+| GRIT 55 | 261219a | `GRIT/GRIT_55_261219a.ssroutinesigned` |
+| GRIT 56 | 261219a | `GRIT/GRIT_56_261219a.ssroutinesigned` |
 | GRIT 57 | R2 | `GRIT/GRIT_57_2.ssroutinesigned` |
 
 ## RPM

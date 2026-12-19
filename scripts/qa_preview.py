@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from bodypump import heavy_timeline_mismatches
 from cover_artwork import inspect_music_artwork, prominent_qr
 from delivery_policy import assess_delivery, class_recording_conditions, class_recording_findings, class_slot_label
-from grit_evidence import check_grit_section_function, grit_source_evidence
+from grit_evidence import check_grit_section_function, grit_song_key, grit_source_evidence
 from grit_intervals import validate_interval_review
 from media_analysis import (SAMPLE_POSITIONS, alignment_module, extract_cues, map_recordings, measure,
                             mismatched_rpm_parameters, original_peak_notice, probe, rpm_preview_rows,
@@ -973,7 +973,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                     for note in limitations:
                         add_source_limitation(report, "formats", "source_cross_release_format", note)
                 for song, source, track in zip(manifest["music"], proposals, tracks):
-                    grit_record = grit["tracks"].get(song["section"]) if grit and song["variant"] == "standard" else None
+                    grit_record = grit["tracks"].get(grit_song_key(song)) if grit else None
                     if grit_record and track["pdfPage"] is not None and track["pdfPage"] not in grit_record["openingPages"]:
                         add_issue(report, "pdf", f"{song['section']} 的原谱入口与对应课型和录音不符。")
                     verified_role = check_grit_section_function(song, grit) if grit_record else None
@@ -992,7 +992,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                                 add_condition(report, "structure", message)
                     has_printed_timeline = source["rows"] and source["status"] != "unresolved"
                     expected_rows = source["rows"]
-                    if interval := intervals.get(song["section"]):
+                    if interval := intervals.get(grit_song_key(song)):
                         state, detail = validate_interval_review(interval, song.get("cues") or [])
                         if state == "contradiction":
                             add_issue(report, "timeline", f"{song['section']} · {detail}")

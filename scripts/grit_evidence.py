@@ -1,5 +1,6 @@
 """Match GRIT exercise pages and class orders to independently identified recordings."""
 from collections import defaultdict
+from difflib import SequenceMatcher
 from pathlib import Path
 import re
 import unicodedata
@@ -10,10 +11,12 @@ from media_analysis import named_grit_formats
 COURSE = re.compile(r"GRIT (STRENGTH|CARDIO|ATHLETIC)", re.I)
 NUMBERED = re.compile(r"0*([1-9]\d?)[.]\s*(.*)")
 PRINTED_TIME = re.compile(r"\b(\d{1,2}):([0-5]\d)\s*mins?\b", re.I)
+HEADING_TIME = re.compile(r"(?:\d{1,2}|[^\w\s])\s*:\s*[0-5]\d\s*mins?\b", re.I)
 INTRO_DURATION = re.compile(r"\b(\d{1,3})[-\s]+minute\s+HIIT workout\b|(?<!\d)(\d{1,3})\s*分钟.{0,4}高强度间歇训练", re.I)
 SOURCE_NAME = re.compile(
     r"^(?:\d{1,3}[ ._-]+)?((?:[SCA]\d{1,2}(?:-[SCA]\d{1,2})*)|OUTRO)[ ._-]+(.+)$", re.I)
 SOURCE_COURSES = {"S": "STRENGTH", "C": "CARDIO", "A": "ATHLETIC"}
+ALTERNATE_SOURCE = re.compile(r"^(?:\d{1,3}[ ._-]+)?(?:ALT(?:ERNATIVE)?[ ._-]+|A[ ._-]*)([SCA]\d{1,2})[ ._-]+(.+)$", re.I)
 DECLARATION = re.compile(r"^(?:DECLARATION OF INTENT|我们的意向声明)$", re.I)
 MUSIC_TITLE = re.compile(r"^(.+?)\s+\(\d{1,2}:[0-5]\d\)(?:\s.*)?$")
 
@@ -28,6 +31,11 @@ def identity_text(value):
 
 def normalized_lines(value):
     return [" ".join(line.split()) for raw in (value or "").splitlines() if (line := normalize(raw))]
+
+
+def grit_song_key(song):
+    section = song["section"]
+    return section if song["variant"] == "standard" else f"{section}:{song['variant']}"
 
 
 def toc_entries(lines):
@@ -57,7 +65,7 @@ def technique_heading(lines):
         return None
     heading = " ".join(lines[:header])
     numbered = NUMBERED.fullmatch(heading)
-    duration = PRINTED_TIME.search(heading)
+    duration = HEADING_TIME.search(heading)
     if not numbered or not duration:
         return None
     title = heading[numbered.start(2):duration.start()].strip()
@@ -108,21 +116,24 @@ def outro_tracks(page, lines):
 def index_book(pdf, routine):
     tables, entries, supplemental, official = defaultdict(list), defaultdict(list), defaultdict(list), []
     duration_options = defaultdict(set)
-    course = previous = None
+    course = None
+    previous = []
+    printed_durations = defaultdict(set)
     release_seen = False
     for number, page in enumerate(pdf.pages, 1):
         lines = normalized_lines(page.extract_text())
         if not lines:
-            previous = None
+            previous = []
             continue
         release_seen |= any(re.match(rf"^LES MILLS GRIT\s+{routine}\b", line, re.I) for line in lines)
         if toc := toc_entries(lines):
             course, roles = toc
             tables[course].append((number, roles, lines[1].upper() == "MUSIC"))
-            previous = None
+            previous = []
             continue
         if len(lines) >= 2 and lines[0].upper() == f"LES MILLS GRIT {routine}" and COURSE.fullmatch(lines[1]):
-            course = previous = None
+            course = None
+            previous = []
             continue
         official.extend(named_grit_formats("\n".join(lines), number))
         if not course:
@@ -131,17 +142,44 @@ def index_book(pdf, routine):
             supplemental[identity_text(title)].append(number)
         if technique := technique_heading(lines):
             section, title = technique
-            if previous and previous[0] == section and previous[1] == number - 1:
-                entries[(course, section)].append((title, previous[1], number, previous[2]))
-        previous = None
-        if exercise := exercise_heading(page, lines):
-            section, role = exercise
-            previous = section, number, role
-            if section == 1:
-                duration = INTRO_DURATION.findall(" ".join(lines[:30]))
-                duration_options[course].update(int(first or second) for first, second in duration)
+            if previous and previous[-1][0] == section and previous[-1][1] == number - 1:
+                for _, physical_page, role in previous:
+                    candidate = (title, physical_page, number, role)
+                    if candidate not in entries[(course, section)]:
+                        entries[(course, section)].append(candidate)
+                heading = " ".join(lines[:5])
+                if stamp := PRINTED_TIME.search(heading):
+                    printed_durations[(course, section)].add(60 * int(stamp[1]) + int(stamp[2]))
+                else:
+                    # A scanned title can have an unrecognised duration glyph.
+                    # Use the table's printed intervals when a total is needed,
+                    # without trying to guess that glyph.
+                    from grit_intervals import read_interval_pages
+                    pages = [(p, pdf.pages[p - 1].extract_text(layout=True) or "") for _, p, _ in previous]
+                    scored = read_interval_pages(pages)
+                    if scored and not scored["unresolvedRows"]:
+                        printed_durations[(course, section)].add(scored["totalSeconds"])
+        if not (exercise := exercise_heading(page, lines)):
+            previous = []
+            continue
+        section, role = exercise
+        if not previous or previous[-1][:2] != (section, number - 1):
+            previous = []
+        previous.append((section, number, role))
+        if section == 1:
+            duration = INTRO_DURATION.findall(" ".join(lines[:30]))
+            duration_options[course].update(int(first or second) for first, second in duration)
     if not release_seen:
         return {}, {}, {}, [], {}
+    for course in ("STRENGTH", "CARDIO"):
+        if duration_options[course] or not tables.get(course):
+            continue
+        orders = {tuple(roles) for _, roles, _ in tables[course]}
+        if len(orders) != 1:
+            continue
+        seconds = [printed_durations.get((course, number), set()) for number in next(iter(orders))]
+        if seconds and all(values and max(values) - min(values) <= 5 for values in seconds):
+            duration_options[course].add(round(sum(min(values) for values in seconds) / 60))
     return tables, entries, supplemental, official, duration_options
 
 
@@ -169,6 +207,18 @@ def match_tracks(songs, entries, supplemental):
             if stated and stated[1].upper() != "OUTRO":
                 explicit = {(SOURCE_COURSES[code[0]], int(code[1:])) for code in stated[1].upper().split("-")}
                 candidates &= explicit
+        if not candidates:
+            # A photographed score can misplace one glyph in a song name.
+            # Require the model's reviewed physical page as well as the
+            # independently labelled recording before accepting a near match.
+            page = (song.get("sectionFunction") or {}).get("page") or song.get("pdfPage")
+            stated = marker or source
+            if page and stated and stated[1].upper() != "OUTRO":
+                explicit = {(SOURCE_COURSES[code[0]], int(code[1:])) for code in stated[1].upper().split("-")}
+                candidates = {key for key in explicit
+                              if any(page in (exercise, technique)
+                                     and SequenceMatcher(None, identity_text(stated[2]), identity_text(name)).ratio() >= .84
+                                     for name, exercise, technique, _ in entries.get(key, ()))}
         if len(candidates) > 1:
             known = song.get("sectionFunction") or {}
             known_page = known.get("page")
@@ -220,6 +270,8 @@ def grit_source_evidence(path, songs, routine):
         if not names and any(number in roles for _, roles, _ in tables[course]):
             names = {identity_text(name): name for name in local_roles}
         canonical = next(iter(names.values())) if len(names) == 1 else None
+        # In a multilingual PDF, the original language counterpart of a
+        # complete table can be on a different physical page.
         record = {"sourceCourse": course, "sourceTrack": f"T{number}",
                   "exercisePages": exercises, "techniquePages": technique, "supplement": False,
                   "pdfPage": exercises[0], "openingPages": exercises + technique,
@@ -227,6 +279,31 @@ def grit_source_evidence(path, songs, routine):
         if canonical:
             record["sectionFunction"] = {"name": canonical, "page": exercises[0], "approved": True}
         tracks[section] = record
+
+    by_section = {song["section"]: song for song in songs if song["variant"] == "standard"}
+    alternates = [song for song in songs if song["variant"] == "alternative"]
+    if alternates:
+        with pdfplumber.open(path) as pdf:
+            for song in alternates:
+                source = ALTERNATE_SOURCE.fullmatch(Path(song["file"]).stem) if song.get("file") else None
+                marker = ALTERNATE_SOURCE.fullmatch(song.get("title", ""))
+                stated = marker or source
+                primary = by_section.get(song["section"])
+                if not stated or not primary:
+                    continue
+                key = (SOURCE_COURSES[stated[1][0].upper()], int(stated[1][1:]))
+                if matched.get(key) != primary["section"]:
+                    continue
+                title_key = identity_text(stated[2])
+                record = tracks[primary["section"]]
+                evidence_pages = []
+                for number in record["exercisePages"]:
+                    text = " ".join(normalized_lines(pdf.pages[number - 1].extract_text()))
+                    if title_key in identity_text(text) and re.search(
+                            r"same choreography|相同的编舞|相同的动作", text, re.I):
+                        evidence_pages.append(number)
+                if evidence_pages:
+                    tracks[grit_song_key(song)] = {**record, "alternateEvidencePages": evidence_pages}
 
     templates, template_pages, template_durations, issues = [], {}, {}, []
     if ambiguous:
@@ -306,7 +383,7 @@ def grit_source_evidence(path, songs, routine):
 
 def check_grit_section_function(song, evidence):
     function = song.get("sectionFunction")
-    record = evidence["tracks"].get(song["section"]) if evidence else None
+    record = evidence["tracks"].get(grit_song_key(song)) if evidence else None
     if not record or not function:
         return None
     wanted = record.get("sectionFunction")

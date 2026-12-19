@@ -169,17 +169,25 @@ BP/
 
 | 选项 | 视频规格 |
 | --- | --- |
-| `--video-quality efficient` | 默认高画质 H.265（HEVC），保留输入分辨率和画面时钟，核验通过后选用较小成品 |
+| `--video-quality efficient` | 默认高画质 H.265（HEVC），依据实际原视频画面码率试压并保留输入分辨率和时钟，校验最终体积节省 |
 | `--video-quality original` | 沿用输入视频编码与分辨率 |
 | `--video-quality ipad` | HEVC，最高 1080p，视频目标码率 1800 kb/s |
 | `--video-quality compact` | HEVC，最高 720p，视频目标码率 950 kb/s |
 
-按素材细节调整 `--video-max-height` 和 `--video-bitrate-kbps`。默认交付 H.265（HEVC，hvc1），在片头、中段、末段抽查画质，检查视频时间戳、章节、原音轨和独立字幕。画质和媒体验证优先于体积节省。必要时提高视频码率并复测，无需重跑已通过的原谱与动作识别。只有用户明确选择时才用 `--video-quality original` 或 `--video-codec h264`。已验证的特殊 H.264 批次可用 `submit --allow-non-hevc`。质检首图展示实际封装编码。
+按素材细节调整 `--video-max-height` 和 `--video-bitrate-kbps`。默认交付 H.265（HEVC，hvc1），在片头、中段、末段抽查画质，检查视频时间戳、章节、原音轨和独立字幕。使用平均视频码率分配复杂与简单场景的编码容量，并核对实际输出字节数。原片已足够精简、重编码无法在可接受画质下节省体积且设备已验证可播放时，结合用户要求沿用 `--video-quality original`，说明源编码与体积。用户明确要求 HEVC 时继续寻找合适的 HEVC 参数。经同样媒体验收的 H.264 交付可用 `submit --allow-non-hevc`。质检首图展示实际封装编码。
 
     python scripts/ssroutine.py build review.json --output-dir "/成品" --video-quality ipad
     python scripts/ssroutine.py build review.json --output-dir "/成品" --video-quality compact --video-max-height 540 --video-bitrate-kbps 750
 
 转码后核对实际尺寸、总码率和体积，查看快速动作、小字及画面字幕的可读性。制包工具比较视频时间戳和音轨、内嵌字幕的数据，再由离线报告复测已关联曲目。HDR、特殊画面或多个机位可选原画。发布过的套路以新修订号另存。
+
+批量处理前可从实际教学片的片头、中段、末段试编码短片，比较教练动作、手脚与器械位置、计时器、画面提示及 SSIM。固定质量值和编码格式均不能单凭名称保证体积节省。默认根据原画面的实际码率试压，不采用未经验证的固定质量回退。模型可以用 `video-study` 比较多个原分辨率和较低分辨率的候选，结合实际阅读场景选择平均码率。画质敏感课程可继续用 efficient；有清晰度与体积取舍的素材可在视觉检查后选 compact，并在成品复查。全片转码的成品必须实际小于源文件，已有合适的 HEVC 可以直接沿用。已验证的压缩视频可通过 `build --reuse-video` 复用，适合修复原谱或仅优化动作显示。
+
+    python scripts/ssroutine.py video-study 教学片.mp4 --output-dir 试压 --candidate 720:1200 --candidate 600:1000
+
+试压目录包括实际对比截图、短片、SSIM、原视频参数和预估容量。以最终成品的实际画质、分辨率、码率、源/成品字节数和时间戳校验决定是否交付；制作报告会记录节省的字节数和比例。
+
+SSIM 用于找出需要复核的画面，教学效果由实际动作、器械、计时器和提示文字的可读性判断。若复杂背景等情况使成品低于 compact 档建议分数而实际教学画面仍可读，先打开完整编码成品复核前、中、后三段。可以在 `review.video.compressionVisualReview` 中记录 `approved: true`、原视频 `sourceSHA256`、成品 `encodedSHA256`、`reason` 和 `observations`（各实际 `sourceSecond`、`movement`、`overlays` 观察），然后使用 `--reuse-video --video-quality compact` 制作。制作工具仍会核验体积确实节省、逐帧时间戳、章节、音轨及字幕，报告保留实际 SSIM 与视觉判断。若动作或计时提示变得难辨，调整参数再复测。
 
 ## 生成九宫格质检图
 

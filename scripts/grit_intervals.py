@@ -1,84 +1,145 @@
-"""Read GRIT exercise durations without treating them as printed timestamps."""
+"""Read the printed interval tables as durations, including multi-page scores."""
 
 import math
 import re
 import unicodedata
+from copy import deepcopy
 
 
 TABLE_HEADING = re.compile(r"(?:(DURATION|时长)\s+)?(?:EXERCISES?|动作表|练习表|锻炼表)", re.I)
-INTERVAL = re.compile(r"(\d{1,2}):([0-5]\d)\s+(.+)")
+INTERVAL = re.compile(r"(\d{1,2}):([0-5]\d)[.,]?\s+(.+)")
 FOOTER = re.compile(r"(?:LES MILLS GRIT\b.*|©.*|\d{1,3})", re.I)
-PROGRESSION = re.compile(r"(?:Progression|进阶|强度增加)\b", re.I)
-NEXT_SET = re.compile(r"(?:Set\s*up\b|准备(?:第|下|巨人组|组|动作))", re.I)
 AMRAP = re.compile(r"(?:\bAMRAP\b|最高次数|尽可能多)", re.I)
 MAX_END_DIFFERENCE_SECONDS = 2.0
 CUE_TOLERANCE_SECONDS = 0.15
-MAX_CLOCK_OFFSET_SECONDS = 10.0
 
 
-def parse_grit_intervals(text, page_number, track_duration, *, anchor_seconds=None):
-    """Return proposals for a verified GRIT role page, with no implicit approval.
+def read_interval_pages(pages):
+    """Collect timed rows and their adjacent text, retaining physical page numbers.
 
-    An omitted anchor produces a nominal score starting at zero for review.
-    Only supply an anchor independently confirmed against the exact recording.
-    A verified lead-in can begin before the audio, within the first interval.
+    A continuation is supplied only after its exercise title and neighbouring
+    technique page establish that it belongs to the same recording. Untimed
+    lines stay attached to their visible table row for the human/model review.
+    They cannot create new seek targets.
     """
-    result = {"rows": [], "page": page_number, "pages": [], "approved": False, "status": "notFound",
-              "structuralRepeatTimes": [], "warnings": []}
-    lines = [" ".join(unicodedata.normalize("NFKC", line).split()) for line in text.splitlines()]
-    headers = [(i, match) for i, line in enumerate(lines) if (match := TABLE_HEADING.fullmatch(line))]
-    if len(headers) != 1:
-        return result
-    heading_index, heading = headers[0]
-    intervals = []
-    unresolved = []
-    for line in lines[heading_index + 1:]:
-        if not line:
+    intervals, unresolved, warnings = [], [], []
+    locations, nominal_durations = [], []
+    for number, text in pages:
+        lines = [" ".join(unicodedata.normalize("NFKC", line).split()) for line in text.splitlines()]
+        headers = [(i, match) for i, line in enumerate(lines) if (match := TABLE_HEADING.fullmatch(line))]
+        if len(headers) != 1:
+            unresolved.append(f"p{number}: 无法唯一定位动作表栏头")
             continue
-        if FOOTER.fullmatch(line):
-            break
-        if match := INTERVAL.fullmatch(line):
-            duration = 60 * int(match[1]) + int(match[2])
-            if not 0 < duration <= 600:
-                unresolved.append(line)
+        header, heading = headers[0]
+        locations.append(number)
+        for line in lines[header + 1:]:
+            if not line:
                 continue
-            intervals.append((duration, match[3], []))
-            continue
-        if intervals and (PROGRESSION.match(line) or
-                          (NEXT_SET.match(line) and re.search(r"\bRECOVERY\b|恢复|休息", intervals[-1][1], re.I))):
-            intervals[-1][2].append(line)
-        elif intervals and AMRAP.search(intervals[-1][1]):
-            # Keep the whole AMRAP at one interval opening. The repeating
-            # movements within it do not have individual clock anchors.
-            intervals[-1][2].append(line)
-        else:
-            unresolved.append(line)
+            if FOOTER.fullmatch(line):
+                break
+            if match := INTERVAL.fullmatch(line):
+                duration = 60 * int(match[1]) + int(match[2])
+                if not 0 < duration <= 600:
+                    unresolved.append(f"p{number}: {line}")
+                    continue
+                intervals.append({"seconds": duration, "action": match[3], "page": number, "notes": []})
+                nominal_durations.append(bool(heading[1]))
+            elif re.match(r"^\d{1,3}[:.]\S+\s+", line):
+                # OCR can confuse punctuation or numerals. Keep the specific
+                # printed line visible until a reviewer resolves its time.
+                unresolved.append(f"p{number}: {line}")
+            elif intervals:
+                intervals[-1]["notes"].append(line)
+            else:
+                unresolved.append(f"p{number}: {line}")
     if len(intervals) < 2:
-        return result
+        return None
+    durations = [row["seconds"] for row in intervals]
+    if (not any(nominal_durations)
+            and all(a < b for a, b in zip(durations, durations[1:]))
+            and not any(AMRAP.search(row["action"]) for row in intervals)):
+        warnings.append("表格数字严格递增，需确认是段时长还是曲内时间点。")
+    return {"intervals": intervals, "pages": locations, "totalSeconds": sum(durations),
+            "unresolvedRows": unresolved, "warnings": warnings}
 
-    durations = [value[0] for value in intervals]
-    if (not heading[1] and all(first < second for first, second in zip(durations, durations[1:]))
-            and not any(AMRAP.search(action) for _, action, _ in intervals)):
-        return {**result, "status": "needsStructureReview",
-                "warnings": ["表格数字严格递增，需确认是段时长还是曲内时间点。"]}
 
+def reviewed_interval_durations(source, reviews):
+    """Apply recording-specific observations to the exact printed table.
+
+    A review can replace a printed duration or assign a duration to a
+    visible untimed row. Retain the original PDF and bind each observation
+    to its original physical page and row. The observed span must agree
+    with the complete corrected clock.
+    """
+    if not isinstance(reviews, list) or not 1 <= len(reviews) <= len(source["intervals"]):
+        raise ValueError("Invalid reviewed interval durations.")
+    original = source["intervals"]
+    edits = {}
+    for edit in reviews:
+        if not isinstance(edit, dict):
+            raise ValueError("Invalid reviewed interval observation.")
+        index = edit.get("row")
+        start, end = edit.get("start"), edit.get("end")
+        seconds, printed = edit.get("seconds"), edit.get("printedSeconds")
+        if (type(index) is not int or not 1 <= index <= len(original) or index in edits
+                or type(seconds) not in (float, int) or not math.isfinite(seconds) or not 0 < seconds <= 600
+                or type(start) not in (float, int) or type(end) not in (float, int)
+                or not math.isfinite(start) or not math.isfinite(end) or start < 0
+                or abs(end - start - seconds) > CUE_TOLERANCE_SECONDS
+                or not isinstance(edit.get("reason"), str) or not edit["reason"].strip()
+                or len(edit["reason"]) > 500):
+            raise ValueError("Invalid reviewed interval observation or measured span.")
+        row = original[index - 1]
+        action = edit.get("action")
+        if edit.get("page") != row["page"] or not isinstance(action, str) or not action.strip():
+            raise ValueError("The interval review must refer to its physical exercise page.")
+        if printed is None:
+            if row["notes"].count(action) != 1:
+                raise ValueError("The untimed exercise could not be located uniquely in the original row.")
+        elif type(printed) is not int or row["seconds"] != printed or action != row["action"]:
+            raise ValueError("The original interval action or duration changed.")
+        edits[index] = edit
+    corrected, now = [], 0.0
+    for index, original_row in enumerate(original, 1):
+        row = deepcopy(original_row)
+        edit = edits.get(index)
+        if edit and edit["printedSeconds"] is not None:
+            row["seconds"] = edit["seconds"]
+        corrected.append(row)
+        at = now
+        now += row["seconds"]
+        if edit:
+            if edit["printedSeconds"] is None:
+                marker = row["notes"].index(edit["action"])
+                corrected.append({"seconds": edit["seconds"], "action": edit["action"], "page": row["page"],
+                                  "notes": row["notes"][marker + 1:]})
+                row["notes"] = row["notes"][:marker]
+                at = now
+                now += edit["seconds"]
+            if abs(edit["start"] - at) > CUE_TOLERANCE_SECONDS or abs(edit["end"] - now) > CUE_TOLERANCE_SECONDS:
+                raise ValueError("Reviewed duration is inconsistent with the adjacent recording clock.")
+    return {**source, "intervals": corrected, "totalSeconds": now, "intervalDurationReviews": reviews,
+            "warnings": [*source["warnings"], "原谱段时长有经实际录音或教学片复核的调整；原谱页保持不变。"]}
+
+
+def interval_projection(source, track_duration, *, anchor_seconds=None):
+    """Project an evidenced table onto one recording; keep all timed intervals."""
+    intervals = source["intervals"]
     start = 0 if anchor_seconds is None else anchor_seconds
     if (not math.isfinite(start) or not math.isfinite(track_duration) or track_duration <= 0
-            or not -durations[0] < start < track_duration):
+            or not -intervals[0]["seconds"] < start < track_duration):
         raise ValueError("GRIT interval anchor must place the opening interval within the recording.")
-    now = start
-    rows = []
-    for duration, action, notes in intervals:
-        cue = {"time": round(max(0, now), 4), "action": action, "page": page_number}
-        if notes:
-            cue["coaching"] = "\n".join(notes)
+    now, rows = start, []
+    for interval in intervals:
+        cue = {"time": round(max(0, now), 4), "action": interval["action"], "page": interval["page"]}
+        if interval["notes"]:
+            cue["coaching"] = "\n".join(interval["notes"])
         rows.append(cue)
-        now += duration
+        now += interval["seconds"]
     difference = round(track_duration - now, 4)
-    result.update(page=page_number, pages=[page_number], totalSeconds=sum(durations), trackDuration=track_duration,
-                  anchorSeconds=anchor_seconds, endDifferenceSeconds=difference, unresolvedRows=unresolved,
-                  rows=rows, status="review")
-
+    result = {**source, "rows": rows, "page": source["pages"][0], "trackDuration": track_duration,
+              "anchorSeconds": anchor_seconds, "endDifferenceSeconds": difference, "approved": False,
+              "status": "review", "structuralRepeatTimes": [], "warnings": list(source["warnings"])}
     warnings = result["warnings"]
     if anchor_seconds is None:
         warnings.append("曲内位置按原谱逐段累加预览。需在对应录音或视频核实第一段起点。")
@@ -86,20 +147,28 @@ def parse_grit_intervals(text, page_number, track_duration, *, anchor_seconds=No
         result["clippedOpeningSeconds"] = round(-start, 4)
     if abs(difference) > MAX_END_DIFFERENCE_SECONDS:
         warnings.append(f"原谱累计结束与录音结尾相差 {abs(difference):.1f} 秒，需确认尾段或版本。")
-    if any(AMRAP.search(row["action"]) for row in rows):
-        warnings.append("AMRAP 保留为一个区间，组内动作只保留文字，需核对结构。")
-    if unresolved:
-        warnings.append("表内有未定位时间的文字行，需核对它们属于哪个区间。")
-    if any(row["time"] >= track_duration for row in rows):
-        result.update(rows=[], status="contradiction")
-        warnings.append("累加得到的动作起点超出了录音范围。")
-    elif unresolved or any(AMRAP.search(row["action"]) for row in rows):
+    if any(row["notes"] or AMRAP.search(row["action"]) for row in intervals):
+        warnings.append("区间内的多动作、进阶和组次说明随原行保留，核对它们的归属。")
+    if source["unresolvedRows"]:
         result["status"] = "needsStructureReview"
+        warnings.append("表内有未定位时间的文字行，需核对归属。")
+    elif any(cue["time"] >= track_duration for cue in rows):
+        # With a negative verified lead-in an initially long nominal table can
+        # still fit. Show its provisional rows instead of discarding the score.
+        result["status"] = "needsDurationReview"
     elif anchor_seconds is None:
         result["status"] = "needsAnchor"
     elif abs(difference) > MAX_END_DIFFERENCE_SECONDS:
         result["status"] = "needsDurationReview"
     return result
+
+
+def parse_grit_intervals(text, page_number, track_duration, *, anchor_seconds=None):
+    source = read_interval_pages([(page_number, text)])
+    if not source:
+        return {"rows": [], "pages": [], "page": page_number, "approved": False, "status": "notFound",
+                "structuralRepeatTimes": [], "warnings": []}
+    return interval_projection(source, track_duration, anchor_seconds=anchor_seconds)
 
 
 def interval_candidates(pdf_path, page_number, track_duration, *, anchor_seconds=None):
@@ -117,32 +186,33 @@ def normalized_interval_text(value):
 
 
 def validate_interval_review(proposal, song_cues, *, observed_anchor_seconds=None):
-    """Recheck every packaged cue against a GRIT source table.
+    """Recheck physical pages, timing and the printed group actions.
 
-    With no independently observed anchor this verifies relative placement
-    only. The second cue establishes a common signed offset because the
-    first cue may be clipped to zero.
+    Equivalent presentation is allowed when a row's untimed note is placed
+    alongside its action. All content still has to be represented in order.
     """
     source = proposal["rows"]
     if not source or proposal.get("unresolvedRows"):
-        return "manual", "原谱区间尚未可靠解析，无法核对动作或时间点。"
+        return "manual", "原谱区间尚未可靠解析，需核对实际表格。"
     if len(song_cues) != len(source):
         return "contradiction", f"原谱有 {len(source)} 个区间，包内有 {len(song_cues)} 个动作时间点。"
 
     source_anchor = proposal["anchorSeconds"] or 0
     first_duration = source[1]["time"] - source_anchor
     anchor = song_cues[1]["time"] - first_duration
-    if abs(anchor) > MAX_CLOCK_OFFSET_SECONDS or anchor <= -first_duration:
-        return "contradiction", f"动作时间线的共同偏移 {anchor:.2f} 秒超出可复核范围。"
-    if (observed_anchor_seconds is not None
-            and abs(anchor - observed_anchor_seconds) > CUE_TOLERANCE_SECONDS):
+    if anchor <= -first_duration:
+        return "contradiction", f"动作时间线的共同偏移 {anchor:.2f} 秒超出首区间。"
+    if observed_anchor_seconds is not None and abs(anchor - observed_anchor_seconds) > CUE_TOLERANCE_SECONDS:
         return "contradiction", "动作时间线的共同偏移与已核实的曲内起点不符。"
 
     for index, (expected, actual) in enumerate(zip(source, song_cues), 1):
-        if (actual["page"] != expected["page"]
-                or normalized_interval_text(actual["action"]) != normalized_interval_text(expected["action"])):
+        expected_action = normalized_interval_text(expected["action"])
+        actual_action = normalized_interval_text(actual["action"])
+        if (actual["page"] != expected["page"] or not
+                (actual_action == expected_action or actual_action.startswith(expected_action + " "))):
             return "contradiction", f"第 {index} 个区间的动作或来源页与原谱不符。"
-        if expected.get("coaching") and normalized_interval_text(expected["coaching"]) not in normalized_interval_text(actual.get("coaching")):
+        retained = normalized_interval_text(actual["action"] + "\n" + actual.get("coaching", ""))
+        if expected.get("coaching") and normalized_interval_text(expected["coaching"]) not in retained:
             return "contradiction", f"第 {index} 个区间漏了原谱的组内动作或进阶说明。"
         relative = expected["time"] - source_anchor if index > 1 else 0
         expected_time = max(0, relative + anchor)

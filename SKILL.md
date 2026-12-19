@@ -3,12 +3,14 @@ name: ssplayer-package-creator
 description: "制作、诊断、修订和质检 SSplayer 课程资源包。适用于原谱或波形图、音乐、教学视频、课程封面、运动动作时间线、Block、课表、导入失败、动作无法跳转及 .ssroutine / .ssroutinesigned 文件。Create, repair and verify SSplayer workout packages from local media and choreography scores."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.9.0"
+  version: "1.9.1"
 ---
 
 # 用教练的使用路径制作 SSplayer 资源包
 
 先弄清教练在这套课里如何选曲、看谱、找动作、跟视频和排短课，再把原始证据映射到 App 能读取的字段。提取器给出候选。由你阅读原页、辨认同一录音、解释图表、核实边界并在冲突时做取舍。全程使用当前模型的视觉与语言能力，无需另传私有资料给模型服务。
+
+以用户的目标和 App 中的实际体验决定制作方法。检查每项处理是否真实改善导入、阅读、跳转、播放、排课或传输存储成本。视频转码的目标是节省体积和保持教学可读性；根据实际画面选择编码、平均码率和合适的分辨率，并比较原片与成品的字节数。当前做法未实现目标时，根据真实证据调整方案，再验证实际结果。
 
 ## 选择起点
 
@@ -35,7 +37,7 @@ metadata:
 
 ## 验证和交付
 
-1. 运行 `check-review review.json --measure-video`，解决实际阻断。按[制作示例](references/agent-setup.md#命令行示例)运行 `finish`，批处理用 `--keep-going`。按用户范围处理缺资料课程，明确要求跳过的直接跳过。保留原音频包数据和动态，视频压缩后核对清晰度、时长、音轨和定位。
+1. 运行 `check-review review.json --measure-video`，解决实际阻断。按[制作示例](references/agent-setup.md#命令行示例)运行 `finish`，批处理用 `--keep-going`。按用户范围处理缺资料课程，明确要求跳过的直接跳过。保留原音频包数据和动态，视频压缩后核对清晰度、时长、音轨、定位和实际体积收益。复杂画面用真实样片选择合适的码率与分辨率。
 2. 用 `python3 scripts/qa_preview.py 成品.ssroutine --strict --output-dir 新目录` 看九宫格、报告和音画测量。看成品封面、发行日期、原谱入口、动作布局、教学章节和字幕采样。用 `app-check 成品` 取验收点。报告里明确区分离线检查、App 导入、保存重开及真实跳转。能运行 App 时核对分段、点按跳转、播放高亮、切回音乐、课型填充和重复导入，检查用户已有编辑。
 3. 修订沿用上一有效版，按日期与递增小写字母命名，例如 `261210a`、`261213b`，同步提高内部版本。用 `submit` 或 `finish --include-package` 复用已核实成品。交付 `套路资源包` 内的 .ssroutine 和本批 .ssfingerprints.json。签注和发布仅按用户授权走发布者流程。回读发布文件，核对文件名、版次、摘要和目录条目，再将旧包移到可回退位置。
 4. 工作稿、私有曲库、源媒体和抽帧保留在本地。报告成品位置、已验证范围、已跳过项目、尚需手选和未实测的部分。不要把离线推演写成真机通过。

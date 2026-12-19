@@ -43,9 +43,28 @@ REPEAT_REFERENCE_LABEL = re.compile(
 
 def unresolved_repeat_times(rows):
     """Identify structural shorthand that cannot be a finished cue row."""
-    return [row["time"] for row in rows if any(
-        STRUCTURAL_REPEAT.search(row.get(key) or "") for key in ("action", "coaching")
-    ) or REPEAT_REFERENCE_LABEL.match(row.get("action") or "")]
+    unresolved = []
+    for index, row in enumerate(rows):
+        action = row.get("action") or ""
+        if STRUCTURAL_REPEAT.search(action) or REPEAT_REFERENCE_LABEL.match(action):
+            unresolved.append(row["time"])
+            continue
+        repeats = list(STRUCTURAL_REPEAT.finditer(row.get("coaching") or ""))
+        if not repeats:
+            continue
+        # In an interval score the recovery can explicitly announce the next
+        # set. Its following body already has independent timed action rows.
+        # This is distinct from an unexpanded repeat standing in for a block.
+        next_row = rows[index + 1] if index + 1 < len(rows) else {}
+        heading = " ".join((next_row.get("blockTitle") or "").casefold().split())
+        if (action.strip().casefold() in {"recovery", "rest"}
+                and next_row.get("block") is not None
+                and next_row.get("time", -1) > row["time"]
+                and next_row.get("action")
+                and all(" ".join(match.group().casefold().split()) == heading for match in repeats)):
+            continue
+        unresolved.append(row["time"])
+    return unresolved
 
 
 def rpm_repeat_parameter_rows(source_rows, authored_rows):
@@ -280,40 +299,180 @@ def same_subtitle_display(source, destination, streams):
     return True
 
 
+def video_quality_window(source, encoded, source_start, encoded_start, length, width, height,
+                         source_index, encoded_index):
+    normalize = "format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS"
+    graph = (f"[0:{source_index}]scale={width}:{height},{normalize}[reference];"
+             f"[1:{encoded_index}]{normalize}[test];"
+             "[reference][test]ssim=stats_file=-:shortest=1[comparison]")
+    source_window = ("-ss", f"{source_start:.6f}", "-t", f"{length:.6f}")
+    encoded_window = ("-ss", f"{encoded_start:.6f}", "-t", f"{length:.6f}")
+    result = run("ffmpeg", "-nostdin", "-v", "error", *source_window, "-i", str(source),
+                 *encoded_window, "-i", str(encoded), "-filter_complex_threads", "2",
+                 "-filter_complex", graph, "-map", "[comparison]", "-an", "-f", "null", "-")
+    frames = [float(value) for value in re.findall(rb"\bAll:(-?\d+(?:\.\d+)?)", result)]
+    if not frames:
+        raise ValueError("No comparable frames in a video quality sample.")
+    return sum(frames) / len(frames)
+
+
 def video_quality_samples(source, encoded, duration, width, height):
     length = min(2.0, duration / 3)
-    normalize = "format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS"
     before = picture_stream(probe(source, "video")[1])["index"]
     after = picture_stream(probe(encoded, "video")[1])["index"]
-    graph = (f"[0:{before}]scale={width}:{height},{normalize}[reference];"
-             f"[1:{after}]{normalize}[test];"
-             "[reference][test]ssim=stats_file=-:shortest=1[comparison]")
     scores = []
     for position in (0.12, 0.50, 0.84):
         start = (duration - length) * position
-        window = ("-ss", f"{start:.6f}", "-t", f"{length:.6f}")
-        result = run("ffmpeg", "-nostdin", "-v", "error", *window, "-i", str(source),
-                     *window, "-i", str(encoded), "-filter_complex_threads", "2",
-                     "-filter_complex", graph, "-map", "[comparison]", "-an", "-f", "null", "-")
-        frames = [float(value) for value in re.findall(rb"\bAll:(-?\d+(?:\.\d+)?)", result)]
-        if not frames:
-            raise ValueError("No comparable frames in a video quality sample.")
-        scores.append(sum(frames) / len(frames))
+        scores.append(video_quality_window(source, encoded, start, start, length, width, height, before, after))
     return scores
 
 
-def efficient_video(source, destination, maximum_height, bitrate_kbps, codec):
-    """Keep the smaller candidate only when its playback and sampled picture pass."""
+def compression_bitrate(original, fraction=.8, ceiling=None):
+    """Budget against the picture rate, leaving original audio intact."""
+    picture_rate = original.get("pictureBitrateKbps")
+    available = picture_rate or original["bitrateKbps"] * .75
+    target = max(1, round(available * fraction))
+    return min(target, ceiling) if ceiling else target
+
+
+def compression_gain(original, candidate):
+    saved = original["bytes"] - candidate["bytes"]
+    if saved <= 0:
+        raise ValueError(
+            f"转码成品 {candidate['bytes'] / 1e6:.1f} MB，原视频 {original['bytes'] / 1e6:.1f} MB。"
+            "本次压缩未节省体积。请根据画面和计时器调整平均码率、分辨率或保留已足够精简的原视频。")
+    return {"savedBytes": saved, "sizeReductionPercent": round(saved / original["bytes"] * 100, 2)}
+
+
+def reviewed_compression_picture(review, source_identity, candidate_identity, duration):
+    """Bind the author's actual teaching-picture observations to one encode."""
+    if (not isinstance(review, dict) or review.get("approved") is not True
+            or review.get("sourceSHA256") != source_identity["sha256"]
+            or review.get("encodedSHA256") != candidate_identity["sha256"]
+            or not isinstance(review.get("reason"), str) or not review["reason"].strip()):
+        raise ValueError("画质抽检低于所选档位。请复核实际全片成品的动作与画面文字，并提供对应指纹的视觉判断。")
+    observations = review.get("observations")
+    if not isinstance(observations, list) or not observations:
+        raise ValueError("请记录实际成品片头、中段、末段的可读性。")
+    covered = set()
+    for observation in observations:
+        if not isinstance(observation, dict):
+            raise ValueError("无效的压缩画面核验记录。")
+        second = observation.get("sourceSecond")
+        if (type(second) not in (int, float) or not math.isfinite(second) or not 0 <= second < duration
+                or any(not isinstance(observation.get(field), str) or not observation[field].strip()
+                       for field in ("movement", "overlays"))):
+            raise ValueError("每处视觉核验需要实际时间、动作与器械阅读判断，以及计时器或教学文字判断。")
+        covered.add(min(2, int(second / duration * 3)))
+    if covered != {0, 1, 2}:
+        raise ValueError("视觉核验需要覆盖实际成品的前、中、后三段。")
+    return review
+
+
+def video_filter(picture, maximum_height):
+    if maximum_height is not None and (picture["height"] > maximum_height or picture["height"] % 2):
+        return f"scale=-2:'trunc(min(ih,{maximum_height})/2)*2',format=yuv420p"
+    return "format=yuv420p"
+
+
+def video_encoder_options(codec, bitrate_kbps):
+    software = "libx265" if codec == "hevc" else "libx264"
+    hardware = "hevc_videotoolbox" if codec == "hevc" else "h264_videotoolbox"
+    encoders = run("ffmpeg", "-hide_banner", "-encoders").decode(errors="replace")
+    options = []
+    if sys.platform == "darwin" and hardware in encoders:
+        settings = ["-allow_sw", "0"]
+        if bitrate_kbps is None:
+            settings += ["-q:v", "65"]
+        options.append((hardware, settings))
+    if software in encoders:
+        settings = ["-preset", "fast", "-threads", "4"]
+        if codec == "hevc":
+            settings += ["-x265-params", "pools=4:frame-threads=2"]
+        if bitrate_kbps is None:
+            settings += ["-crf", "22" if codec == "hevc" else "20"]
+        options.append((software, settings))
+    if not options:
+        raise ValueError(f"Install an FFmpeg build with a {codec} encoder or select original quality.")
+    return options
+
+
+def sample_video_compression(source, output_dir, maximum_height, bitrate_kbps, codec="hevc"):
+    """Create short, independently comparable samples without changing the source."""
+    duration, media = probe(source, "video")
+    picture = picture_stream(media)
+    length = min(4.0, duration)
+    comparison_length = min(2.0, duration / 3)
+    output_dir.mkdir(parents=True, exist_ok=False)
+    encoders = video_encoder_options(codec, bitrate_kbps)
+    samples = []
+    for index, position in enumerate((.12, .50, .84), 1):
+        start = (duration - length) * position
+        sample = output_dir / f"sample-{index}.mp4"
+        command = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-n",
+                   "-ss", f"{start:.6f}", "-i", str(source), "-t", f"{length:.6f}",
+                   "-map", f"0:{picture['index']}", "-an", "-sn", "-vf", video_filter(picture, maximum_height),
+                   "-b:v", f"{bitrate_kbps}k", "-fps_mode", "passthrough"]
+        if codec == "hevc":
+            command += ["-tag:v", "hvc1"]
+        for option_index, (encoder, settings) in enumerate(encoders):
+            try:
+                run(*command, "-c:v", encoder, *settings, str(sample))
+                encoders = encoders[option_index:]
+                break
+            except ValueError:
+                sample.unlink(missing_ok=True)
+                if option_index == len(encoders) - 1:
+                    raise
+        encoded = video_info(sample)
+        encoded_index = picture_stream(probe(sample, "video")[1])["index"]
+        score = video_quality_window(source, sample, start, 0, comparison_length,
+                                     encoded["width"], encoded["height"], picture["index"], encoded_index)
+        samples.append({"file": str(sample), "sourceSecond": round(start, 4), "ssim": round(score, 5),
+                        "bytes": encoded["bytes"], "width": encoded["width"], "height": encoded["height"]})
+    return {"targetPictureBitrateKbps": bitrate_kbps, "maximumHeight": maximum_height, "codec": codec,
+            "minimumSSIM": min(sample["ssim"] for sample in samples), "samples": samples}
+
+
+def choose_compression_bitrate(source, original, maximum_height, codec, minimum_similarity):
+    rates = sorted({compression_bitrate(original, fraction) for fraction in (.8, .9, .95)})
+    results = []
+    with tempfile.TemporaryDirectory(prefix="ssroutine-video-study-") as directory:
+        for rate in rates:
+            study = sample_video_compression(source, Path(directory) / str(rate), maximum_height, rate, codec)
+            score = study["minimumSSIM"]
+            results.append(f"{rate} kb/s · SSIM {score:.3f}")
+            print(f"视频短片试压 · {results[-1]}", file=sys.stderr, flush=True)
+            if score >= minimum_similarity:
+                return rate
+    raise ValueError("所选分辨率试压尚未同时达到体积和画质目标：" + " / ".join(results)
+                     + "。用 video-study 对比实际动作和计时器，选择合适的分辨率及平均码率后继续。")
+
+
+def efficient_video(source, destination, maximum_height, bitrate_kbps, codec, *, minimum_similarity=.96):
+    """Encode to a smaller file while preserving the reviewed picture and clock."""
     original = video_info(source)
     compatible = original["codec"] == codec and (codec != "hevc" or original.get("codecTag") == "hvc1")
     if maximum_height is None and bitrate_kbps is None and compatible:
-        return source, {**original, "compression": "alreadyEfficient"}
+        return source, {**original, "compression": "alreadyEfficient", "savedBytes": 0,
+                        "sizeReductionPercent": 0}
+    if bitrate_kbps is None:
+        # Short samples avoid encoding a feature-length course at an
+        # unsuitable fixed quality or rate. Resolution remains the author's
+        # choice, based on actual movement and on-screen text legibility.
+        bitrate_kbps = choose_compression_bitrate(source, original, maximum_height, codec,
+                                                   minimum_similarity)
     output, candidate = optimize_video(source, destination, maximum_height, bitrate_kbps, codec)
-    scores = video_quality_samples(source, output, original["duration"], candidate["width"], candidate["height"])
-    if min(scores) < 0.96:
+    try:
+        gain = compression_gain(original, candidate)
+        scores = video_quality_samples(source, output, original["duration"], candidate["width"], candidate["height"])
+        if min(scores) < minimum_similarity:
+            raise ValueError("编码抽检发现画质下降。请对比样片并调整码率或分辨率后复测。")
+    except (ValueError, OSError):
         destination.unlink(missing_ok=True)
-        raise ValueError("编码抽检发现画质下降。请调整编码质量后复测。")
-    return output, {**candidate, "compression": "optimized", "sampleSSIM": [round(score, 5) for score in scores]}
+        raise
+    return output, {**candidate, **gain, "compression": "optimized", "targetPictureBitrateKbps": bitrate_kbps,
+                    "sampleSSIM": [round(score, 5) for score in scores]}
 
 
 def optimize_video(source, destination, maximum_height, bitrate_kbps, codec):
@@ -329,37 +488,18 @@ def optimize_video(source, destination, maximum_height, bitrate_kbps, codec):
     if picture.get("closed_captions") == 1:
         raise ValueError("Use original video quality to preserve captions carried by the video stream.")
 
-    software = "libx265" if codec == "hevc" else "libx264"
-    hardware = "hevc_videotoolbox" if codec == "hevc" else "h264_videotoolbox"
-    encoders = run("ffmpeg", "-hide_banner", "-encoders").decode(errors="replace")
-    filter_graph = "format=yuv420p"
-    if maximum_height is not None:
-        if picture["height"] > maximum_height or picture["height"] % 2:
-            filter_graph = f"scale=-2:'trunc(min(ih,{maximum_height})/2)*2',{filter_graph}"
     arguments = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-n", "-copyts", "-i", str(source),
                  "-map", f"0:{picture['index']}", "-map", "0:a?", "-map", "0:s?", "-map_metadata", "0", "-map_chapters", "0",
-                 "-c:a", "copy", "-c:s", "copy", "-vf", filter_graph, "-fps_mode", "passthrough",
+                 "-c:a", "copy", "-c:s", "copy", "-vf", video_filter(picture, maximum_height), "-fps_mode", "passthrough",
                  "-avoid_negative_ts", "disabled", "-movflags", "+faststart"]
     if bitrate_kbps is not None:
-        arguments += ["-b:v", f"{bitrate_kbps}k", "-maxrate", f"{bitrate_kbps}k",
-                      "-bufsize", f"{bitrate_kbps * 2}k"]
+        # A downloaded teaching file can distribute its bitrate across easy
+        # and complex scenes. A peak cap equal to the average rate wastes
+        # that flexibility and can obscure movement or timer text.
+        arguments += ["-b:v", f"{bitrate_kbps}k"]
     if codec == "hevc":
         arguments += ["-tag:v", "hvc1"]
-    remaining = []
-    if sys.platform == "darwin" and hardware in encoders:
-        settings = ["-allow_sw", "0"]
-        if bitrate_kbps is None:
-            settings += ["-q:v", "65"]
-        remaining.append((hardware, settings))
-    if software in encoders:
-        settings = ["-preset", "fast", "-threads", "4"]
-        if codec == "hevc":
-            settings += ["-x265-params", "pools=4:frame-threads=2"]
-        if bitrate_kbps is None:
-            settings += ["-crf", "22" if codec == "hevc" else "20"]
-        remaining.append((software, settings))
-    if not remaining:
-        raise ValueError(f"Install an FFmpeg build with a {codec} encoder or select original quality.")
+    remaining = video_encoder_options(codec, bitrate_kbps)
     for encoder, settings in remaining:
         try:
             encode_with_progress([*arguments, "-c:v", encoder, *settings, str(destination)], encoder, duration)
