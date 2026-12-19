@@ -11,7 +11,7 @@
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
 | BA | **15** | 120–134 | — |
-| BB | **10** | 101–113 | 103–104、106 |
+| BB | **10** | 101–114 | 103–104、106、114 |
 | BC | **110** | 01–109、UNITED | — |
 | BJ | **51** | 70–118、UNITED、NINA | — |
 | BP | **40** | 101–139、UNITED | — |
@@ -19,8 +19,8 @@
 | BS | **4** | 137–141 | 139 |
 | CORE | **10** | 53–64 | 54、56 |
 | DANCE | **13** | 01–14 | 11 |
-| GRIT | **7** | 51–57 | — |
-| RPM | **6** | 106–111 | — |
+| GRIT | **7** | 51–58 | 58 |
+| RPM | **6** | 106–112 | 112 |
 | SPRINT | **3** | 39–41 | — |
 | TONE | **13** | 21–35 | 34–35 |
 | [LKZY · 肌肉塑造](#肌肉塑造) | **1** | 02 | — |
@@ -29,7 +29,7 @@
 
 百度网盘「SSplayer 资源库」共收录 13 个项目、137 套签注包。其中 LKZY 和 SMZY 位于「自研课程资源库」，其余 11 个项目位于「LM课程资料包」。文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
 
-展开项目，按年份和季度查看。浅蓝日历表示「未发布」，灰色图框表示「暂缺」，淡虚线框表示该季度暂无收录。
+展开项目，按年份和季度从新到旧查看。灰色图框表示本资源库暂缺对应套路。淡虚线框表示本季暂无收录。
 
 <details>
 <summary><strong>BA</strong> · 15 套</summary>
@@ -84,7 +84,7 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-upcoming.png" width="60" height="60" align="absmiddle" alt="BB 114 · 未发布">&#8288;&numsp;&numsp;<strong>114</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BB 114 · 暂缺">&#8288;&numsp;&numsp;<strong>114</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bb/113.jpg" width="60" height="60" align="absmiddle" alt="BB 113 封面">&#8288;&numsp;&numsp;<strong>113</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bb/112.jpg" width="60" height="60" align="absmiddle" alt="BB 112 封面">&#8288;&numsp;&numsp;<strong>112</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bb/111.jpg" width="60" height="60" align="absmiddle" alt="BB 111 封面">&#8288;&numsp;&numsp;<strong>111</strong>&numsp;&numsp;</td>
@@ -658,7 +658,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-upcoming.png" width="60" height="60" align="absmiddle" alt="GRIT 58 · 未发布">&#8288;&numsp;&numsp;&thinsp;<strong>58</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="GRIT 58 · 暂缺">&#8288;&numsp;&numsp;&thinsp;<strong>58</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/57.jpg" width="60" height="60" align="absmiddle" alt="GRIT 57 封面">&#8288;&numsp;&numsp;&thinsp;<strong>57</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/56.jpg" width="60" height="60" align="absmiddle" alt="GRIT 56 封面">&#8288;&numsp;&numsp;&thinsp;<strong>56</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/55.jpg" width="60" height="60" align="absmiddle" alt="GRIT 55 封面">&#8288;&numsp;&numsp;&thinsp;<strong>55</strong>&numsp;&numsp;&thinsp;</td>
@@ -687,7 +687,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-upcoming.png" width="60" height="60" align="absmiddle" alt="RPM 112 · 未发布">&#8288;&numsp;&numsp;<strong>112</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="RPM 112 · 暂缺">&#8288;&numsp;&numsp;<strong>112</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/111.jpg" width="60" height="60" align="absmiddle" alt="RPM 111 封面">&#8288;&numsp;&numsp;<strong>111</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/110.jpg" width="60" height="60" align="absmiddle" alt="RPM 110 封面">&#8288;&numsp;&numsp;<strong>110</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/109.jpg" width="60" height="60" align="absmiddle" alt="RPM 109 封面">&#8288;&numsp;&numsp;<strong>109</strong>&numsp;&numsp;</td>
@@ -769,34 +769,75 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 
 发行季按原套路发布资料归类，各地区上线时间可能不同。BJ NINA 按 2018 年 9 月的官方抢先公开时间归为 Q3。[2026 Q3 发行资料](https://www.lesmills.com.au/news/instructors/2026/08/q3-26-release-highlights) · [2026 Q4 发行资料](https://www.lesmills.com/de/articles/les-mills-q4-26-release-highlights-whats-new) · [2026 Q4 配发公告](https://www.lesmills.com/jp/articles/q4-26-releases-highlights-by-jp-trainers-jp) · [UNITED 特别版](https://www.lesmills.com/us/articles/q320-release) · [NINA 特别版](https://www.lesmills.com/articles/dance-likenina)
 
-### LKZY
+### 自研课程资源库
 
 #### 肌肉塑造
 
-| 封面 | 套路 | 版本 | 原套路发行时间 |
-| --- | --- | --- | --- |
-| <img src="assets/routine-covers/lkmg/02.jpg" width="60" height="60" alt="肌肉塑造 2"> | 肌肉塑造 2 | `261209c` | 待核实 |
+<details>
+<summary><strong>LKZY · 肌肉塑造</strong> · 1 套</summary>
+
+<table>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q4&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q3&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q2&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q1&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">待核实</th>
+    <td align="center" valign="middle" colspan="4"><img src="assets/routine-covers/lkmg/02.jpg" width="60" height="60" align="absmiddle" alt="肌肉塑造 2 封面">&#8288;&numsp;&numsp;&thinsp;<strong>02</strong>&numsp;&numsp;&thinsp; 发行季待核实</td>
+  </tr>
+</tbody>
+</table>
 
 原谱五段按七首录音顺序播放。下肢 A1/A2 和上肢推/拉各自显示小节名称和原谱，动作时间线展示训练时长、换动作、组间休息和节奏。拉伸提供音乐、动作和原谱。[肌肉塑造制包规则](references/muscle-growth.md) · [网盘发布版](published-library.md#肌肉塑造)
 
-### SMZY
+</details>
 
 #### 活力蹦床
 
-| 封面 | 套路 | 版本 | 原套路发行时间 |
-| --- | --- | --- | --- |
-| <img src="assets/routine-covers/sm/14.jpg" width="60" height="60" alt="活力蹦床 14"> | 活力蹦床 14 | `261211a` | 2021 |
-| <img src="assets/routine-covers/sm/15.jpg" width="60" height="60" alt="活力蹦床 15"> | 活力蹦床 15 | `261211a` | 2021 |
-| <img src="assets/routine-covers/sm/16.jpg" width="60" height="60" alt="活力蹦床 16"> | 活力蹦床 16 | `261211a` | 待核实 |
-| <img src="assets/routine-covers/sm/17.jpg" width="60" height="60" alt="活力蹦床 17"> | 活力蹦床 17 | `261211a` | 2022 |
-| <img src="assets/routine-covers/sm/18.jpg" width="60" height="60" alt="活力蹦床 18"> | 活力蹦床 18 | `261211a` | 2022 |
-| <img src="assets/routine-covers/sm/19.jpg" width="60" height="60" alt="活力蹦床 19"> | 活力蹦床 19 | `261211a` | 2022 |
-| <img src="assets/routine-covers/sm/20.jpg" width="60" height="60" alt="活力蹦床 20"> | 活力蹦床 20 | `261211a` | 2023 |
-| <img src="assets/routine-covers/sm/21.jpg" width="60" height="60" alt="活力蹦床 21"> | 活力蹦床 21 | `261211a` | 2023 |
-| <img src="assets/routine-covers/sm/22.jpg" width="60" height="60" alt="活力蹦床 22"> | 活力蹦床 22 | `261211a` | 2023 |
-| <img src="assets/routine-covers/sm/24.jpg" width="60" height="60" alt="活力蹦床 24"> | 活力蹦床 24 | `261211d` | 2024 |
+<details>
+<summary><strong>SMZY · 活力蹦床</strong> · 10 套</summary>
+
+季度按签注包中已有年份和连续套路编号推算。* 标记年份亦为估算的第 16、23 套。
+
+<table>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q4&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q3&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q2&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q1&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2024</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/sm/24.jpg" width="60" height="60" align="absmiddle" alt="活力蹦床 24 封面 · 2024 Q1（季度估算）">&#8288;&numsp;&numsp;&thinsp;<strong>24</strong>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2023</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="活力蹦床 23 · 暂缺 · 2023 Q4（年份及季度估算）">&#8288;&numsp;&numsp;&thinsp;<strong>23</strong><sup>*</sup>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/sm/22.jpg" width="60" height="60" align="absmiddle" alt="活力蹦床 22 封面 · 2023 Q3（季度估算）">&#8288;&numsp;&numsp;&thinsp;<strong>22</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/sm/21.jpg" width="60" height="60" align="absmiddle" alt="活力蹦床 21 封面 · 2023 Q2（季度估算）">&#8288;&numsp;&numsp;&thinsp;<strong>21</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/sm/20.jpg" width="60" height="60" align="absmiddle" alt="活力蹦床 20 封面 · 2023 Q1（季度估算）">&#8288;&numsp;&numsp;&thinsp;<strong>20</strong>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2022</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/sm/19.jpg" width="60" height="60" align="absmiddle" alt="活力蹦床 19 封面 · 2022 Q4（季度估算）">&#8288;&numsp;&numsp;&thinsp;<strong>19</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/sm/18.jpg" width="60" height="60" align="absmiddle" alt="活力蹦床 18 封面 · 2022 Q3（季度估算）">&#8288;&numsp;&numsp;&thinsp;<strong>18</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/sm/17.jpg" width="60" height="60" align="absmiddle" alt="活力蹦床 17 封面 · 2022 Q2（季度估算）">&#8288;&numsp;&numsp;&thinsp;<strong>17</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/sm/16.jpg" width="60" height="60" align="absmiddle" alt="活力蹦床 16 封面 · 2022 Q1（年份及季度估算）">&#8288;&numsp;&numsp;&thinsp;<strong>16</strong><sup>*</sup>&numsp;&numsp;&thinsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2021</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/sm/15.jpg" width="60" height="60" align="absmiddle" alt="活力蹦床 15 封面 · 2021 Q4（季度估算）">&#8288;&numsp;&numsp;&thinsp;<strong>15</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/sm/14.jpg" width="60" height="60" align="absmiddle" alt="活力蹦床 14 封面 · 2021 Q3（季度估算）">&#8288;&numsp;&numsp;&thinsp;<strong>14</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+  </tr>
+</tbody>
+</table>
 
 第 24 套按原教案的 54 分钟课型预填 12 首，前 11 首按原谱分段，拉伸为连续列表。支持此功能的 SSplayer 版本可在已对齐的视频段内随播定位，分栏显示原谱节拍和次数，动作行保留原谱符号。教学合辑含安全提示及 12 个正课章节。[网盘发布版](published-library.md#活力蹦床)
+
+</details>
 
 ## 快速开始
 

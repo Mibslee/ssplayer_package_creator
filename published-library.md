@@ -226,15 +226,15 @@ TONE 26 第 8 曲保留在教学视频中。独立录音需同版的 Todo Mucho�
 
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
-| 活力蹦床 14 | 261211a | `SMZY/活力蹦床/SM_14_261211a.ssroutinesigned` |
-| 活力蹦床 15 | 261211a | `SMZY/活力蹦床/SM_15_261211a.ssroutinesigned` |
-| 活力蹦床 16 | 261211a | `SMZY/活力蹦床/SM_16_261211a.ssroutinesigned` |
-| 活力蹦床 17 | 261211a | `SMZY/活力蹦床/SM_17_261211a.ssroutinesigned` |
-| 活力蹦床 18 | 261211a | `SMZY/活力蹦床/SM_18_261211a.ssroutinesigned` |
-| 活力蹦床 19 | 261211a | `SMZY/活力蹦床/SM_19_261211a.ssroutinesigned` |
-| 活力蹦床 20 | 261211a | `SMZY/活力蹦床/SM_20_261211a.ssroutinesigned` |
-| 活力蹦床 21 | 261211a | `SMZY/活力蹦床/SM_21_261211a.ssroutinesigned` |
-| 活力蹦床 22 | 261211a | `SMZY/活力蹦床/SM_22_261211a.ssroutinesigned` |
 | 活力蹦床 24 | 261211d | `SMZY/活力蹦床/SM_24_261211d.ssroutinesigned` |
+| 活力蹦床 22 | 261211a | `SMZY/活力蹦床/SM_22_261211a.ssroutinesigned` |
+| 活力蹦床 21 | 261211a | `SMZY/活力蹦床/SM_21_261211a.ssroutinesigned` |
+| 活力蹦床 20 | 261211a | `SMZY/活力蹦床/SM_20_261211a.ssroutinesigned` |
+| 活力蹦床 19 | 261211a | `SMZY/活力蹦床/SM_19_261211a.ssroutinesigned` |
+| 活力蹦床 18 | 261211a | `SMZY/活力蹦床/SM_18_261211a.ssroutinesigned` |
+| 活力蹦床 17 | 261211a | `SMZY/活力蹦床/SM_17_261211a.ssroutinesigned` |
+| 活力蹦床 16 | 261211a | `SMZY/活力蹦床/SM_16_261211a.ssroutinesigned` |
+| 活力蹦床 15 | 261211a | `SMZY/活力蹦床/SM_15_261211a.ssroutinesigned` |
+| 活力蹦床 14 | 261211a | `SMZY/活力蹦床/SM_14_261211a.ssroutinesigned` |
 
 请使用支持相应资源包的 SSplayer 版本。已校准的教学片段可随播定位，动作分段、拍数、次数与符号按随包原谱显示。
