@@ -122,12 +122,20 @@ class OriginalAudioCLITests(unittest.TestCase):
             assert_original_music(built)
 
             batch = folder / "batches"
-            self.invoke("ssroutine.py", "finish", review, "--output-dir", batch, "--batch-id", "original", "--source-limited")
+            local_evidence = folder / "retained-qa"
+            self.invoke("ssroutine.py", "finish", review, "--output-dir", batch, "--batch-id", "original",
+                        "--source-limited", "--qa-dir", local_evidence)
             package = batch / "original" / "套路资源包" / built.name
             assert_original_music(package)
             self.assertEqual(digest(package), digest(built))
             self.assertEqual({item.name for item in package.parent.parent.iterdir()},
                              {"套路资源包", "original.ssfingerprints.json"})
+            saved_evidence = local_evidence / "original" / "DEMO_1_1.qa"
+            saved_report = json.loads((saved_evidence / "qa.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved_report["sha256"], digest(package))
+            self.assertTrue((saved_evidence / "3x3-overview.png").is_file())
+            self.assertTrue((saved_evidence / "report.html").is_file())
+            self.assertFalse(saved_report["appImportVerified"])
             self.invoke("ssroutine.py", "submit", package, "--output-dir", batch, "--batch-id", "resubmitted", "--source-limited")
             resubmitted = batch / "resubmitted"
             fingerprints = json.loads((resubmitted / "resubmitted.ssfingerprints.json").read_text(encoding="utf-8"))
@@ -184,7 +192,9 @@ class OriginalAudioCLITests(unittest.TestCase):
             self.assertEqual(result["checks"]["audio"], {"issues": [], "conditions": []})
             self.assertTrue(result["offlineMediaPassed"])
             self.assertEqual(result["delivery"]["status"], "readyWithLimitations")
-            self.assertEqual(len(result["advisories"]), 1)
+            self.assertEqual(len([item for item in result["advisories"] if item["check"] == "audio"]), 1)
+            self.assertFalse(result["appImportVerified"])
+            self.assertTrue(result["offlineDeliveryReady"])
             self.assertGreater(result["tracks"][0]["truePeakDBTP"], 0)
             levels = [row["lufs"] for row in result["tracks"]]
             self.assertGreater(max(levels) - min(levels), 9.0)

@@ -165,7 +165,15 @@ def timeline_sample(song, music_range=None):
     rows = song.get("cues") or []
     if music_range is not None:
         rows = [row for row in rows if not is_music_reference(row["time"], music_range)]
-    row = next((row for row in rows if row.get("repeatsBlock") is not None), rows[0] if rows else None)
+    # Preview the actual row most likely to expose a presentation issue.
+    # Prefer verified repeats, multi-line action/count associations, and
+    # structured columns over otherwise equivalent opening rows.
+    row = max(rows, key=lambda cue: (
+        cue.get("repeatsBlock") is not None,
+        len(cue.get("actionRows") or ()),
+        len((cue.get("action") or "").splitlines()),
+        sum(bool(cue.get(field)) for field in ("musicPhraseCounts", "counts", "repetitions", "cycling", "level")),
+        bool(cue.get("block")), len(cue.get("action") or "")), default=None)
     if row is not None:
         return row["time"]
     return sum(music_range) / 2 if music_range else 0.0
@@ -203,6 +211,9 @@ def video_position(song, track, video_duration):
         duration = song["duration"]
         target = min(duration, timeline_sample(song) + 0.25)
         return VideoPosition(video_time_at(anchors, target), target, duration, True)
+    if track.get("packetClock") and track["status"] == "measured":
+        target = min(song["duration"], timeline_sample(song) + 0.25)
+        return VideoPosition(chapter["start"] + target, target, song["duration"], True)
     if track["status"] != "measured" or not track["windows"]:
         elapsed = min(interval / 2, 12.0)
         return VideoPosition(chapter["start"] + elapsed, elapsed, interval, False)
@@ -228,7 +239,10 @@ def select_preview_tracks(songs, tracks):
     def cue_detail(song):
         rows = song.get("cues") or []
         return (sum(row.get("repeatsBlock") is not None for row in rows),
-                sum(bool(row.get("level")) for row in rows), len(rows))
+                sum(bool(row.get("level")) for row in rows),
+                max((len(row.get("actionRows") or ()) for row in rows), default=0),
+                sum(bool(row.get("musicPhraseCounts") or row.get("repetitions") or row.get("cycling"))
+                    for row in rows), len(rows))
 
     def video_detail(pair):
         song, track = pair

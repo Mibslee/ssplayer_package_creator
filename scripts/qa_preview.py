@@ -24,7 +24,7 @@ from delivery_policy import assess_delivery, class_recording_conditions, class_r
 from grit_evidence import check_grit_section_function, grit_song_key, grit_source_evidence
 from grit_intervals import validate_interval_review
 from media_analysis import (SAMPLE_POSITIONS, alignment_module, extract_cues, map_recordings, measure,
-                            mismatched_rpm_parameters, original_peak_notice, probe, rpm_preview_rows,
+                            mismatched_rpm_parameters, original_peak_notice, probe, rpm_parameter_rows,
                             recheck_visual_action_clock, timing_failure_detail, timing_windows,
                             unresolved_repeat_times, video_info)
 from qa_phone import (FONT_PATHS, PhonePreview, clock, clock_overlap_label, cycling_reading, level_rgb,
@@ -34,15 +34,16 @@ from report_html import write_html
 from rpm_score import read_rpm_outros, rpm_outro_roster_issues
 from ssroutine import (MAGIC, MAX_PACKAGE, RejectAudioEdit, check_class_template_sources, compatible_phrase_cue, consume, container_digest,
                        cycling_layout, grit_interval_proposals, read_class_template_document, read_manifest, require,
-                       validate_manifest,
+                       validate_manifest, muscle_growth_delivery_checks,
                        verify_source_chapter_limits)
 from sprint_score import sprint_source_mismatches
 from subtitle_check import inspect_screen_subtitles, read_frame, subtitle_summary
 from package_revision import package_stem
 from score_clock import recording_rows, reference_pair, timing_evidence, verify_recordings
-from score_review import check_source_corrections
-from music_phrases import mismatched_printed_phrases
-from muscle_growth import PROGRAM as MUSCLE_GROWTH, read_score as read_muscle_growth_score, score_mismatches
+from score_review import (check_source_corrections, reviewed_function_finding, reviewed_timeline_pages, reviewed_untimed,
+                          unreviewed_rows, verify_timeline_recording)
+from music_phrases import mismatched_printed_phrases, phrase_footer
+from muscle_growth import PROGRAM as MUSCLE_GROWTH
 
 SIZE = (1200, 810)
 BACKGROUND = "#0b1521"
@@ -128,12 +129,69 @@ def mismatched_action_counts(source_rows, packaged_rows):
         sources.setdefault((cue["page"], cue["time"], cue["action"]), []).append(cue)
     mismatches = []
     for cue in packaged_rows:
-        if not cue.get("actionRows"):
-            continue
         same_action = sources.get((cue["page"], cue["time"], cue["action"]), [])
-        if len(same_action) == 1 and same_action[0].get("actionRows") and same_action[0]["actionRows"] != cue["actionRows"]:
-            mismatches.append(cue["time"])
+        if len(same_action) == 1 and (printed := same_action[0].get("actionRows")):
+            if actual := cue.get("actionRows"):
+                if actual != printed:
+                    mismatches.append(cue["time"])
+            elif [row["actionLine"] for row in printed] != list(range(len(cue["action"].splitlines()))):
+                # Simple one-count-per-line arrangements can use the reader's
+                # ordinary presentation; headings and skipped lines need the
+                # actual association to keep the coach's counts aligned.
+                mismatches.append(cue["time"])
     return mismatches
+
+
+def missing_printed_columns(source_rows, packaged_rows):
+    """Find actual omitted information where the source and delivered action agree."""
+    source = {}
+    for cue in source_rows:
+        source.setdefault((cue["page"], cue["time"], " ".join(cue["action"].split())), []).append(cue)
+    findings = []
+    for cue in packaged_rows:
+        candidates = source.get((cue["page"], cue["time"], " ".join(cue["action"].split())), ())
+        if len(candidates) != 1:
+            continue
+        printed = candidates[0]
+        for field in ("counts", "repetitions", "musicPhraseCounts"):
+            if printed.get(field) and not cue.get(field):
+                if field == "musicPhraseCounts":
+                    if (cue.get("music") or "").split("\n")[-1] == phrase_footer(printed[field]):
+                        continue
+                findings.append((cue["page"], cue["time"], field))
+    return findings
+
+
+def missing_rpm_details(source_rows, packaged_rows):
+    evidence = rpm_parameter_rows(source_rows, packaged_rows)
+    missing = []
+    for cue in packaged_rows:
+        expected = evidence.get((cue["page"], cue["time"]), {})
+        fields = [field for field in (expected.get("cycling") or {}) if field not in (cue.get("cycling") or {})]
+        if expected.get("level") and not cue.get("level"):
+            fields.append("level")
+        if fields:
+            missing.append((cue["page"], cue["time"], fields))
+    return missing
+
+
+def action_text_review_points(source_rows, packaged_rows):
+    """Surface differences without forcing a model's verified reading into OCR text."""
+    source = {}
+    actual = {}
+    for row in source_rows:
+        source.setdefault((row["page"], row["time"]), []).append(row)
+    for row in packaged_rows:
+        actual.setdefault((row["page"], row["time"]), []).append(row)
+    findings = []
+    for (page, second), printed in source.items():
+        delivered = actual.get((page, second), ())
+        if len(printed) != 1 or len(delivered) != 1:
+            continue
+        left, right = printed[0]["action"], delivered[0]["action"]
+        if " ".join(left.split()).casefold() != " ".join(right.split()).casefold():
+            findings.append({"page": page, "trackSecond": second, "sourceAction": left, "deliveredAction": right})
+    return findings
 
 
 def readable_untimed_score(pdf, tracks):
@@ -454,6 +512,9 @@ def video_seek_card(card, routine, pair, files, report, *, layout=None):
             card.text(511, 496, f"音乐对齐  {clock_overlap_label(overlap['trackStart'], overlap['trackEnd'])}", 25)
             card.text(511, 536, f"视频对齐  {clock_overlap_label(overlap['videoStart'], overlap['videoEnd'])}", 25)
             card.text(511, 584, "范围内可跟随并跳转视频，范围外动作保留音乐时间。", 23, SECONDARY, limit=624)
+        elif packet_clock := track.get("packetClock"):
+            card.text(511, 516, "完整音频流与音频包时间戳一致", 25, SECONDARY, limit=624)
+            card.text(511, 565, f"已核对 {packet_clock['packetsVerified']:,} 个音频包", 29, limit=624)
         elif state in {"measured", "review"}:
             windows = measured_offsets(track)
             card.text(511, 516, "音画偏差（毫秒）", 25, SECONDARY)
@@ -635,7 +696,7 @@ def screenshot_cards(manifest, files, report, font_path):
 
     timing = card(5, "音乐与视频时钟复测")
     if picture and measured:
-        timing.text(48, 695, "前／中／尾三个窗口 · 数值为相对包内定位偏移（ms）", 23, SECONDARY)
+        timing.text(48, 695, "逐包同钟或前／中／尾窗口 · 实测证据与包内定位对应", 23, SECONDARY)
     elif picture and partial:
         timing.text(48, 695, "部分对齐按包内声明展示可跟随视频的音乐时间范围。", 23, SECONDARY)
     timing_rows = []
@@ -649,6 +710,8 @@ def screenshot_cards(manifest, files, report, font_path):
             result = "收尾曲 · 仅音乐"
         elif overlap := row.get("partialClockOverlap"):
             result = "部分对齐  " + clock_overlap_label(overlap["trackStart"], overlap["trackEnd"])
+        elif proof := row.get("packetClock"):
+            result = f"逐包同钟 · {proof['packetsVerified']:,} 个"
         elif row.get("recoverableActionSeek"):
             result = "可校准 · 待更新包内证据"
         elif row.get("visualClockSightings"):
@@ -851,6 +914,9 @@ def generate(args, *, sealed_copy=None, overview_only=False):
             if reason == "videoTailTooShort":
                 add_source_limitation(report, "video", "source_chapter_unavailable",
                                       f"{section_title(track)} 教学视频片尾不足以核实整首定位，保留音乐和原谱。")
+            if reason == "reviewedSourceGap":
+                add_source_limitation(report, "video", "source_chapter_unavailable",
+                    f"{section_title(track)} · 按实际录音和教学视频未匹配区间复核，未找到可用对应片段；保留音乐和原谱。")
             if is_supplement(track):
                 track["supplementary"] = True
                 label = section_title(track)
@@ -908,11 +974,13 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                     require(len(document) == manifest["pdf"]["pageCount"], "Original PDF page count does not match")
                     report["pdfPageCount"] = len(document)
                 if manifest["program"] == MUSCLE_GROWTH:
-                    _, proposals, warnings = read_muscle_growth_score(optional["pdf"], manifest["music"], manifest["routine"])
-                    for issue in score_mismatches(manifest["music"], proposals):
+                    _, proposals, warnings, issues, known_layout = muscle_growth_delivery_checks(
+                        optional["pdf"], manifest["music"], manifest["routine"])
+                    for issue in issues:
                         add_issue(report, "timeline", issue)
-                    for proposal in proposals:
-                        proposal["sectionFunctionCheck"] = ("matched", None)
+                    if known_layout:
+                        for proposal in proposals:
+                            proposal["sectionFunctionCheck"] = ("matched", None)
                 else:
                     _, proposals, warnings = extract_cues(optional["pdf"], manifest["music"],
                                                          program=manifest["program"])
@@ -924,12 +992,25 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                 source_recordings = list(zip(manifest["music"], proposals, strict=True))
                 if warnings:
                     report["pdfWarnings"] = warnings
+                for song, path in zip(manifest["music"], audio, strict=True):
+                    try:
+                        verify_timeline_recording(song, path)
+                    except (ValueError, OSError) as error:
+                        add_issue(report, "timeline", str(error))
                 if missing_cues:
-                    unmatched_cues = missing_cues
+                    unmatched_cues = []
+                    for song, source, track in zip(manifest["music"], proposals, tracks, strict=True):
+                        if track not in missing_cues:
+                            continue
+                        if reviewed_untimed(song) and not unreviewed_rows(song, source["rows"]):
+                            add_source_limitation(report, "timeline", "reviewed_untimed_score",
+                                f"{section_title(track)} · 已复核原谱和录音，无可核实动作时钟；保留对应原谱入口。")
+                        else:
+                            unmatched_cues.append(track)
                     if report["sourceLimited"]:
                         unknown = []
                         for source, track in zip(proposals, tracks, strict=True):
-                            if track not in missing_cues:
+                            if track not in unmatched_cues:
                                 continue
                             if page := source.get("untimedScorePage"):
                                 add_source_limitation(report, "timeline", "no_timed_score",
@@ -952,12 +1033,15 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                     report["classTemplates"] = templates
                 source_formats_verified = False
                 unavailable_formats = []
+                reviewed_pdf_formats = []
                 role_sources = {"songs": manifest["music"]} if any(
                     "printedSectionNumber" in slot for template in templates for slot in template["slots"]) else {}
                 try:
                     for note in check_class_template_sources(optional["pdf"], templates, include_omissions=True,
                             source_evidence=grit, source_limitations=unavailable_formats,
                             source_limited_songs=manifest["music"] if report["sourceLimited"] else None,
+                            source_format_decisions=manifest.get("sourceFormatDecisions"),
+                            reviewed_format_limitations=reviewed_pdf_formats, pdf=manifest["pdf"],
                             **role_sources):
                         add_condition(report, "formats", note)
                     source_formats_verified = True
@@ -965,6 +1049,12 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                     add_issue(report, "formats", str(error))
                 for note in unavailable_formats:
                     add_source_limitation(report, "formats", "source_class_recordings_unavailable", note)
+                for note in reviewed_pdf_formats:
+                    add_source_limitation(report, "formats", "reviewed_format_pdf_only", note)
+                for template in templates:
+                    if "sourceFormatReview" in template:
+                        report["advisories"].append({"check": "formats", "code": "sourceFormatReview",
+                            "detail": f"{template['name']} · 按真实原谱课时、逐槽选曲及已核实录音制作；实测 App 排课。"})
                 for template in templates:
                     blockers, limitations = class_recording_findings(template, manifest["music"],
                         cross_release_verified=source_formats_verified and template.get("selectionScope") == "crossRelease")
@@ -973,24 +1063,30 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                     for note in limitations:
                         add_source_limitation(report, "formats", "source_cross_release_format", note)
                 for song, source, track in zip(manifest["music"], proposals, tracks):
+                    reviewed_pages = reviewed_timeline_pages(song, manifest["pdf"])
+                    if reviewed_pages:
+                        track["sourceTimelineReviewPages"] = sorted(reviewed_pages)
+                        report["advisories"].append({"check": "timeline", "code": "sourceTimelineReview",
+                            "detail": f"{section_title(track)} · 原谱物理页 "
+                                + "、".join(map(str, sorted(reviewed_pages)))
+                                + " 已按实际原页、独立录音和交付动作复核。其他来源页仍逐项检查。"})
                     grit_record = grit["tracks"].get(grit_song_key(song)) if grit else None
                     if grit_record and track["pdfPage"] is not None and track["pdfPage"] not in grit_record["openingPages"]:
                         add_issue(report, "pdf", f"{song['section']} 的原谱入口与对应课型和录音不符。")
                     verified_role = check_grit_section_function(song, grit) if grit_record else None
                     if checked := verified_role or source.get("sectionFunctionCheck"):
-                        status, message = checked
+                        status, message = reviewed_function_finding(song, checked)
                         track["sectionFunctionCheck"] = status
                         if status == "contradiction":
                             add_issue(report, "structure", message)
-                        if status == "manual":
-                            if evidence := song.get("sectionFunctionReview"):
-                                track["sectionFunctionCheck"] = "sourceReviewed"
-                                report["advisories"].append({"check": "structure", "code": "sourceReviewed",
-                                    "detail": f"{section_title(track)} · 原谱第 {evidence['page']} 页 · "
-                                              f"{evidence['observedHeading']} · {evidence['recordingBasis']}"})
-                            else:
-                                add_condition(report, "structure", message)
-                    has_printed_timeline = source["rows"] and source["status"] != "unresolved"
+                        if status == "sourceReviewed":
+                            evidence = song["sectionFunctionReview"]
+                            report["advisories"].append({"check": "structure", "code": "sourceReviewed",
+                                "detail": f"{section_title(track)} · 原谱第 {evidence['page']} 页 · "
+                                          f"{evidence['observedHeading']} · {evidence['recordingBasis']}"})
+                        elif status == "manual":
+                            add_condition(report, "structure", message)
+                    has_printed_timeline = bool(unreviewed_rows(song, source["rows"])) and source["status"] != "unresolved"
                     expected_rows = source["rows"]
                     if interval := intervals.get(grit_song_key(song)):
                         state, detail = validate_interval_review(interval, song.get("cues") or [])
@@ -1023,21 +1119,33 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                         except ValueError as error:
                             add_issue(report, "timeline", f"{song['section']} · {error}")
                             continue
-                        missing = missing_printed_cue_times(expected_rows, song["cues"])
+                        remaining_expected = unreviewed_rows(song, expected_rows)
+                        remaining_actual = unreviewed_rows(song, song["cues"])
+                        missing = missing_printed_cue_times(remaining_expected, remaining_actual)
                         if missing:
                             at = "、".join(clock(time) for time in missing[:4])
                             add_condition(report, "timeline",
                                           f"{song['section']} 缺 {len(missing)} 个原谱动作起点（{at}）。核对时间和动作后补齐。")
-                        if mismatched := mismatched_action_counts(expected_rows, song["cues"]):
+                        if mismatched := mismatched_action_counts(remaining_expected, remaining_actual):
                             points = "、".join(clock(time) for time in mismatched[:4])
                             add_issue(report, "timeline", f"{song['section']} 的逐行动作拍数与原谱不符（{points}）。")
-                        if mismatched := mismatched_printed_phrases(expected_rows, song["cues"]):
+                        if mismatched := mismatched_printed_phrases(remaining_expected, remaining_actual):
                             points = "、".join(f"p{page} {clock(at)}" for page, at in mismatched[:4])
                             add_issue(report, "timeline", f"{song['section']} 的音乐乐句与原谱独立列不符（{points}）。")
                         if manifest["program"] == "BPH":
-                            if mismatches := heavy_timeline_mismatches(expected_rows, song["cues"]):
+                            if mismatches := heavy_timeline_mismatches(remaining_expected, remaining_actual):
                                 points = "、".join(f"{clock(at)} {field}" for at, field in mismatches[:6])
                                 add_issue(report, "timeline", f"{song['section']} 的 Heavy 动作、恢复或计数栏与原谱不符（{points}）。")
+                        if omissions := missing_printed_columns(remaining_expected, remaining_actual):
+                            details = "、".join(f"p{page} {clock(time)} {field}" for page, time, field in omissions[:6])
+                            add_condition(report, "timeline",
+                                f"{song['section']} 对应原谱动作行缺独立栏位（{details}）。"
+                                "核对原页并补回实际字段，或记录本页的真实阅读与录音对应。")
+                        if differences := action_text_review_points(remaining_expected, remaining_actual):
+                            track["actionTextReviewPoints"] = differences
+                            report["advisories"].append({"check": "timeline", "code": "actionTextReview",
+                                "detail": f"{section_title(track)} · {len(differences)} 个对应动作行的原谱候选文字与成品有差异。"
+                                          "结合实际原页判读翻译、换行、组合与动作语义。"})
                         if score_clock:
                             track["scoreOffsetSeconds"] = score_clock["offsetSeconds"]
                             if mapped:
@@ -1067,20 +1175,23 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                                     add_source_limitation(report, "timeline", "alternate_edit_group",
                                         f"{section_title(track)} · 从 {clock(actual['time'])} 可跳到剪辑尾段；组内保留原谱动作顺序，逐动作时刻未能核实。")
                     if manifest["program"] == "SPRINT" and song.get("cues"):
-                        if mismatched := sprint_source_mismatches(expected_rows, song["cues"]):
+                        if mismatched := sprint_source_mismatches(unreviewed_rows(song, expected_rows),
+                                                                  unreviewed_rows(song, song["cues"])):
                             details = "、".join(f"p{page} {clock(time)} {field}" for page, time, field in mismatched[:5])
                             add_issue(report, "timeline", f"{song['section']} 的原谱时点、间歇或动作参数不符（{details}）。")
                     if manifest["program"] == "RPM" and song.get("cues"):
-                        if mismatched := mismatched_rpm_parameters(expected_rows, song["cues"]):
+                        compared_source = unreviewed_rows(song, expected_rows)
+                        compared_cues = unreviewed_rows(song, song["cues"])
+                        if mismatched := mismatched_rpm_parameters(compared_source, compared_cues):
                             points = "、".join(clock(time) for time in mismatched[:4])
                             add_issue(report, "timeline",
                                       f"{song['section']} 的阻力、踏频或 PI 与原谱不符（{points}）。")
-                if manifest["program"] == "RPM":
-                    preview_manifest = {**manifest, "music": [
-                        {**song, "cues": rpm_preview_rows(proposal["rows"], song["cues"])}
-                        if song.get("cues") else song
-                        for song, proposal in zip(manifest["music"], proposals, strict=True)
-                    ]}
+                        if missing := missing_rpm_details(compared_source, compared_cues):
+                            details = "、".join(f"p{page} {clock(time)} {'/'.join(fields)}"
+                                                for page, time, fields in missing[:6])
+                            add_condition(report, "timeline",
+                                f"{song['section']} 原谱参数尚未进入实际交付动作（{details}）。"
+                                "补齐成品字段并确认 App 可读性。")
             except (ValueError, OSError, pypdfium2.PdfiumError):
                 add_issue(report, "pdf", "原谱无法打开，或实际页数与清单不符。")
         simulation = report["appReadiness"] = readiness(manifest, templates)
@@ -1105,6 +1216,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
         report["qaStatus"] = check_state(report)
         report["offlineMediaPassed"] = report["qaStatus"] != "failed"
         report["delivery"] = assess_delivery(manifest, report, source_limited=report["sourceLimited"])
+        report["offlineDeliveryReady"] = report["delivery"]["status"] != "blocked" and report["offlineMediaPassed"]
         if not overview_only:
             write_html(output, preview_manifest, report)
         (output / "qa.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -1112,6 +1224,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
     print(json.dumps({"output": str(destination.resolve()), "screenshots": 9, "sha256": full_sha,
                       "measuredChapters": sum(row["status"] == "measured" for row in report["tracks"]),
                       "offlineMediaPassed": report["offlineMediaPassed"], "status": report["qaStatus"],
+                      "offlineDeliveryReady": report["offlineDeliveryReady"], "appImportVerified": False,
                       "deliveryStatus": report["delivery"]["status"],
                       "blockingIssues": len(report["blockingIssues"])}))
     return report["offlineMediaPassed"] and (not getattr(args, "strict", False)

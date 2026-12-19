@@ -2,9 +2,11 @@
 
 from functools import lru_cache
 from io import BytesIO
+import json
+from pathlib import Path
 import shutil
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageOps
 from mutagen import File
 from mutagen.flac import FLAC, Picture
 from mutagen.id3 import APIC, ID3
@@ -92,3 +94,65 @@ def music_with_cover(source, destination, artwork):
     except Exception:
         destination.unlink(missing_ok=True)
         raise
+
+
+def study_cover(args):
+    """Make size/readability alternatives while retaining the source artwork."""
+    source, output = args.cover, args.output_dir
+    if output.exists():
+        raise ValueError("Choose a new local cover study directory.")
+    if not 1 <= args.copies <= 129:
+        raise ValueError("Use the actual number of cover copies expected in the package.")
+    edges = sorted(set(args.edge or [1200, 800]), reverse=True)
+    if not edges or any(not 128 <= edge <= 8192 for edge in edges):
+        raise ValueError("Choose meaningful cover display sizes.")
+    original_bytes = source.stat().st_size
+    with Image.open(source) as image:
+        compatible = (image.format in {"JPEG", "PNG"} and original_bytes <= 8 * 1024 * 1024
+                      and max(image.size) <= 8192)
+        original = ImageOps.exif_transpose(image)
+        original.load()
+    alpha = original.convert("RGBA").getchannel("A").getextrema()[0] < 255
+    original = original.convert("RGBA" if alpha else "RGB")
+    output.mkdir(parents=True)
+    alternatives = []
+    previews = [(original, f"Source {original.width} x {original.height} / {original_bytes:,} B")]
+    for edge in edges:
+        candidate = original.copy()
+        candidate.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+        encoded = BytesIO()
+        if alpha:
+            candidate.save(encoded, "PNG", optimize=True)
+            ext = "png"
+        else:
+            candidate.save(encoded, "JPEG", quality=92, optimize=True)
+            ext = "jpg"
+        payload = encoded.getvalue()
+        saved = original_bytes - len(payload)
+        if len(payload) > 8 * 1024 * 1024 or (compatible and saved <= 0):
+            continue
+        if any(entry["width"] == candidate.width and entry["height"] == candidate.height for entry in alternatives):
+            continue
+        path = output / f"cover-{candidate.width}x{candidate.height}.{ext}"
+        path.write_bytes(payload)
+        with Image.open(path) as decoded:
+            previews.append((decoded.copy(), f"{decoded.width} x {decoded.height} / {len(payload):,} B"))
+        alternatives.append({"file": str(path.resolve()), "width": candidate.width, "height": candidate.height,
+                             "bytes": len(payload), "savedBytes": saved,
+                             "estimatedCopiesSavedBytes": saved * args.copies,
+                             "prominentQRCode": prominent_qr(payload)})
+    width, height = 360, 396
+    sheet = Image.new("RGB", (width * len(previews), height), "#eeeeee")
+    draw = ImageDraw.Draw(sheet)
+    for index, (picture, label) in enumerate(previews):
+        sample = picture.convert("RGBA")
+        sample.thumbnail((width - 16, height - 40), Image.Resampling.LANCZOS)
+        sheet.paste(sample, (index * width + (width - sample.width) // 2,
+                             (height - 32 - sample.height) // 2), sample)
+        draw.text((index * width + 8, height - 26), label, fill="#222222")
+    sheet.save(output / "comparison.jpg", quality=92)
+    report = {"source": str(source.resolve()), "sourceBytes": original_bytes,
+              "sourceAppCompatible": compatible, "copies": args.copies,
+              "alternatives": alternatives, "comparison": str((output / "comparison.jpg").resolve())}
+    (output / "cover-study.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps(report, ensure_ascii=False, indent=2))

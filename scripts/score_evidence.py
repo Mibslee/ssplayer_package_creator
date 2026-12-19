@@ -206,6 +206,59 @@ def export_score_pages(source, numbers, destination):
     return index
 
 
+def compare_score_pdfs(source, candidate, destination, numbers=None):
+    """Compare processed score bytes and actual physical-page rendering."""
+    import pypdfium2
+    from PIL import Image, ImageChops, ImageStat
+
+    if destination.exists():
+        raise ValueError("Choose a new local PDF comparison directory.")
+    destination.mkdir(parents=True)
+    report = {"sourceBytes": source.stat().st_size, "candidateBytes": candidate.stat().st_size, "pages": []}
+    report["savedBytes"] = report["sourceBytes"] - report["candidateBytes"]
+    with pypdfium2.PdfDocument(source) as before, pypdfium2.PdfDocument(candidate) as after:
+        report.update(sourcePages=len(before), candidatePages=len(after), pageCountMatches=len(before) == len(after))
+        comparable = min(len(before), len(after))
+        selected = numbers or list(range(1, comparable + 1))
+        if any(not 1 <= number <= comparable for number in selected):
+            raise ValueError(f"Choose physical pages present in both PDFs (1–{comparable}).")
+
+        def rendered(doc, number, edge):
+            with closing(doc[number - 1]) as page:
+                size = page.get_size()
+                with closing(page.get_textpage()) as text_page:
+                    text = " ".join(text_page.get_text_bounded().split())
+                with closing(page.render(scale=min(3, edge / max(size)))) as bitmap:
+                    image = bitmap.to_pil().convert("RGB")
+                return size, text, image
+
+        for number in selected:
+            left_size, left_text, left = rendered(before, number, 600)
+            right_size, right_text, right = rendered(after, number, 600)
+            difference = ImageChops.difference(left, right.resize(left.size))
+            report["pages"].append({"page": number, "dimensionsMatch": left_size == right_size,
+                                    "textMatches": left_text == right_text, "sourceTextCharacters": len(left_text),
+                                    "candidateTextCharacters": len(right_text),
+                                    "meanPixelDifference": round(sum(ImageStat.Stat(difference).mean) / (3 * 255), 5)})
+        if numbers:
+            detail_pages = selected
+        else:
+            largest = sorted(report["pages"], key=lambda row: row["meanPixelDifference"], reverse=True)[:3]
+            detail_pages = sorted({selected[0], selected[-1], *(row["page"] for row in largest)}) if selected else []
+        for number in detail_pages:
+            _, _, left = rendered(before, number, 2000)
+            _, _, right = rendered(after, number, 2000)
+            sheet = Image.new("RGB", (left.width + right.width, max(left.height, right.height)), "white")
+            sheet.paste(left, (0, 0))
+            sheet.paste(right, (left.width, 0))
+            sheet.save(destination / f"compare-page-{number:04}.png")
+        report["detailPages"] = detail_pages
+    (destination / "pdf-study.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps({"report": str((destination / "pdf-study.json").resolve()),
+                      "savedBytes": report["savedBytes"], "sourcePages": report["sourcePages"],
+                      "candidatePages": report["candidatePages"], "detailPages": report["detailPages"]}))
+
+
 def numbered_ocr_heading(words, width, pattern, inline_pattern):
     """Find a numbered scan heading before an independent table or coaching label."""
     headings = []

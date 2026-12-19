@@ -7,6 +7,7 @@ from app_catalog import ALTERNATES, catalog_check
 from custom_classes import custom_formats
 from qa_phone import video_time_at
 from score_clock import recording_rows, reference_pair
+from score_review import reviewed_untimed
 
 
 def native_placements(template, songs, matches):
@@ -87,17 +88,29 @@ def action_coverage(song, position):
         if row.get("block") is not None:
             blocks.append(index + 1)
             samples.add(index)
+            if index:
+                samples.add(index - 1)
+        if index and row["page"] != rows[index - 1]["page"]:
+            samples.update((index - 1, index))
         target = video_second(chapter, row["time"])
         if target is not None:
             mapped += 1
         if index and (target is None) != (previous is None):
             samples.update([index - 1, index])
         previous = target
+    if rows:
+        samples.add(max(range(len(rows)), key=lambda index: len(rows[index]["action"])))
+        for field in ("musicPhraseCounts", "actionRows", "repetitions", "cycling"):
+            representative = next((index for index, row in enumerate(rows) if row.get(field)), None)
+            if representative is not None:
+                samples.add(representative)
     for index in sorted(i for i in samples if 0 <= i < len(rows)):
         row = rows[index]
         target = video_second(chapter, row["time"])
         targets.append({"row": index + 1, "page": row["page"], "trackTime": row["time"],
-                        "videoTime": round(target, 4) if target is not None else None})
+                        "videoTime": round(target, 4) if target is not None else None,
+                        **{key: row[key] for key in ("action", "block", "blockTitle", "musicPhraseCounts",
+                                                     "counts", "repetitions", "actionRows", "cycling") if key in row}})
     return {"position": position, "section": song["section"], "variant": song["variant"],
             "scoreVariant": song.get("scoreVariant"), "catalogTrackID": song.get("catalogTrackID"),
             "columns": {field: sum(bool(r.get(field)) for r in rows) for field in
@@ -117,15 +130,31 @@ def readiness(manifest, templates=(), *, stage="package"):
               "appImportVerified": False, "catalog": catalog, "blockers": list(catalog["blockers"]),
               "observations": observations, "tracks": [], "nativeClasses": [], "customClasses": [],
               "releaseDate": manifest.get("releaseDate"), "revisionLabel": manifest.get("revisionLabel"),
-              "hasCover": bool(manifest.get("cover") or manifest.get("coverSelection")),
+              "hasCover": bool(manifest.get("cover")) and not (manifest.get("coverSelection") or {}).get("omit", False),
               "scope": "离线推演，按新资料库和包内顺序检查。未验证签名、实际解码、已有编辑、设备导入或点击。"}
     if stage == "plan":
+        from ssroutine import pending_source_choices
+
         report["unassignedSources"] = len(manifest.get("reviewSources") or [])
+        report["pendingMediaChoices"] = pending_source_choices(manifest)
+        if report["pendingMediaChoices"]:
+            observations.append("仍有可能影响录音完整性或视频、原谱选择的候选。对照整套课程决定采用或排除。")
+    if not report["releaseDate"]:
+        observations.append("包内未提供发行日期。先查原谱与可核实的发行资料；无法证实时如实保留空值。")
+    if not report["hasCover"]:
+        observations.append("包内无已选套路封面。检查可用的同版图、歌曲封面及 App 中的资料库卡片。")
+    if stage == "plan":
         return report
     if catalog["status"] == "matched":
         report["nativeClasses"] = native_formats(templates, songs, catalog["matches"], observations)
     elif catalog["status"] in ("custom", "customFallback") and not catalog["blockers"]:
         report["customClasses"] = custom_formats(templates, songs, observations)
+    by_key = {template["key"]: template for template in templates}
+    for course in report["nativeClasses"] + report["customClasses"]:
+        positions = [position for slot in course["slots"] for position in slot["positions"]]
+        course["declaredMinutes"] = by_key[course["key"]]["minutes"]
+        if all(isinstance(songs[position - 1].get("duration"), (int, float)) for position in positions):
+            course["filledMusicSeconds"] = round(sum(songs[position - 1]["duration"] for position in positions), 3)
     for position, song in enumerate(songs, start=1):
         track = action_coverage(song, position)
         report["tracks"].append(track)
@@ -133,13 +162,18 @@ def readiness(manifest, templates=(), *, stage="package"):
         if manifest.get("pdf") and not track["pdfPage"]:
             observations.append(f"{label} · 尚未指定原谱入口，核对动作首页与续页。")
         if manifest.get("pdf") and not track["actions"]:
-            observations.append(f"{label} · 暂无动作。先看图例、持续时长和相邻页，区分扫描表、无计时讲解与纯音乐。")
+            if reviewed_untimed(song):
+                observations.append(f"{label} · 已核实无可用动作时钟，可按原谱页阅读并播放音乐。")
+            else:
+                observations.append(f"{label} · 暂无动作。先看图例、持续时长和相邻页，区分扫描表、无计时讲解与纯音乐。")
         if track["layout"] == "automatic" and track["blockRows"]:
             observations.append(f"{label} · 有分段但未指定布局，检查自动显示，按原页决定是否显式选用 block-cards。")
         if track["clock"] == "chapterOnly" and track["actions"]:
             observations.append(f"{label} · 仅能打开章节。需要实测音频匹配或校准锚点才能按动作跳视频。")
         if track["clock"] == "partial":
             observations.append(f"{label} · {track['videoTargets']}/{track['actions']} 条动作在已校准视频内，范围外用音乐。")
+        if track["clock"] == "full" and track["videoTargets"] < track["actions"]:
+            observations.append(f"{label} · 声明完整视频时钟但仍有动作未落入视频，检查实际跳转和尾端范围。")
         if track["layout"] == "continuous" and len(track["blockRows"]) > 1:
             observations.append(f"{label} · 有多个分段起点，确认原谱是否适合连续展示。")
     return report

@@ -1,7 +1,9 @@
 """Read the Chinese score layout for LeFit Muscle Growth courses."""
 
-import re
 import unicodedata
+import re
+
+from score_review import unreviewed_rows, valid_chapter_review
 
 
 PROGRAM = "LKMG"
@@ -42,6 +44,11 @@ def score_cover(text, routine):
     title = re.search(r"(?im)^MUSCLE\s*GROWTH\s*(\d+)\s*$", text)
     chinese = re.search(r"(?m)^肌肉塑造\s*(\d+)\s*$", text)
     return bool(title and chinese and int(title[1]) == int(chinese[1]) == int(routine))
+
+
+def printed_cover_numbers(text):
+    numbers = re.findall(r"(?im)^\s*(?:MUSCLE\s*GROWTH|肌肉塑造)\s*(\d+)\s*$", text)
+    return {str(int(number)) for number in numbers}
 
 
 def cue(time, page, action, **fields):
@@ -197,35 +204,6 @@ def score_mismatches(songs, proposals):
         function = {key: proposal["sectionFunction"][key] for key in ("name", "page")}
         if song.get("sectionFunction") != function or song.get("pdfPage") != proposal["pages"][0]:
             issues.append(f"{song['section']} · 小节或原谱入口与对应动作表不符。")
-        if song.get("cues") != proposal["rows"]:
+        if unreviewed_rows(song, song.get("cues") or []) != unreviewed_rows(song, proposal["rows"]):
             issues.append(f"{song['section']} · 原谱动作、时间、节奏或轮次与包内时间线不符。")
     return issues
-
-
-def valid_chapter_review(song, video):
-    """Chapter-level review must name real score actions observed across the clip."""
-    observations = song.get("sourceChapterReview")
-    chapter = song.get("chapter") or {}
-    if not video or chapter.get("evidence") != "visuallyConfirmed":
-        return False
-    if not isinstance(observations, list) or not 3 <= len(observations) <= 12:
-        return False
-    actions = {action for row in song.get("cues") or [] for action in row["action"].splitlines()
-               if action not in {"准备", "休息／换动作", "组间休息", "结束"}}
-    start, end = chapter.get("start"), chapter.get("end")
-    if (type(start) not in (int, float) or type(end) not in (int, float)
-            or not 0 <= start < end):
-        return False
-    prior = start
-    observed_actions, thirds = set(), set()
-    for point in observations:
-        if not isinstance(point, dict) or set(point) != {"videoSecond", "action"}:
-            return False
-        second, action = point["videoSecond"], point["action"]
-        if (type(second) not in (int, float) or not prior < second < end
-                or not isinstance(action, str) or action not in actions):
-            return False
-        prior = second
-        observed_actions.add(action)
-        thirds.add(min(2, int((second - start) * 3 / (end - start))))
-    return len(observed_actions) >= 2 and thirds == {0, 1, 2}

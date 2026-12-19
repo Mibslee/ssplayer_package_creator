@@ -18,6 +18,14 @@ def accepted_limitation(manifest, check, code, source_limited):
         return check == "video" and bool(manifest.get("video"))
     if code == "source_cross_release_format":
         return check == "formats" and bool(manifest.get("pdf"))
+    if code == "reviewed_untimed_score":
+        from score_review import reviewed_untimed
+
+        return check == "timeline" and bool(manifest.get("pdf")) and any(
+            reviewed_untimed(song) for song in manifest.get("music", ()))
+    if code == "reviewed_format_pdf_only":
+        return check == "formats" and bool(manifest.get("pdf")) and any(
+            item["disposition"] == "pdfOnly" for item in manifest.get("sourceFormatDecisions", ()))
     if not source_limited:
         return False
     if code == "source_class_recordings_unavailable":
@@ -91,7 +99,14 @@ def class_slot_recordings(slot, songs):
                 continue
         matches.setdefault(code, []).append(index)
     if codes and slot.get("selectionMode") == "consecutive":
-        return [matches.get(code, []) for code in codes]
+        groups = [matches.get(code, []) for code in codes]
+        def edition(index):
+            song = songs[index]
+            return (song.get("classDurationMinutes", 45 if song["variant"].startswith("combo45") else None),
+                    song["variant"] != "standard")
+
+        shared = set.intersection(*({edition(index) for index in group} for group in groups))
+        return [[index for index in group if edition(index) in shared] for group in groups]
     return [[index for by_code in matches.values() for index in by_code]]
 
 

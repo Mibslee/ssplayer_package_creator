@@ -57,7 +57,7 @@ Windows PowerShell 可用 `py -3 -m venv .venv`，后两条命令的 Python 路�
     使用 ssplayer-package-creator 制作一批 SSplayer 套路资源包。
     原始资料目录是「填写可读的完整目录」。
     成品默认放在当前项目的「交付」文件夹。我指定其他输出目录时按本轮指示。
-    把识别出的项目、套路、发行时间和封面选项列成一张表，一次和我核对。
+    根据原始资料核实项目、套路、发行时间和封面，沿用我已明确的偏好。仍需我决定的实质选择汇总呈现。
     整批视频规格和署名用「填写偏好」，单套例外在表里标出。
     保留源文件，核对替换曲、AB 段、小节功能及原谱页、视频定位和动作时间线。
     通过 check-review 后执行 finish，返回本地批次目录、素材限制和实际验收范围。
@@ -75,7 +75,7 @@ Windows PowerShell 可用 `py -3 -m venv .venv`，后两条命令的 Python 路�
     python scripts/ssroutine.py study review.json --track 1 --frames --output-dir first-song
     python scripts/ssroutine.py app-check review.json --output review-targets.json
     python scripts/ssroutine.py check-review review.json --measure-video
-    python scripts/ssroutine.py finish review.json --workspace "/当前项目工作目录"
+    python scripts/ssroutine.py finish review.json --workspace "/当前项目工作目录" --qa-dir "/本地质检"
 
 在创建 MiniMax Code 等项目时已选工作文件夹的，直接用该目录。提前显示完整的交付路径，放进原有的批次确认中。用户本轮明确指定其他交付位置时，用 `--output-dir`。历史批次位置只用于查阅已有成品。
 
@@ -91,6 +91,8 @@ Windows PowerShell 可用 `py -3 -m venv .venv`，后两条命令的 Python 路�
 项目图标和颜色可与封面一起复核。按[项目外观规则](format.md#project-appearance)从项目和原谱选择图标，从确认封面的编号或底色选取有辨识度的色值。给 `confirm-plan` 追加 `--project-icon cycling --project-color 684EB5`。提供任一选项会重新设定这组外观，保留哪项就传哪项。使用 `--without-project-appearance` 清除两项。更改外观后重新确认，交付前通过 `verify` 读回包内实际字段。
 
 先核对 `plan.json` 中的资料和归属，再运行 `analyze`。通过音画复测的小节会自动确认同步定位。对需要复核的章节和 PDF 动作，比较原始资料后再批准。确认里显示「音频原样，封面标签统一」。能点选的智能体可用「确认开始」「调整选项」「输入要求」。制作者可以直接回复调整画质、署名或当批素材范围。见[制作和质检](quality-check.md)。
+
+计划中的 `sourceAudioFiles` 保留发现的录音，`reviewSources` 列出需要模型选择的文件。读取 `app-check plan.json` 的 `pendingMediaChoices`，结合目录、音频与视频处理。将相关录音补进 `music`；已核实的重复文件、无关录音、无法读取的文件或用户明确排除的素材，可在本地计划的 `sourceDecisions` 以候选完整路径为键、具体取舍依据为值记录。选择好一个真实原谱或教学合集后，其他语言和机位可按用户用途取舍。已明确的选择可以直接继续，保留来源判断。
 
 修改小节、曲目版本、目录槽位或动作提取页后，更新计划，运行 `analyze --output review-v2.json`。保留之前的复核文件，对新结果重新核实受影响的小节。独立的原谱打开页可在核对后填写。同名成品内容不一致时使用新修订号。
 
@@ -190,6 +192,10 @@ BP/
 SSIM 用于找出需要复核的画面，教学效果由实际动作、器械、计时器和提示文字的可读性判断。若复杂背景等情况使成品低于 compact 档建议分数而实际教学画面仍可读，先打开完整编码成品复核前、中、后三段。可以在 `review.video.compressionVisualReview` 中记录 `approved: true`、原视频 `sourceSHA256`、成品 `encodedSHA256`、`reason` 和 `observations`（各实际 `sourceSecond`、`movement`、`overlays` 观察），然后使用 `--reuse-video --video-quality compact` 制作。制作工具仍会核验体积确实节省、逐帧时间戳、章节、音轨及字幕，报告保留实际 SSIM 与视觉判断。若动作或计时提示变得难辨，调整参数再复测。
 
 ## 生成九宫格质检图
+
+用 `finish` 或 `submit` 的 `--qa-dir "/本地质检"` 直接保留同一次成品离线验收的 `qa.json`、九宫格、实际帧和 HTML 等证据，包含有报告的暂缓交付项。证据按批次及文件归档在指定本地目录。重试时保留之前的报告，可直接围绕待核实点调整，无需为了找回截图重复整包解包。工作证据保管位置与正式交付目录分开。
+
+报告中的 `offlineMediaPassed` 表示测量项目未发现硬失败。查看 `offlineDeliveryReady` 和 `delivery.blockers` 判断离线完整性及实际来源限制，并阅读 `appReadiness` 的每首目标、课表已选时长及重点行。App 导入、持久化、实际点击和随播依据真实运行结果单独验收。签注和上传必须对应实际核验的版次。
 
 无需 Pro 即可在本机执行。正式批次质检使用包内署名。单独预览可用 `--credit` 临时标注。若已知准确的制作时间，用 `--made-at` 给出 ISO 8601 时间，省略时显示质检生成时间。可用 `--font` 指定本机带中文的字体。
 

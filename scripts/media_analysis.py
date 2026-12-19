@@ -767,6 +767,8 @@ def stereo_difference_clock(song, audio, video, alignment, *, audio_stream=0):
 
 
 def timing_windows(song, audio, video, alignment):
+    if exact := complete_packet_clock(song, audio, video):
+        return exact
     first = match_clock_on_stream(song, audio, video, alignment)
     if first["status"] != "review" or not Path(video).is_file():
         return first
@@ -786,6 +788,51 @@ def timing_windows(song, audio, video, alignment):
                     if result:
                         return {**result, "videoAudioStream": index}
     return first
+
+
+def complete_packet_clock(song, audio, video):
+    """Prove a complete isolated recording by its actual packets and clock."""
+    chapter = song.get("chapter") or {}
+    if (chapter.get("evidence") != "audioMatched" or abs(chapter.get("start", -10)) > .001
+            or not Path(audio).is_file() or not Path(video).is_file()):
+        return None
+    try:
+        duration, picture = probe(video, "video")
+        if abs(duration - song["duration"]) > .05 or abs(chapter["end"] - duration) > .05:
+            return None
+        picture_track = picture_stream(picture)
+        if (abs(float(picture_track["start_time"])) > .001
+                or abs(float(picture_track["duration"]) - duration) > .05):
+            return None
+        audio_duration, recording = probe(audio, "audio")
+        if abs(audio_duration - duration) > .05:
+            return None
+        original_audio = next(stream for stream in recording["streams"] if stream["codec_type"] == "audio")
+        video_audio = next(stream for stream in picture["streams"] if stream["codec_type"] == "audio")
+        if any(original_audio.get(key) != video_audio.get(key) for key in ("codec_name", "sample_rate", "channels")):
+            return None
+        def at_zero(media):
+            return abs(float(media["format"]["start_time"])) <= .001
+
+        if not at_zero(picture) or not at_zero(recording) or audio_packet_hash(audio) != audio_packet_hash(video):
+            return None
+
+        def clock_packets(path):
+            result = run("ffprobe", "-v", "error", "-select_streams", "a:0", "-show_packets",
+                         "-show_entries", "packet=pts_time,duration_time,side_data_list",
+                         "-of", "json", str(path))
+            return json.loads(result)["packets"]
+
+        source_packets, video_packets = clock_packets(audio), clock_packets(video)
+        if not source_packets or source_packets != video_packets:
+            return None
+        if any("pts_time" not in packet or "duration_time" not in packet for packet in source_packets):
+            return None
+    except (ValueError, KeyError, StopIteration, TypeError, OSError):
+        return None
+    return {"status": "measured", "windows": [],
+            "packetClock": {"packetsVerified": len(source_packets), "offsetMS": 0,
+                            "proof": "identicalAudioPacketsAndTimestamps"}}
 
 
 def has_visual_action_chapter(song):
@@ -849,7 +896,18 @@ def locate_chapters(video, rows, duration, audio_duration):
     chapters = [None] * len(rows)
     warnings = []
     eligible = []
+    exact_matches = {}
     for index, item in enumerate(rows):
+        if abs(item["duration"] - duration) <= .05 and item["duration"] <= duration:
+            chapter = {"start": 0.0, "end": round(item["duration"], 6), "evidence": "audioMatched"}
+            if proof := complete_packet_clock({**item, "chapter": chapter}, item["file"], video):
+                exact_matches[index] = {**chapter, "approved": True, **proof}
+    if len(exact_matches) == 1:
+        position, chapter = next(iter(exact_matches.items()))
+        chapters[position] = chapter
+    for index, item in enumerate(rows):
+        if chapters[index]:
+            continue
         if not 0.3 <= item["duration"] <= audio_duration:
             warnings.append(f"{item['section']} needs a manual chapter: the complete recording cannot fit.")
             continue
@@ -898,6 +956,8 @@ def locate_chapters(video, rows, duration, audio_duration):
     for index, chapter, evidence in map_recordings(verify_candidate, candidates):
         chapters[index] = chapter
         chapter["windows"] = evidence["windows"]
+        if evidence.get("packetClock"):
+            chapter["packetClock"] = evidence["packetClock"]
         chapter["approved"] = evidence["status"] == "measured"
         if not chapter["approved"]:
             chapter["evidence"] = "approximate"

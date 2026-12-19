@@ -145,6 +145,8 @@ def track_panel(track, song, has_video, *, layout=None):
     if track["windows"]:
         rows.append(("前／中／尾偏差", " / ".join(f"{window['offsetMS']:+.1f} ms（相关 {window['correlation']:.3f}、次峰差 {window['runnerUpGap']:.3f}）"
                                                 for window in track["windows"])))
+    if proof := track.get("packetClock"):
+        rows.append(("音频包与时间戳", f"{proof['packetsVerified']:,} 个逐包匹配"))
     if track["decoded"]:
         rows.append(("音乐响度与峰值", f"{track['lufs']:.2f} LUFS · {track['truePeakDBTP']:.2f} dBTP"))
     content = "".join(f"<dt>{show(key)}</dt><dd>{show(value)}</dd>" for key, value in rows)
@@ -172,6 +174,12 @@ def track_panel(track, song, has_video, *, layout=None):
             rows_html = f'<ol class="cues">{"".join(entries)}</ol>'
         label = "Action timeline and score pages" if layout else "查看包内动作时间线与原谱页"
         actions = f'<details><summary>{label}</summary>{rows_html}</details>'
+    if points := track.get("actionTextReviewPoints"):
+        comparison = "".join(
+            f"<li>第 {point['page']} 页 · {show(clock(point['trackSecond']))}"
+            f"<br>原谱候选 {show(point['sourceAction'])}<br>包内动作 {show(point['deliveredAction'])}</li>"
+            for point in points)
+        actions += f'<details><summary>原谱动作文字待比较（{len(points)}）</summary><ol>{comparison}</ol></details>'
     cls = "track review" if needs_review else "track"
     return needs_review, (f'<details><summary class="{cls}"><span>{show(section)}</span>'
                           f'<span>{show(title)}</span><span>{show(status)}</span></summary>'
@@ -198,10 +206,10 @@ def write_html(folder, manifest, report):
     delivery_sections = ""
     review = "".join(panel for problem, panel in panels if problem)
     if delivery := report.get("delivery"):
-        status, label = {"ready": ("ready", "可提交"),
-                         "readyWithLimitations": ("limited", "可提交 · 已核实原始资料限制"),
+        status, label = {"ready": ("ready", "离线交付检查通过"),
+                         "readyWithLimitations": ("limited", "离线可交付 · 已核实原始资料限制"),
                          "blocked": ("blocked", "待修订 · 暂不可提交")}[delivery["status"]]
-        verification = f'<p class="delivery {status}">{label}</p>'
+        verification = f'<p class="delivery {status}">{label} · 实际 App 导入与操作需独立验收</p>'
         delivery_sections += delivery_notes(delivery["blockers"], "交付前需要修正", blocked=True)
         delivery_sections += delivery_notes(delivery["limitations"], "原始资料限制")
     else:

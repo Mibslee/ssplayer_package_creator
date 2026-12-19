@@ -6,6 +6,7 @@ from contextlib import redirect_stdout
 from datetime import datetime
 from io import StringIO
 from pathlib import Path
+import shutil
 from uuid import uuid4
 import hashlib
 import json
@@ -71,7 +72,7 @@ def package_header(source):
     return package_stem(manifest) + ".ssroutine", encoded, manifest
 
 
-def seal_package(source, header, work, font, source_limited, observation, observations, allow_non_hevc):
+def seal_package(source, header, work, font, source_limited, observation, observations, allow_non_hevc, qa_dir=None):
     from qa_preview import generate
 
     name, encoded, manifest = header
@@ -86,13 +87,22 @@ def seal_package(source, header, work, font, source_limited, observation, observ
         passed = generate(Namespace(package=source, output_dir=work, credit=None, made_at=None,
                                     font=font, screen_subtitles=observation, source_limited=source_limited,
                                     allow_non_hevc=allow_non_hevc),
-                          sealed_copy=package, overview_only=True)
+                          sealed_copy=package, overview_only=qa_dir is None)
     evidence = work / (stem + ".qa")
     report = read_json(evidence / "qa.json")
     for note in report.get("appReadiness", {}).get("observations", []):
         print(f"{name} · {note}", file=sys.stderr, flush=True)
     require(report["manifestSHA256"] == hashlib.sha256(encoded).hexdigest(),
             f"Package identity changed during review: {source.name}")
+    if qa_dir is not None:
+        qa_dir.mkdir(parents=True, exist_ok=True)
+        # Retain the same actual offline evidence, including blocked items.
+        # A fresh suffix avoids overwriting a prior review during retries.
+        target = qa_dir / evidence.name
+        if target.exists():
+            target = qa_dir / f"{stem}-{uuid4().hex[:8]}.qa"
+        shutil.copytree(evidence, target)
+        print(f"{name} · 本地离线质检证据 {target}", file=sys.stderr, flush=True)
     if observed:
         require(report["sha256"] == observed["sha256"],
                 f"{name} 的字幕确认对应不同指纹，请复核当前资源包。")
@@ -119,6 +129,9 @@ def submit(args, *, blocked=None):
     observation = getattr(args, "screen_subtitles", None)
     observations = subtitle_observations(args)
     source_limited = bool(getattr(args, "source_limited", False))
+    qa_dir = getattr(args, "qa_dir", None)
+    if qa_dir is not None:
+        qa_dir = qa_dir.resolve() / batch
     keep_going = bool(getattr(args, "keep_going", False))
     if blocked is None:
         blocked = []
@@ -126,6 +139,9 @@ def submit(args, *, blocked=None):
             "An explicit subtitle observation applies to one inspected package")
     root = args.output_dir
     destination = root / batch
+    if qa_dir is not None:
+        require(not qa_dir.is_relative_to(destination.resolve()),
+                "请选择交付批次之外的本地质检证据目录。")
     root.mkdir(parents=True, exist_ok=True)
     require(not destination.exists(), f"Batch already exists: {batch}")
     with tempfile.TemporaryDirectory(dir=root, prefix=".ssplayer-batch-") as directory:
@@ -152,7 +168,8 @@ def submit(args, *, blocked=None):
                         source_limited, observation, observations,
                         getattr(args, "allow_non_hevc", False) or
                         getattr(args, "video_quality", None) == "original" or
-                        getattr(args, "video_codec", None) == "h264")
+                        getattr(args, "video_codec", None) == "h264",
+                        qa_dir=qa_dir)
                 except ITEM_ERRORS as error:
                     record_block(blocked, source, "包内质检", error, keep_going)
                     continue
