@@ -6,33 +6,33 @@
 
 ## 已完成资源包
 
-截至 **2026-12-19**，收录 **15 个项目**。
+截至 **2026-12-22**，收录 **15 个项目**。
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
-| BA | **15** | 120–134 | — |
-| BB | **10** | 101–114 | 103–104、106、114 |
+| BA | **23** | 97–134、UNITED | 104–118、UNITED |
+| BB | **14** | 101–114 | — |
 | BC | **110** | 01–109、UNITED | — |
 | BJ | **51** | 70–118、UNITED、NINA | — |
 | BP | **40** | 101–139、UNITED | — |
 | BPH | **5** | 01–05 | — |
-| BS | **4** | 137–141 | 139 |
-| CORE | **10** | 53–64 | 54、56 |
-| DANCE | **13** | 01–14 | 11 |
-| GRIT | **7** | 51–58 | 58 |
-| RPM | **6** | 106–112 | 112 |
+| BS | **5** | 137–141 | — |
+| CORE | **12** | 53–64 | — |
+| DANCE | **14** | 01–14 | — |
+| GRIT | **8** | 51–58 | — |
+| RPM | **7** | 106–112 | — |
 | SPRINT | **3** | 39–41 | — |
 | TONE | **13** | 21–35 | 34–35 |
 | [LKZY · 肌肉塑造](#肌肉塑造) | **1** | 02 | — |
 | [SMZY · 活力蹦床](#活力蹦床) | **10** | 14–22、24 | 23 |
-| **合计** | **298** | | |
+| **合计** | **316** | | |
 
-百度网盘「SSplayer 资源库」共收录 13 个项目、137 套签注包。其中 LKZY 和 SMZY 位于「自研课程资源库」，其余 11 个项目位于「LM课程资料包」。文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
+百度网盘「SSplayer 资源库」共收录 13 个项目、155 套签注包。其中 LKZY 和 SMZY 位于「自研课程资源库」，其余 11 个项目位于「LM课程资料包」。文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
 
 展开项目，按年份和季度从新到旧查看。灰色图框表示本资源库暂缺对应套路。淡虚线框表示本季暂无收录。
 
 <details>
-<summary><strong>BA</strong> · 15 套</summary>
+<summary><strong>BA</strong> · 23 套</summary>
 
 BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐至 2:36 和 2:50 的动作行。
 
@@ -67,6 +67,48 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/122.jpg" width="60" height="60" align="absmiddle" alt="BA 122 封面">&#8288;&numsp;&numsp;<strong>122</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/121.jpg" width="60" height="60" align="absmiddle" alt="BA 121 封面">&#8288;&numsp;&numsp;<strong>121</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/120.jpg" width="60" height="60" align="absmiddle" alt="BA 120 封面">&#8288;&numsp;&numsp;<strong>120</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/119.jpg" width="60" height="60" align="absmiddle" alt="BA 119 封面">&#8288;&numsp;&numsp;<strong>119</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2022</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 118 · 暂缺">&#8288;&numsp;&numsp;<strong>118</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 117 · 暂缺">&#8288;&numsp;&numsp;<strong>117</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 116 · 暂缺">&#8288;&numsp;&numsp;<strong>116</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 115 · 暂缺">&#8288;&numsp;&numsp;<strong>115</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2021</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 114 · 暂缺">&#8288;&numsp;&numsp;<strong>114</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 113 · 暂缺">&#8288;&numsp;&numsp;<strong>113</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 112 · 暂缺">&#8288;&numsp;&numsp;<strong>112</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 111 · 暂缺">&#8288;&numsp;&numsp;<strong>111</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2020</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 110 · 暂缺">&#8288;&numsp;&numsp;<strong>110</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA UNITED · 暂缺">&#8288;&thinsp;<strong>UNITED</strong>&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 109 · 暂缺">&#8288;&numsp;&numsp;<strong>109</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 108 · 暂缺">&#8288;&numsp;&numsp;<strong>108</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2019</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 107 · 暂缺">&#8288;&numsp;&numsp;<strong>107</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 106 · 暂缺">&#8288;&numsp;&numsp;<strong>106</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 105 · 暂缺">&#8288;&numsp;&numsp;<strong>105</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 104 · 暂缺">&#8288;&numsp;&numsp;<strong>104</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2018</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/103.jpg" width="60" height="60" align="absmiddle" alt="BA 103 封面">&#8288;&numsp;&numsp;<strong>103</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/102.jpg" width="60" height="60" align="absmiddle" alt="BA 102 封面">&#8288;&numsp;&numsp;<strong>102</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/101.jpg" width="60" height="60" align="absmiddle" alt="BA 101 封面">&#8288;&numsp;&numsp;<strong>101</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/100.jpg" width="60" height="60" align="absmiddle" alt="BA 100 封面">&#8288;&numsp;&numsp;<strong>100</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2017</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/99.jpg" width="60" height="60" align="absmiddle" alt="BA 99 封面">&#8288;&numsp;&numsp;<strong>99</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/98.jpg" width="60" height="60" align="absmiddle" alt="BA 98 封面">&#8288;&numsp;&numsp;<strong>98</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/97.jpg" width="60" height="60" align="absmiddle" alt="BA 97 封面">&#8288;&numsp;&numsp;<strong>97</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
   </tr>
 </tbody>
@@ -75,7 +117,7 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 </details>
 
 <details>
-<summary><strong>BB</strong> · 10 套</summary>
+<summary><strong>BB</strong> · 14 套</summary>
 
 <table>
 <thead>
@@ -84,7 +126,7 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BB 114 · 暂缺">&#8288;&numsp;&numsp;<strong>114</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bb/114.jpg" width="60" height="60" align="absmiddle" alt="BB 114 封面">&#8288;&numsp;&numsp;<strong>114</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bb/113.jpg" width="60" height="60" align="absmiddle" alt="BB 113 封面">&#8288;&numsp;&numsp;<strong>113</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bb/112.jpg" width="60" height="60" align="absmiddle" alt="BB 112 封面">&#8288;&numsp;&numsp;<strong>112</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bb/111.jpg" width="60" height="60" align="absmiddle" alt="BB 111 封面">&#8288;&numsp;&numsp;<strong>111</strong>&numsp;&numsp;</td>
@@ -98,10 +140,10 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
   </tr>
   <tr>
     <th scope="row" valign="middle">2024</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BB 106 · 暂缺">&#8288;&numsp;&numsp;<strong>106</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bb/106.jpg" width="60" height="60" align="absmiddle" alt="BB 106 封面">&#8288;&numsp;&numsp;<strong>106</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bb/105.jpg" width="60" height="60" align="absmiddle" alt="BB 105 封面">&#8288;&numsp;&numsp;<strong>105</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BB 104 · 暂缺">&#8288;&numsp;&numsp;<strong>104</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BB 103 · 暂缺">&#8288;&numsp;&numsp;<strong>103</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bb/104.jpg" width="60" height="60" align="absmiddle" alt="BB 104 封面">&#8288;&numsp;&numsp;<strong>104</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bb/103.jpg" width="60" height="60" align="absmiddle" alt="BB 103 封面">&#8288;&numsp;&numsp;<strong>103</strong>&numsp;&numsp;</td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2023</th>
@@ -547,7 +589,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </details>
 
 <details>
-<summary><strong>BS</strong> · 4 套</summary>
+<summary><strong>BS</strong> · 5 套</summary>
 
 <table>
 <thead>
@@ -558,7 +600,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
     <th scope="row" valign="middle">2025</th>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bs/141.jpg" width="60" height="60" align="absmiddle" alt="BS 141 封面">&#8288;&numsp;&numsp;<strong>141</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bs/140.jpg" width="60" height="60" align="absmiddle" alt="BS 140 封面">&#8288;&numsp;&numsp;<strong>140</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BS 139 · 暂缺">&#8288;&numsp;&numsp;<strong>139</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bs/139.jpg" width="60" height="60" align="absmiddle" alt="BS 139 封面">&#8288;&numsp;&numsp;<strong>139</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bs/138.jpg" width="60" height="60" align="absmiddle" alt="BS 138 封面">&#8288;&numsp;&numsp;<strong>138</strong>&numsp;&numsp;</td>
   </tr>
   <tr>
@@ -574,7 +616,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </details>
 
 <details>
-<summary><strong>CORE</strong> · 10 套</summary>
+<summary><strong>CORE</strong> · 12 套</summary>
 
 <table>
 <thead>
@@ -597,9 +639,9 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
   </tr>
   <tr>
     <th scope="row" valign="middle">2024</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="CORE 56 · 暂缺">&#8288;&numsp;&numsp;&thinsp;<strong>56</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/core/56.jpg" width="60" height="60" align="absmiddle" alt="CORE 56 封面">&#8288;&numsp;&numsp;&thinsp;<strong>56</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/core/55.jpg" width="60" height="60" align="absmiddle" alt="CORE 55 封面">&#8288;&numsp;&numsp;&thinsp;<strong>55</strong>&numsp;&numsp;&thinsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="CORE 54 · 暂缺">&#8288;&numsp;&numsp;&thinsp;<strong>54</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/core/54.jpg" width="60" height="60" align="absmiddle" alt="CORE 54 封面">&#8288;&numsp;&numsp;&thinsp;<strong>54</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/core/53.jpg" width="60" height="60" align="absmiddle" alt="CORE 53 封面">&#8288;&numsp;&numsp;&thinsp;<strong>53</strong>&numsp;&numsp;&thinsp;</td>
   </tr>
 </tbody>
@@ -608,7 +650,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </details>
 
 <details>
-<summary><strong>DANCE</strong> · 13 套</summary>
+<summary><strong>DANCE</strong> · 14 套</summary>
 
 <table>
 <thead>
@@ -620,7 +662,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/14.jpg" width="60" height="60" align="absmiddle" alt="DANCE 14 封面">&#8288;&numsp;&numsp;&thinsp;<strong>14</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/13.jpg" width="60" height="60" align="absmiddle" alt="DANCE 13 封面">&#8288;&numsp;&numsp;&thinsp;<strong>13</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/12.jpg" width="60" height="60" align="absmiddle" alt="DANCE 12 封面">&#8288;&numsp;&numsp;&thinsp;<strong>12</strong>&numsp;&numsp;&thinsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="DANCE 11 · 缺教学视频">&#8288;&numsp;&numsp;&thinsp;<strong>11</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/dance/11.jpg" width="60" height="60" align="absmiddle" alt="DANCE 11 封面">&#8288;&numsp;&numsp;&thinsp;<strong>11</strong>&numsp;&numsp;&thinsp;</td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2025</th>
@@ -649,7 +691,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </details>
 
 <details>
-<summary><strong>GRIT</strong> · 7 套</summary>
+<summary><strong>GRIT</strong> · 8 套</summary>
 
 <table>
 <thead>
@@ -658,7 +700,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="GRIT 58 · 暂缺">&#8288;&numsp;&numsp;&thinsp;<strong>58</strong>&numsp;&numsp;&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/58.jpg" width="60" height="60" align="absmiddle" alt="GRIT 58 封面">&#8288;&numsp;&numsp;&thinsp;<strong>58</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/57.jpg" width="60" height="60" align="absmiddle" alt="GRIT 57 封面">&#8288;&numsp;&numsp;&thinsp;<strong>57</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/56.jpg" width="60" height="60" align="absmiddle" alt="GRIT 56 封面">&#8288;&numsp;&numsp;&thinsp;<strong>56</strong>&numsp;&numsp;&thinsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/grit/55.jpg" width="60" height="60" align="absmiddle" alt="GRIT 55 封面">&#8288;&numsp;&numsp;&thinsp;<strong>55</strong>&numsp;&numsp;&thinsp;</td>
@@ -676,7 +718,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </details>
 
 <details>
-<summary><strong>RPM</strong> · 6 套</summary>
+<summary><strong>RPM</strong> · 7 套</summary>
 
 106–110 使用 R2，已按原谱补回 OUTRO。导入这五套请使用 SSplayer 2.5.5 或更新版本。111 使用 R4，已按原谱补齐重复段的 PI 色带。
 
@@ -687,7 +729,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 <tbody>
   <tr>
     <th scope="row" valign="middle">2026</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="RPM 112 · 暂缺">&#8288;&numsp;&numsp;<strong>112</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/112.jpg" width="60" height="60" align="absmiddle" alt="RPM 112 封面">&#8288;&numsp;&numsp;<strong>112</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/111.jpg" width="60" height="60" align="absmiddle" alt="RPM 111 封面">&#8288;&numsp;&numsp;<strong>111</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/110.jpg" width="60" height="60" align="absmiddle" alt="RPM 110 封面">&#8288;&numsp;&numsp;<strong>110</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/rpm/109.jpg" width="60" height="60" align="absmiddle" alt="RPM 109 封面">&#8288;&numsp;&numsp;<strong>109</strong>&numsp;&numsp;</td>

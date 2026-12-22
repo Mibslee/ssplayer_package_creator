@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+from bisect import bisect_left
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from functools import lru_cache
@@ -25,7 +26,7 @@ from music_phrases import phrase_column
 from rpm_score import read_rpm_rows
 from sprint_score import read_sprint_rows
 from score_evidence import (ScorePageReader, header_labels, normalized_label, numbered_ocr_heading,
-                            row_lines)
+                            positioned_text_page, row_lines)
 
 
 SAMPLE_POSITIONS = ((0.14, "前段"), (0.48, "中段"), (0.80, "尾段"))
@@ -268,8 +269,17 @@ def video_info(path):
 
 def video_timestamps(path, picture_index):
     packets = run("ffprobe", "-v", "error", "-select_streams", str(picture_index), "-show_packets",
-                  "-show_entries", "packet=pts_time", "-of", "csv=p=0", str(path))
-    return sorted(float(line.split(b",")[0]) for line in packets.splitlines() if line.strip())
+                  "-show_entries", "packet=pts_time,flags", "-of", "csv=p=0", str(path))
+    timestamps = []
+    for line in packets.splitlines():
+        if not line.strip():
+            continue
+        pts, flags, *_ = line.split(b",")
+        # Edit lists may retain decoder reference packets outside the displayed
+        # interval. They are not presentation frames and an encoder can omit them.
+        if b"D" not in flags:
+            timestamps.append(float(pts))
+    return sorted(timestamps)
 
 
 def stream_hashes(path, stream):
@@ -318,12 +328,26 @@ def video_quality_window(source, encoded, source_start, encoded_start, length, w
 
 def video_quality_samples(source, encoded, duration, width, height):
     length = min(2.0, duration / 3)
-    before = picture_stream(probe(source, "video")[1])["index"]
-    after = picture_stream(probe(encoded, "video")[1])["index"]
+    source_media = probe(source, "video")[1]
+    encoded_media = probe(encoded, "video")[1]
+    before = picture_stream(source_media)["index"]
+    after = picture_stream(encoded_media)["index"]
+    source_clock = video_timestamps(source, before)
+    encoded_clock = video_timestamps(encoded, after)
+    if not source_clock or len(source_clock) != len(encoded_clock):
+        raise ValueError("Cannot compare picture quality without matching presentation frames.")
+    source_zero = float(source_media["format"].get("start_time", 0))
+    encoded_zero = float(encoded_media["format"].get("start_time", 0))
     scores = []
     for position in (0.12, 0.50, 0.84):
         start = (duration - length) * position
-        scores.append(video_quality_window(source, encoded, start, start, length, width, height, before, after))
+        frame = min(bisect_left(source_clock, start + source_zero), len(source_clock) - 1)
+        # Seek to the same existing frame in both streams. Seeking to an
+        # arbitrary fraction of a second can round differently with different
+        # MP4 timescales and compare two adjacent poses during fast movement.
+        scores.append(video_quality_window(source, encoded, source_clock[frame] - source_zero,
+                                           encoded_clock[frame] - encoded_zero, length,
+                                           width, height, before, after))
     return scores
 
 
@@ -403,11 +427,16 @@ def sample_video_compression(source, output_dir, maximum_height, bitrate_kbps, c
     picture = picture_stream(media)
     length = min(4.0, duration)
     comparison_length = min(2.0, duration / 3)
+    source_clock = video_timestamps(source, picture["index"])
+    if not source_clock:
+        raise ValueError("No presentation frames available for compression samples.")
+    source_zero = float(media["format"].get("start_time", 0))
     output_dir.mkdir(parents=True, exist_ok=False)
     encoders = video_encoder_options(codec, bitrate_kbps)
     samples = []
     for index, position in enumerate((.12, .50, .84), 1):
-        start = (duration - length) * position
+        frame = min(bisect_left(source_clock, (duration - length) * position + source_zero), len(source_clock) - 1)
+        start = source_clock[frame] - source_zero
         sample = output_dir / f"sample-{index}.mp4"
         command = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-n",
                    "-ss", f"{start:.6f}", "-i", str(source), "-t", f"{length:.6f}",
@@ -1173,7 +1202,7 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None, *, pr
                 reps = (right + left) / 2
         floor = line[0]["top"] + 5
         # Captions and copyright at the bottom are outside the choreography table.
-        body_words = page.extract_words(x_tolerance=1) if bodypump_score and any(
+        body_words = positioned_text_page(page).extract_words(x_tolerance=1) if bodypump_score and any(
             word["text"].upper() == "SET" for word in line) and not any(word.get("ocr") for word in words) else words
         words = [w for w in body_words if floor < w["top"] < page.height * 0.92]
         def source_time(text):
@@ -1184,13 +1213,19 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None, *, pr
         if (any(a[1] > b[1] for a, b in zip(marks, marks[1:])) and not any(w.get("ocr") for w in words)):
             # The vector text can join a section label to the adjacent clock.
             # Re-read the same row positions without adjusting the printed times.
-            tighter = [w for w in page.extract_words(x_tolerance=.45) if floor < w["top"] < page.height * .92]
+            tighter = [w for w in positioned_text_page(page).extract_words(x_tolerance=.45) if floor < w["top"] < page.height * .92]
             alternative = positioned_score_times(tighter, music, source_time)
             if (len(alternative) == len(marks)
                     and all(abs(first[0] - second[0]) <= 3 for first, second in zip(marks, alternative))
                     and all(a[1] <= b[1] for a, b in zip(alternative, alternative[1:]))):
                 words, marks = tighter, alternative
         music_phrases = [] if bp_layout else phrase_column(words, music + 8, min(exercise, counts))
+        if not bp_layout and counts < exercise:
+            # Some choreography tables put an explicitly labelled CTS column
+            # between the music and movement. A recurring 4x8-style value in
+            # that position describes the musical span. Numeric per-movement
+            # counts elsewhere still belong with their actual action lines.
+            music_phrases += phrase_column(words, counts, exercise)
         dance = (program or "").upper() == "DANCE"
         dance_sequences = dance_sequence_cells(words, marks, exercise, counts, page.width) if dance else {}
         blocks = (block_boundaries(page, words, marks, exercise, split_lanes=bodyattack_score or core_score)
@@ -1275,6 +1310,10 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None, *, pr
                 if time in blocks:
                     cue["block"] = blocks[time]
                 if expanded := expand_sequence(action, definitions):
+                    # Keep the printed reference as source evidence even when the
+                    # candidate can spell out the movements. A long combined
+                    # text row may still need separate, recording-clock cues.
+                    cue["_sequenceReference"] = action
                     cue["action"], qualifier = expanded
                     if qualifier:
                         cue["coaching"] = qualifier
@@ -2243,8 +2282,11 @@ def extract_cues(path, songs, ocr=False, *, page_numbers=None, program=None):
                 heavy_score = bool(pages) and all(bodypump_heavy_footer(pdf.pages[number-1], words[number])
                                                  for number in pages)
                 rows, expansion = expand_blocks(rows, song["duration"], phrase_key=phrase_key, heavy_score=heavy_score)
+            sequence_references = []
             for row in rows:
                 row.pop("_phraseCounts", None)
+                if reference := row.pop("_sequenceReference", None):
+                    sequence_references.append({"page": row["page"], "time": row["time"], "directive": reference})
             pending = unresolved_repeat_times(rows)
             status = "unresolved"
             if valid and rows:
@@ -2255,6 +2297,8 @@ def extract_cues(path, songs, ocr=False, *, page_numbers=None, program=None):
                 result[-1]["scoreVariant"] = song["variant"]
             if expansion:
                 result[-1]["blockExpansion"] = expansion
+            if sequence_references:
+                result[-1]["sequenceReferences"] = sequence_references
             selected = set(song.get("pdfPages") or ())
             if song.get("pdfPage"):
                 selected.add(song["pdfPage"])

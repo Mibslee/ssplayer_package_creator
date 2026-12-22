@@ -52,7 +52,7 @@ from score_clock import (lead_in_review, recording_rows, reference_pair, timing_
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.10.0"
+VERSION = "1.10.1"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
@@ -1093,9 +1093,11 @@ def validate_slots(program, songs):
         require(not section[2] or program == "BJ" or program not in NATIVE_PROGRAMS,
                 f"{program} requires a whole section: {song['section']}")
         if "scoreVariant" in song:
-            require(program in NATIVE_PROGRAMS and song["scoreVariant"] in VARIANTS
-                    and song.get("catalogTrackID") and song["scoreVariant"] != song["variant"],
-                    f"{song['section']} · 原谱版别差异须绑定已核实的原生 catalogTrackID。")
+            require(song["scoreVariant"] in VARIANTS and song["scoreVariant"] != song["variant"],
+                    f"{song['section']} · 原谱版别必须是已核对的实际谱面身份。")
+            if program in NATIVE_PROGRAMS:
+                require(song.get("catalogTrackID"),
+                        f"{song['section']} · 原生曲库版别差异须绑定已核实的 catalogTrackID。")
         for key, limit in (("catalogTrackID", 128), ("title", 256)):
             if (value := song.get(key)) is not None:
                 require(value and valid_text(value, limit), f"Invalid {key} in {song['section']}")
@@ -2199,6 +2201,17 @@ def revise(args):
             and updated.get("revisionLabel") == previous_manifest.get("revisionLabel"),
             "Revise the manifest from this exact prior edition")
     updated.update(revision_fields(args.revision, previous_manifest))
+    replacement_pdf = getattr(args, "pdf", None)
+    if replacement_pdf is not None:
+        import pypdfium2
+
+        replacement_pdf = checked_pdf_path(replacement_pdf)
+        require(previous_manifest.get("pdf") and updated.get("pdf"),
+                "原谱替换需要本版原谱与已复核的新清单。")
+        with pypdfium2.PdfDocument(replacement_pdf) as document:
+            require(updated["pdf"]["pageCount"] == len(document), "新原谱的物理页数与复核清单不一致。")
+        require(updated["pdf"]["asset"] == identity(replacement_pdf),
+                "复核清单必须绑定实际替换原谱的摘要。")
     move_tempo_evidence(updated)
     reviewed_assets = validate_manifest(updated)
     require_catalogue_match(program, routine, updated["music"])
@@ -2229,7 +2242,12 @@ def revise(args):
                 "A revision must retain the package identity and increase its version")
         move_tempo_evidence(old)
         old_assets = validate_manifest(old)
-        require(old_assets == reviewed_assets, "Changing media requires building a new package from source")
+        comparison_assets = list(reviewed_assets)
+        if replacement_pdf is not None:
+            pdf_index = len(old["music"]) + bool(old.get("video"))
+            require(comparison_assets[pdf_index] == updated["pdf"]["asset"], "新原谱载荷位置不正确。")
+            comparison_assets[pdf_index] = old["pdf"]["asset"]
+        require(old_assets == comparison_assets, "Changing media requires building a new package from source")
         scratch = Path(directory)
         audio_replacements = []
         if args.music_artwork:
@@ -2295,7 +2313,11 @@ def revise(args):
                         consume(video, updated["video"]["asset"], destination=stream)
                         require(not video.read(1), "Replacement video changed while packing")
             if original := old.get("pdf"):
-                consume(source, original["asset"], destination=stream)
+                consume(source, original["asset"], destination=None if replacement_pdf is not None else stream)
+                if replacement_pdf is not None:
+                    with replacement_pdf.open("rb") as score:
+                        consume(score, updated["pdf"]["asset"], destination=stream)
+                        require(not score.read(1), "Replacement PDF changed while packing")
             if original_cover := old.get("cover"):
                 consume(source, original_cover, destination=None if replacing_cover else stream)
             if args.cover is not None:
@@ -2708,6 +2730,7 @@ def main():
     cover_options.add_argument("--without-cover", action="store_true", help="Remove the previous cover")
     p.add_argument("--class-templates", type=Path, help="Reviewed class-templates.json file to add or replace")
     p.add_argument("--music-artwork", action="store_true", help="Apply the confirmed cover to every supported music file")
+    p.add_argument("--pdf", type=Path, help="Install a reviewed replacement score described by the supplied manifest")
     p.add_argument("--hevc-video", type=Path, help="Verify and install a losslessly timed H.265 conversion of the packaged video")
     p.add_argument("--original-video", type=Path, help="Exact original video, to reuse if it is already staged")
     for option in ("--rebalance", "--reduce-peak", "--lufs"):

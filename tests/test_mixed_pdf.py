@@ -36,6 +36,27 @@ class ScoreActionRowTests(unittest.TestCase):
                         if page.page_number == 1:
                             self.assertNotIn("actionRows", cues[0])
 
+    def test_overlapping_score_text_and_left_cts_music_phrase(self):
+        import pdfplumber
+
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "overlap.pdf"
+            rows = [(100, "01. WARM-UP"), (180, "MUSIC", 75), (180, "CTS", 156),
+                    (180, "EXERCISE", 215), (180, "REPS", 504),
+                    (220, "0:10", 34), (220, "4x8", 158), (220, "A", 195),
+                    (220, "Rock", 215), (220, "2x", 510),
+                    (250, "0:35", 34), (250, "2x8", 158), (250, "B1", 193),
+                    (250, "Reach", 215), (250, "4x", 510), (250, "Reach", 215)]
+            write_pdf(score, [rows])
+            with pdfplumber.open(score) as document:
+                page = document.pages[0]
+                words = ScorePageReader(score).words(page, 1)
+                cues = read_page_rows(page, words, 1, {"0:10": 10, "0:35": 35}.get, program="DANCE")
+            self.assertEqual([cue["action"] for cue in cues], ["A · Rock", "B1 · Reach"])
+            self.assertEqual([cue["musicPhraseCounts"] for cue in cues], [["4x8"], ["2x8"]])
+            self.assertTrue(all(not cue.get("counts") for cue in cues))
+            self.assertEqual([cue["repetitions"] for cue in cues], ["2x", "4x"])
+
     def test_legacy_bp_set_cards_read_down_each_lane_and_keep_phrase_counts(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "score.pdf"

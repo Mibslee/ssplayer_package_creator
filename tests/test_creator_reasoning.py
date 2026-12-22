@@ -16,7 +16,7 @@ from clock_probe import summarize
 from custom_classes import custom_formats
 from score_clock import reference_pair
 from score_review import check_source_corrections, corrected_observations
-from ssroutine import move_tempo_evidence, reviewed_song, validate_cues
+from ssroutine import move_tempo_evidence, reviewed_song, validate_cues, validate_slots
 
 
 def recording(code="T1", variant="standard", **fields):
@@ -79,6 +79,12 @@ class TargetCatalogue(TestCase):
 
 
 class CoachingProjection(TestCase):
+    def test_custom_project_can_map_printed_variant_without_native_catalog_id(self):
+        songs = [recording(variant="standard", scoreVariant="bonus")]
+        validate_slots("BS", songs)
+        with self.assertRaises(ValueError):
+            validate_slots("BP", songs)
+
     def test_custom_rejects_reused_audio_but_preserves_unknown_projects(self):
         asset = {"sha256": "one"}
         songs = [recording(asset=asset), recording("T2", asset=asset)]

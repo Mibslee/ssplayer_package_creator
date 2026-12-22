@@ -42,7 +42,7 @@ from package_revision import package_stem
 from score_clock import recording_rows, reference_pair, timing_evidence, verify_recordings
 from score_review import (check_source_corrections, reviewed_function_finding, reviewed_timeline_pages, reviewed_untimed,
                           unreviewed_rows, verify_timeline_recording)
-from music_phrases import mismatched_printed_phrases, phrase_footer
+from music_phrases import mismatched_printed_phrases, phrase_footer, misplaced_bound_phrases
 from muscle_growth import PROGRAM as MUSCLE_GROWTH
 
 SIZE = (1200, 810)
@@ -1088,6 +1088,22 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                             add_condition(report, "structure", message)
                     has_printed_timeline = bool(unreviewed_rows(song, source["rows"])) and source["status"] != "unresolved"
                     expected_rows = source["rows"]
+                    # Keep model-facing evidence from the physical page even
+                    # when the package carries its own source reading.
+                    for reference in source.get("sequenceReferences", ()):
+                        at = reference["time"]
+                        finish = next((row["time"] for row in expected_rows if row["time"] > at), song["duration"])
+                        actual_starts = {row["time"] for row in song.get("cues") or ()
+                                         if at - .5 <= row["time"] < finish - .5}
+                        if len(actual_starts) <= 1:
+                            report["advisories"].append({"check": "timeline", "code": "sequenceTimingReview",
+                                "detail": f"{section_title(track)} · 原谱第 {reference['page']} 页 {clock(at)} 有组合重复提示。"
+                                          "核对原页和录音，能定位的子组合应可独立跳转。"})
+                    if misplaced := misplaced_bound_phrases(expected_rows, song.get("cues") or []):
+                        locations = "、".join(f"p{page} {clock(at)}" for page, at in misplaced[:6])
+                        report["advisories"].append({"check": "timeline", "code": "musicPhraseColumnReview",
+                            "detail": f"{section_title(track)} · {locations} 的来源乐句可能被绑定到动作拍数列。"
+                                      "按实际原谱和 App 显示确认乐句与动作计数的归属。"})
                     if interval := intervals.get(grit_song_key(song)):
                         state, detail = validate_interval_review(interval, song.get("cues") or [])
                         if state == "contradiction":

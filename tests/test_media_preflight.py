@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from delivery_policy import assess_delivery
 from media_analysis import (optimize_video, picture_stream, recheck_visual_action_clock, stream_hashes,
-                            timed_text_packets, video_info)
+                            timed_text_packets, video_info, video_timestamps)
 from qa_preview import inspect_loudness
 from ssroutine import chapter_preflight, digest, identity, package as build_package, read_manifest
 
@@ -54,6 +54,11 @@ class AudioPolicyTests(unittest.TestCase):
         self.assertTrue(report["tracks"][0]["originalPeakAboveZero"])
         self.assertNotIn("originalPeakAboveZero", report["tracks"][1])
 
+    def test_video_clock_ignores_packets_marked_for_discard_by_the_edit_list(self):
+        packets = b"0.080000,___\n0.000000,K__\n0.120000,_D_\n0.040000,___\n"
+        with patch("media_analysis.run", return_value=packets):
+            self.assertEqual(video_timestamps(Path("input.mp4"), 0), [0.0, 0.04, 0.08])
+
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg required")
 class OriginalAudioCLITests(unittest.TestCase):
@@ -66,6 +71,44 @@ class OriginalAudioCLITests(unittest.TestCase):
         else:
             self.assertNotEqual(result.returncode, 0, result.stdout)
         return result
+
+    def test_reviewed_pdf_replacement_preserves_the_other_payload(self):
+        from test_mixed_pdf import write_pdf
+        from ssroutine import MAGIC, verify
+
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            original, replacement = folder / "original.pdf", folder / "clean.pdf"
+            write_pdf(original, [[(100, "01. WARM-UP"), (160, "0:00 Rock"), (40, "Distributor ad")]])
+            write_pdf(replacement, [[(100, "01. WARM-UP"), (160, "0:00 Rock")]])
+            audio = folder / "recording.wav"
+            with wave.open(str(audio), "wb") as writer:
+                writer.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+                writer.writeframes(b"\0\0" * 8000)
+            manifest = {"schemaVersion": 1, "program": "DEMO", "routine": "1", "revision": 1,
+                        "music": [{"section": "T1", "variant": "standard", "title": "Rock", "duration": 1.0,
+                                   "asset": identity(audio), "pdfPage": 1,
+                                   "cues": [{"time": 0.0, "page": 1, "action": "Rock"}]}],
+                        "pdf": {"asset": identity(original), "pageCount": 1}}
+            encoded = json.dumps(manifest).encode()
+            package = folder / "DEMO_1_1.ssroutine"
+            package.write_bytes(MAGIC + struct.pack(">I", len(encoded)) + encoded + audio.read_bytes() + original.read_bytes())
+            manifest["pdf"]["asset"] = identity(replacement)
+            edited = folder / "edited.json"
+            edited.write_text(json.dumps(manifest))
+            output = folder / "revised"
+            self.invoke("ssroutine.py", "revise", package, edited, "--pdf", replacement,
+                        "--revision", "2", "--output-dir", output)
+            result = output / "DEMO_1_2.ssroutine"
+            verify(result)
+            with result.open("rb") as stream:
+                _, actual = read_manifest(stream)
+                self.assertEqual(actual["pdf"]["asset"], identity(replacement))
+                self.assertEqual(stream.read(audio.stat().st_size), audio.read_bytes())
+                self.assertEqual(stream.read(), replacement.read_bytes())
+            bad = self.invoke("ssroutine.py", "revise", package, edited, "--pdf", original,
+                              "--revision", "3", "--output-dir", output, succeeds=False)
+            self.assertIn("替换原谱的摘要", bad.stderr)
 
     def test_build_finish_submit_and_revise_keep_original_music_bytes_and_report_peaks(self):
         with tempfile.TemporaryDirectory() as directory:

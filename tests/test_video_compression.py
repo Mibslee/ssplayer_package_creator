@@ -4,11 +4,23 @@ from pathlib import Path
 from unittest.mock import patch
 
 from media_analysis import (choose_compression_bitrate, compression_bitrate, compression_gain,
-                            efficient_video, reviewed_compression_picture)
+                            efficient_video, reviewed_compression_picture, video_quality_samples)
 from video_study import candidate
 
 
 class VideoCompressionTests(unittest.TestCase):
+    def test_similarity_uses_corresponding_presentation_frames_not_arbitrary_seconds(self):
+        media = {"format": {"start_time": "0"}, "streams": [{"index": 0, "codec_type": "video"}]}
+        source_clock = [0.04 * index for index in range(250)]
+        encoded_clock = [time + .0004 for time in source_clock]
+        with (patch("media_analysis.probe", return_value=(10, media)),
+              patch("media_analysis.picture_stream", return_value={"index": 0}),
+              patch("media_analysis.video_timestamps", side_effect=[source_clock, encoded_clock]),
+              patch("media_analysis.video_quality_window", return_value=.98) as measure):
+            self.assertEqual(video_quality_samples(Path("source.mp4"), Path("output.mp4"), 10, 720, 480), [.98] * 3)
+        self.assertEqual([round(call.args[2], 4) for call in measure.call_args_list], [0.96, 4.0, 6.72])
+        self.assertEqual([round(call.args[3], 4) for call in measure.call_args_list], [0.9604, 4.0004, 6.7204])
+
     def test_picture_budget_and_actual_savings(self):
         source = {"pictureBitrateKbps": 1500, "bitrateKbps": 1704, "bytes": 1000}
         self.assertEqual(compression_bitrate(source), 1200)

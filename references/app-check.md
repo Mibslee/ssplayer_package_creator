@@ -24,7 +24,7 @@ verify 遇到首个错误会停止。要区分录音绑定失败与媒体损坏�
 
 - matched 表示每首在目标原生曲库中唯一对应。核对同节录音、别名与用途。conflict 时先看 matches 中的 candidates，结合曲名、原谱、时长和实际录音选择精确的 catalogTrackID。两个版本可能同名或同号，禁止按候选顺序猜测。未识别文件由模型比对后补回清单。
 - unverified 表示未提供曲库。保留正常制作能力，同时说明尚未验证原生录音。显式指定的目录缺文件、摘要不符或项目不符时先修正目标。customFallback 表示该原生项目本期在所给曲库没有登记，先排查期号拼写和快照时效。确认后按自建项目处理。custom 同样检查同节同版本和音频字节重复。
-- plan.music 中的 variant 是 App 录音身份。只有原谱与已核实的原生录音版别不同，才额外设置 scoreVariant 为谱面版别并绑定 catalogTrackID。举例说，曲库登记为 bonus，而原谱是 45 分钟合并曲，填写 variant=bonus、scoreVariant=combo45，在对应分析录音的 classEdition 填写核实的 minutes=45、page 和 approved。课时不会自动改变原生曲库身份。
+- plan.music 中的 variant 是 App 录音身份。当谱面标签与实际 App 录音身份不同，额外设置 scoreVariant 为核实的谱面版别，原生录音绑定 catalogTrackID。自建项目依据原谱的实际课型与正曲、替代录音关系决定 variant。例如指定课型中的 BONUS 08B 有正曲和 ALT 替换曲，应用内可保持该小节的正曲及替代身份，谱面另存 bonus。举例说，曲库登记为 bonus，而原谱是 45 分钟合并曲，填写 variant=bonus、scoreVariant=combo45，在对应分析录音的 classEdition 填写核实的 minutes=45、page 和 approved。课时不会自动改变原生曲库身份。
 - nativeClasses 列举新资料库按包内顺序的原生自动填充。positions 按录音顺序从 1 起算，ties 提醒核对同一位置可替换的录音，missing 提醒必选位置会留空。跨套路混排以其他套路补齐为预期。组合版的课时、是否替代和小节代码都影响自动选曲。不要为消除提示虚构身份、删掉表中要求或改变动作所属曲。自建课表按实际可用录音查验，模板和用户已有编辑仍需 App 核实。
 
 ## 验收点与故障定位
@@ -51,3 +51,9 @@ tracks 的 columns 统计乐句、拍数、次数、多行动作和骑行参数�
 2. 用 `manifest 原件.ssroutine --output review-manifest.json` 提取。只修正已核实的字段。旧版写错位置的变速证据会移到 sourceScoreClock，动作秒数保持不变。运行 `revise 原件.ssroutine review-manifest.json --output-dir 新目录`，再核对原媒体、模板、身份和版次。
 3. 用新文件重跑 app-check、严格媒体质检和实际 App 能力检查。特别测试重复导入、重开后曲目与日期是否保留、不同版本是否仍独立可选。真实设备无法使用时分别列出已做和未做项目。已授权发布才执行后续签名、校验和替换。
 4. 批量替换先验证新文件并备份上一版。发布和下载均按整包 SHA-256 回读。必要时回退。用户指定的网盘层级、平铺命名和目录条目保持一致。不要因抽帧误报或已确认的原始素材限制重制正常包。
+
+### 修订原谱中能够确认的广告和排版问题
+
+判断文字或浮层是否为无关广告，保留课程标识、教学、原版版权声明和原件页序。仅处理能够用原页验证的部分。对叠印水印和文字，优先编辑独立对象或文字层，逐页对比实际渲染、可读文字、计数、颜色和物理页。`pdf-study` 可帮助比较原件与处理后的 PDF。若新原谱内容或页序确有变化，重新核对曲目入口、逐行动作、课型和证据引用。
+
+`revise 旧包.ssroutine 已复核清单.json --pdf 新原谱.pdf --output-dir 输出目录` 允许替换实际 PDF，同时原音乐与视频载荷沿用。清单中的 `pdf.asset`、`pageCount` 和绑定原谱摘要的证据必须符合新文件。如果课型文档含原谱指纹，则使用 `--class-templates` 提供已核对的新文档。保留准确原始证据，只有确认相应页、动作和课型内容仍一致时更新指纹。全部通过实际媒体与 App 读取复核后签注。

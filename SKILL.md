@@ -3,7 +3,7 @@ name: ssplayer-package-creator
 description: "制作、诊断、修订和质检 SSplayer 课程资源包。适用于原谱或波形图、音乐、教学视频、课程封面、运动动作时间线、Block、课表、导入失败、动作无法跳转及 .ssroutine / .ssroutinesigned 文件。Create, repair and verify SSplayer workout packages from local media and choreography scores."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.10.0"
+  version: "1.10.1"
 ---
 
 # 用教练的真实备课路径制作 SSplayer 资源包
@@ -34,8 +34,9 @@ metadata:
 ## 用证据解决候选的不确定性
 
 - 阅读 `app-check plan.json` 和分析稿。执行 `confirm-plan` 绑定实际选择，`analyze` 得到候选。对陌生版式、漏读、剪接或同节不同录音，用 `study ... --track ... --pages ... --frames` 看原页、位置文字、实际波形和实帧。必要时加入 `--find-clock`。先解释看到的内容，再写 `cues.rows`、小节功能、原谱入口、版别和课型。只批准实际核实过的内容。
-- 独立列中的音乐乐句、动作 CTS、REPS、骑行参数和图例符号保留在对应字段及原动作行。根据真实编排使用 `block-cards` 或 `continuous`。比较最终成品的行与原页，尤其关注续页、换边、重复组、遗漏计数及最后一段。
+- 独立列中的音乐乐句、动作 CTS、REPS、骑行参数和图例符号保留在对应字段及原动作行。CTS 标题出现在音乐与动作之间时，结合实际值、节拍及版面判断其是整段乐句还是单动作计数。遇到重叠字形或重复引用，查看实际渲染、恢复真实文字，按有依据的乐句和录音时刻拆成可跳转动作。根据真实编排使用 `block-cards` 或 `continuous`。比较最终成品的行与原页，尤其关注续页、换边、重复组、遗漏计数及最后一段。
 - 当脚本误读、漏识别或不能表达原谱时，按[原谱与录音研判证据](references/coach-reading.md#处理工具和原件之间的分歧)复核相关物理页，可针对该页和录音提供模型实际观察到的动作、时点及依据。课型也可用同样的页面证据核实。能表达的内容完整制作，实际没有可靠时钟、缺片或 App 无法完整表达的课型时，在成品保留可用内容和明确的来源边界。
+- 在现有包的复核中，把提供给教练的提示留在动作或 coaching 字段。频谱相似度、转录依据和时间校验过程放在原谱与录音研判证据，避免在播放时挤占阅读空间。根据真实训练段安排分组，例如原谱明确的金字塔组和 Tabata 工作/恢复组。
 - `check-review ... --measure-video` 检查实际阻断。发现问题回到这一录音、原页或编码候选，调整并复测。保留独立音乐原音质和动态；视频、封面或 PDF 的体积优化用实际字节数、清晰度及使用效果衡量。参考[制作与质检](references/quality-check.md)和[媒体参数](references/agent-setup.md#选择视频质量)。
 
 ## 用成品验收并完成交付

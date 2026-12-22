@@ -8,25 +8,33 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 
 | 项目 | 当前发布 |
 | --- | ---: |
-| [BA](#ba) | 15 |
-| [BB](#bb) | 10 |
+| [BA](#ba) | 23 |
+| [BB](#bb) | 14 |
 | [BP](#bp) | 40 |
 | [BPH](#bph) | 5 |
-| [BS](#bs) | 4 |
-| [CORE](#core) | 10 |
-| [DANCE](#dance) | 13 |
-| [GRIT](#grit) | 7 |
-| [RPM](#rpm) | 6 |
+| [BS](#bs) | 5 |
+| [CORE](#core) | 12 |
+| [DANCE](#dance) | 14 |
+| [GRIT](#grit) | 8 |
+| [RPM](#rpm) | 7 |
 | [SPRINT](#sprint) | 3 |
 | [TONE](#tone) | 13 |
 | [LKZY · 肌肉塑造](#肌肉塑造) | 1 |
 | [SMZY · 活力蹦床](#活力蹦床) | 10 |
-| **合计** | **137** |
+| **合计** | **155** |
 
 ## BA
 
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
+| BA 97 | 261222b | `BA/BA_97_261222b.ssroutinesigned` |
+| BA 98 | 261222b | `BA/BA_98_261222b.ssroutinesigned` |
+| BA 99 | 261222b | `BA/BA_99_261222b.ssroutinesigned` |
+| BA 100 | 261222b | `BA/BA_100_261222b.ssroutinesigned` |
+| BA 101 | 261222c | `BA/BA_101_261222c.ssroutinesigned` |
+| BA 102 | 261222b | `BA/BA_102_261222b.ssroutinesigned` |
+| BA 103 | 261219a | `BA/BA_103_261219a.ssroutinesigned` |
+| BA 119 | 261222b | `BA/BA_119_261222b.ssroutinesigned` |
 | BA 120 | 261203a | `BA/BA_120_261203a.ssroutinesigned` |
 | BA 121 | 261203a | `BA/BA_121_261203a.ssroutinesigned` |
 | BA 122 | 261203a | `BA/BA_122_261203a.ssroutinesigned` |
@@ -49,7 +57,10 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | --- | --- | --- |
 | BB 101 | R2 | `BB/BB_101_2.ssroutinesigned` |
 | BB 102 | R2 | `BB/BB_102_2.ssroutinesigned` |
+| BB 103 | 261222b | `BB/BB_103_261222b.ssroutinesigned` |
+| BB 104 | 261222a | `BB/BB_104_261222a.ssroutinesigned` |
 | BB 105 | R2 | `BB/BB_105_2.ssroutinesigned` |
+| BB 106 | 261222a | `BB/BB_106_261222a.ssroutinesigned` |
 | BB 107 | R2 | `BB/BB_107_2.ssroutinesigned` |
 | BB 108 | R2 | `BB/BB_108_2.ssroutinesigned` |
 | BB 109 | R2 | `BB/BB_109_2.ssroutinesigned` |
@@ -57,6 +68,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | BB 111 | R2 | `BB/BB_111_2.ssroutinesigned` |
 | BB 112 | R2 | `BB/BB_112_2.ssroutinesigned` |
 | BB 113 | R3 | `BB/BB_113_3.ssroutinesigned` |
+| BB 114 | 261222a | `BB/BB_114_261222a.ssroutinesigned` |
 
 ## BP
 
@@ -119,6 +131,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | --- | --- | --- |
 | BS 137 | R1 | `BS/BS_137_1.ssroutinesigned` |
 | BS 138 | R1 | `BS/BS_138_1.ssroutinesigned` |
+| BS 139 | 261222b | `BS/BS_139_261222b.ssroutinesigned` |
 | BS 140 | R1 | `BS/BS_140_1.ssroutinesigned` |
 | BS 141 | R1 | `BS/BS_141_1.ssroutinesigned` |
 
@@ -127,7 +140,9 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
 | CORE 53 | 261209a | `CORE/CORE_53_261209a.ssroutinesigned` |
+| CORE 54 | 261221a | `CORE/CORE_54_261221a.ssroutinesigned` |
 | CORE 55 | 261209a | `CORE/CORE_55_261209a.ssroutinesigned` |
+| CORE 56 | 261221a | `CORE/CORE_56_261221a.ssroutinesigned` |
 | CORE 57 | 261209b | `CORE/CORE_57_261209b.ssroutinesigned` |
 | CORE 58 | 261209a | `CORE/CORE_58_261209a.ssroutinesigned` |
 | CORE 59 | 261209a | `CORE/CORE_59_261209a.ssroutinesigned` |
@@ -151,6 +166,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | DANCE 08 | 261213a | `DANCE/DANCE_8_261213a.ssroutinesigned` |
 | DANCE 09 | 261213a | `DANCE/DANCE_9_261213a.ssroutinesigned` |
 | DANCE 10 | 261213a | `DANCE/DANCE_10_261213a.ssroutinesigned` |
+| DANCE 11 | 261222b | `DANCE/DANCE_11_261222b.ssroutinesigned` |
 | DANCE 12 | 261213a | `DANCE/DANCE_12_261213a.ssroutinesigned` |
 | DANCE 13 | 261213a | `DANCE/DANCE_13_261213a.ssroutinesigned` |
 | DANCE 14 | 261213a | `DANCE/DANCE_14_261213a.ssroutinesigned` |
@@ -166,6 +182,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | GRIT 55 | 261219a | `GRIT/GRIT_55_261219a.ssroutinesigned` |
 | GRIT 56 | 261219a | `GRIT/GRIT_56_261219a.ssroutinesigned` |
 | GRIT 57 | R2 | `GRIT/GRIT_57_2.ssroutinesigned` |
+| GRIT 58 | 261222b | `GRIT/GRIT_58_261222b.ssroutinesigned` |
 
 ## RPM
 
@@ -177,6 +194,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | RPM 109 | R2 | `RPM/RPM_109_2.ssroutinesigned` |
 | RPM 110 | R2 | `RPM/RPM_110_2.ssroutinesigned` |
 | RPM 111 | R4 | `RPM/RPM_111_4.ssroutinesigned` |
+| RPM 112 | 261222b | `RPM/RPM_112_261222b.ssroutinesigned` |
 
 ## SPRINT
 

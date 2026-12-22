@@ -91,6 +91,12 @@ def read_ocr_words(data, number, width, height):
 _OCR_PAGES = OrderedDict()
 
 
+def positioned_text_page(page):
+    """Coalesce superimposed copies of the same glyph, preserving visible positions."""
+    dedupe = getattr(page, "dedupe_chars", None)
+    return dedupe(tolerance=.7, extra_attrs=()) if dedupe else page
+
+
 class ScorePageReader:
     def __init__(self, source):
         self.source = source
@@ -99,7 +105,7 @@ class ScorePageReader:
         self._source_hash = None
 
     def words(self, page, number):
-        words = page.extract_words()
+        words = positioned_text_page(page).extract_words()
         if crop := getattr(page, "cropbox", None):
             left, top, right, bottom = crop
             words = [word for word in words if left <= (word["x0"] + word["x1"]) / 2 < right

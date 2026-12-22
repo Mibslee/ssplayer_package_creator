@@ -58,3 +58,15 @@ def mismatched_printed_phrases(score, cues):
         if values(pages[page][start]) != values(row):
             missed.append((page, at))
     return missed
+
+
+def misplaced_bound_phrases(score_rows, packaged_rows):
+    """Detect a clear source music cell incorrectly bound to a movement line."""
+    sources = {(row["page"], row["time"]): row.get("musicPhraseCounts", ()) for row in score_rows}
+    findings = []
+    for row in packaged_rows:
+        phrases = sources.get((row["page"], row["time"]), ())
+        if (len(phrases) == 1 and not row.get("musicPhraseCounts") and row.get("actionRows")
+                and any(action.get("counts") == phrases[0] for action in row["actionRows"])):
+            findings.append((row["page"], row["time"]))
+    return findings
