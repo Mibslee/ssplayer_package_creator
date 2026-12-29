@@ -3,7 +3,7 @@ name: ssplayer-package-creator
 description: "制作、诊断、修订和质检 SSplayer 课程资源包。适用于原谱或波形图、音乐、教学视频、课程封面、运动动作时间线、Block、课表、导入失败、动作无法跳转及 .ssroutine / .ssroutinesigned 文件。Create, repair and verify SSplayer workout packages from local media and choreography scores."
 metadata:
   display-name: ssplayer_package_creator
-  version: "1.11.0"
+  version: "1.11.1"
 ---
 
 # 用教练的真实备课路径制作 SSplayer 资源包

@@ -108,6 +108,25 @@ def sections_for(tracks):
     return "、".join(dict.fromkeys(section_title(track) for track in tracks))
 
 
+def review_cycling_columns(manifest, report):
+    """Check what a coach can read in dedicated cells, including legacy notes."""
+    layout = cycling_layout(manifest)
+    if not layout:
+        return
+    sprint = layout == "load-tempo"
+    hints = (r"\b(?:sprint|strength|power|tempo|load)\b" if sprint else
+             r"(?:[↗↘↑●]|\b(?:1/2|3/4|1/1)\+?\s+[EMH]\b)")
+    for song in manifest["music"]:
+        rows = song.get("cues") or []
+        if not rows or any(cycling_reading(c, sprint=sprint)[0] for c in rows):
+            continue
+        candidates = [c for c in rows if re.search(hints, c.get("action", ""), re.I)]
+        if len(candidates) >= 2:
+            report["advisories"].append({"check": "timeline", "code": "emptyCyclingColumns",
+                "detail": f"{song['section']} 动作里有骑行参数线索，专用列却全部为空。核对分栏、原谱图例和实际预览，"
+                          "把有依据的参数移入对应字段，保留休息行和未标值的空格。"})
+
+
 def audit_assigned_pages(pdf, manifest, report):
     """Independently cross-check delivered pages, including unrecognized score editions."""
     songs = manifest["music"]
@@ -875,6 +894,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
         tracks = report["tracks"]
         grit = None
         preview_manifest = manifest
+        review_cycling_columns(manifest, report)
         if "pdf" in optional:
             try:
                 if manifest["program"] == "GRIT":

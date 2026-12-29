@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from bodypump import numbered_cells
 from media_analysis import separate_recovery
-from qa_preview import audit_assigned_pages, missing_printed_columns
+from qa_preview import audit_assigned_pages, missing_printed_columns, review_cycling_columns
 from score_evidence import assigned_page_table, compare_assigned_rows, score_ad_candidate
 
 
@@ -80,3 +80,12 @@ class ScoreCrosscheckTests(TestCase):
         for other in (dict(source, counts="4"), dict(source, repetitions="4x"),
                       dict(source, musicPhraseCounts=["8x8"])):
             self.assertTrue(missing_printed_columns([other], [legacy]))
+
+    def test_empty_cycling_columns_preserve_old_labels_and_unlabelled_rest(self):
+        for program, action, note in [("RPM", "Ride Easy (1/2 E)", "Pace 1/2"),
+                                      ("SPRINT", "Sit 30secs Sprint", "Load H")]:
+            for coaching, expected in (("", 1), (note, 0)):
+                rows = [dict(action=action, coaching=coaching), dict(action=action), dict(action="Rest")]
+                report = dict(advisories=[])
+                review_cycling_columns(dict(program=program, music=[dict(section="T1", cues=rows)]), report)
+                self.assertEqual(len(report["advisories"]), expected)

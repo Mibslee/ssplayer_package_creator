@@ -52,7 +52,7 @@ from score_clock import (lead_in_review, recording_rows, reference_pair, timing_
 
 
 MAGIC = b"SSRT0001"
-VERSION = "1.11.0"
+VERSION = "1.11.1"
 MIB = 1024 * 1024
 MAX_MANIFEST = 4 * MIB
 MAX_PACKAGE = 12 * 1024 * MIB
