@@ -6,33 +6,39 @@
 
 ## 已完成资源包
 
-截至 **2026-12-22**，收录 **15 个项目**。
+截至 **2026-12-29**，收录 **19 个项目**。
 
 | 项目 | 已收录 | 套路范围 | 暂缺套路 |
 | --- | ---: | --- | --- |
-| BA | **23** | 97–134、UNITED | 104–118、UNITED |
-| BB | **14** | 101–114 | — |
-| BC | **110** | 01–109、UNITED | — |
-| BJ | **51** | 70–118、UNITED、NINA | — |
-| BP | **40** | 101–139、UNITED | — |
+| BA | **41** | 96–134、UNITED、W4W | — |
+| BB | **15** | 101–114、W4W | — |
+| BC | **111** | 01–109、UNITED、W4W | — |
+| BJ | **52** | 70–118、UNITED、NINA、W4W | — |
+| BP | **49** | 94–139、UNITED、NANO、W4W | — |
 | BPH | **5** | 01–05 | — |
-| BS | **5** | 137–141 | — |
-| CORE | **12** | 53–64 | — |
+| BS | **6** | 137–141、W4W | — |
+| BTM | **1** | W4W | — |
+| BV | **1** | W4W | — |
+| CORE | **13** | 53–64、W4W | — |
 | DANCE | **14** | 01–14 | — |
-| GRIT | **8** | 51–58 | — |
-| RPM | **7** | 106–112 | — |
-| SPRINT | **3** | 39–41 | — |
+| GRIT | **9** | 51–58、W4W | — |
+| RPM | **8** | 106–112、W4W | — |
+| SHAPES | **3** | 01、07–08 | — |
+| SHBAM | **1** | W4W | — |
+| SPRINT | **4** | 39–41、W4W | — |
 | TONE | **13** | 21–35 | 34–35 |
 | [LKZY · 肌肉塑造](#肌肉塑造) | **1** | 02 | — |
 | [SMZY · 活力蹦床](#活力蹦床) | **10** | 14–22、24 | 23 |
-| **合计** | **316** | | |
+| **合计** | **357** | | |
 
-百度网盘「SSplayer 资源库」共收录 13 个项目、155 套签注包。其中 LKZY 和 SMZY 位于「自研课程资源库」，其余 11 个项目位于「LM课程资料包」。文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
+百度网盘「SSplayer 资源库」共收录 19 个项目、196 套签注包。其中 LKZY 和 SMZY 位于「自研课程资源库」，其余 17 个项目位于「LM课程资料包」。文件位置见[网盘发布库](published-library.md)。BC、BJ 的 Pro 包位于同一资源库的「Pro资源包（BC+BJ）」。
+
+W4W 为 Workout for Water 单曲特辑，按运动项目分列。BC 和 BJ 的 W4W 签注包在「LM课程资料包」对应项目内。SHAPES 的资料只标明年份，按年份和期号排列。
 
 展开项目，按年份和季度从新到旧查看。灰色图框表示本资源库暂缺对应套路。淡虚线框表示本季暂无收录。
 
 <details>
-<summary><strong>BA</strong> · 23 套</summary>
+<summary><strong>BA</strong> · 41 套</summary>
 
 BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐至 2:36 和 2:50 的动作行。
 
@@ -71,31 +77,31 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
   </tr>
   <tr>
     <th scope="row" valign="middle">2022</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 118 · 暂缺">&#8288;&numsp;&numsp;<strong>118</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 117 · 暂缺">&#8288;&numsp;&numsp;<strong>117</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 116 · 暂缺">&#8288;&numsp;&numsp;<strong>116</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 115 · 暂缺">&#8288;&numsp;&numsp;<strong>115</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/118.jpg" width="60" height="60" align="absmiddle" alt="BA 118 封面">&#8288;&numsp;&numsp;<strong>118</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/117.jpg" width="60" height="60" align="absmiddle" alt="BA 117 封面">&#8288;&numsp;&numsp;<strong>117</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/116.jpg" width="60" height="60" align="absmiddle" alt="BA 116 封面">&#8288;&numsp;&numsp;<strong>116</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/115.jpg" width="60" height="60" align="absmiddle" alt="BA 115 封面">&#8288;&numsp;&numsp;<strong>115</strong>&numsp;&numsp;</td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2021</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 114 · 暂缺">&#8288;&numsp;&numsp;<strong>114</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 113 · 暂缺">&#8288;&numsp;&numsp;<strong>113</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 112 · 暂缺">&#8288;&numsp;&numsp;<strong>112</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 111 · 暂缺">&#8288;&numsp;&numsp;<strong>111</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/114.jpg" width="60" height="60" align="absmiddle" alt="BA 114 封面">&#8288;&numsp;&numsp;<strong>114</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/113.jpg" width="60" height="60" align="absmiddle" alt="BA 113 封面">&#8288;&numsp;&numsp;<strong>113</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/112.jpg" width="60" height="60" align="absmiddle" alt="BA 112 封面">&#8288;&numsp;&numsp;<strong>112</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/111.jpg" width="60" height="60" align="absmiddle" alt="BA 111 封面">&#8288;&numsp;&numsp;<strong>111</strong>&numsp;&numsp;</td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2020</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 110 · 暂缺">&#8288;&numsp;&numsp;<strong>110</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA UNITED · 暂缺">&#8288;&thinsp;<strong>UNITED</strong>&thinsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 109 · 暂缺">&#8288;&numsp;&numsp;<strong>109</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 108 · 暂缺">&#8288;&numsp;&numsp;<strong>108</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/110.jpg" width="60" height="60" align="absmiddle" alt="BA 110 封面">&#8288;&numsp;&numsp;<strong>110</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/united.jpg" width="60" height="60" align="absmiddle" alt="BA UNITED 封面">&#8288;&thinsp;<strong>UNITED</strong>&thinsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/109.jpg" width="60" height="60" align="absmiddle" alt="BA 109 封面">&#8288;&numsp;&numsp;<strong>109</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/108.jpg" width="60" height="60" align="absmiddle" alt="BA 108 封面">&#8288;&numsp;&numsp;<strong>108</strong>&numsp;&numsp;</td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2019</th>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 107 · 暂缺">&#8288;&numsp;&numsp;<strong>107</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 106 · 暂缺">&#8288;&numsp;&numsp;<strong>106</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 105 · 暂缺">&#8288;&numsp;&numsp;<strong>105</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-gap.png" width="60" height="60" align="absmiddle" alt="BA 104 · 暂缺">&#8288;&numsp;&numsp;<strong>104</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/107.jpg" width="60" height="60" align="absmiddle" alt="BA 107 封面">&#8288;&numsp;&numsp;<strong>107</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/106.jpg" width="60" height="60" align="absmiddle" alt="BA 106 封面">&#8288;&numsp;&numsp;<strong>106</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/105.jpg" width="60" height="60" align="absmiddle" alt="BA 105 封面">&#8288;&numsp;&numsp;<strong>105</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/104.jpg" width="60" height="60" align="absmiddle" alt="BA 104 封面">&#8288;&numsp;&numsp;<strong>104</strong>&numsp;&numsp;</td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2018</th>
@@ -109,15 +115,17 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/99.jpg" width="60" height="60" align="absmiddle" alt="BA 99 封面">&#8288;&numsp;&numsp;<strong>99</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/98.jpg" width="60" height="60" align="absmiddle" alt="BA 98 封面">&#8288;&numsp;&numsp;<strong>98</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/97.jpg" width="60" height="60" align="absmiddle" alt="BA 97 封面">&#8288;&numsp;&numsp;<strong>97</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/ba/96.jpg" width="60" height="60" align="absmiddle" alt="BA 96 封面">&#8288;&numsp;&numsp;<strong>96</strong>&numsp;&numsp;</td>
   </tr>
 </tbody>
 </table>
 
+<p><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="BA W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp; · Workout for Water · 2017 Q4</p>
+
 </details>
 
 <details>
-<summary><strong>BB</strong> · 14 套</summary>
+<summary><strong>BB</strong> · 15 套</summary>
 
 <table>
 <thead>
@@ -155,10 +163,12 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 </tbody>
 </table>
 
+<p><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="BB W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp; · Workout for Water · 2017 Q4</p>
+
 </details>
 
 <details>
-<summary><strong>BC</strong> · 110 套</summary>
+<summary><strong>BC</strong> · 111 套</summary>
 
 <table>
 <thead>
@@ -364,10 +374,12 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 </tbody>
 </table>
 
+<p><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="BC W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp; · Workout for Water · 2017 Q4</p>
+
 </details>
 
 <details>
-<summary><strong>BJ</strong> · 51 套</summary>
+<summary><strong>BJ</strong> · 52 套</summary>
 
 <table>
 <thead>
@@ -471,10 +483,12 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
 </tbody>
 </table>
 
+<p><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="BJ W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp; · Workout for Water · 2017 Q4</p>
+
 </details>
 
 <details>
-<summary><strong>BP</strong> · 40 套</summary>
+<summary><strong>BP</strong> · 49 套</summary>
 
 <table>
 <thead>
@@ -521,7 +535,7 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/119.jpg" width="60" height="60" align="absmiddle" alt="BP 119 封面">&#8288;&numsp;&numsp;<strong>119</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/118.jpg" width="60" height="60" align="absmiddle" alt="BP 118 封面">&#8288;&numsp;&numsp;<strong>118</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/117.jpg" width="60" height="60" align="absmiddle" alt="BP 117 封面">&#8288;&numsp;&numsp;<strong>117</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/116.jpg" width="60" height="60" align="absmiddle" alt="BP 116 封面">&#8288;&numsp;&numsp;<strong>116</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/116.jpg" width="60" height="60" align="absmiddle" alt="BP 116 封面">&#8288;&numsp;&numsp;<strong>116</strong>&numsp;&numsp;<br><img src="assets/routine-covers/bp/nano.jpg" width="60" height="60" align="absmiddle" alt="BP NANO 封面">&#8288;&thinsp;<strong>NANO</strong>&thinsp;</td>
   </tr>
   <tr>
     <th scope="row" valign="middle">2020</th>
@@ -549,13 +563,29 @@ BA 133 最新版为 `261204e`。E5 Block 3 的歌词和乐句拍数分别对齐�
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/104.jpg" width="60" height="60" align="absmiddle" alt="BP 104 封面">&#8288;&numsp;&numsp;<strong>104</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/103.jpg" width="60" height="60" align="absmiddle" alt="BP 103 封面">&#8288;&numsp;&numsp;<strong>103</strong>&numsp;&numsp;</td>
     <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/102.jpg" width="60" height="60" align="absmiddle" alt="BP 102 封面">&#8288;&numsp;&numsp;<strong>102</strong>&numsp;&numsp;</td>
-    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/101.jpg" width="60" height="60" align="absmiddle" alt="BP 101 封面">&#8288;&numsp;&numsp;<strong>101</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/101.jpg" width="60" height="60" align="absmiddle" alt="BP 101 封面">&#8288;&numsp;&numsp;<strong>101</strong>&numsp;&numsp;<br><img src="assets/routine-covers/bp/100.jpg" width="60" height="60" align="absmiddle" alt="BP 100 封面">&#8288;&numsp;&numsp;<strong>100</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2016</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/99.jpg" width="60" height="60" align="absmiddle" alt="BP 99 封面">&#8288;&numsp;&numsp;<strong>99</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/98.jpg" width="60" height="60" align="absmiddle" alt="BP 98 封面">&#8288;&numsp;&numsp;<strong>98</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/97.jpg" width="60" height="60" align="absmiddle" alt="BP 97 封面">&#8288;&numsp;&numsp;<strong>97</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/96.jpg" width="60" height="60" align="absmiddle" alt="BP 96 封面">&#8288;&numsp;&numsp;<strong>96</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2015</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/95.jpg" width="60" height="60" align="absmiddle" alt="BP 95 封面">&#8288;&numsp;&numsp;<strong>95</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/bp/94.jpg" width="60" height="60" align="absmiddle" alt="BP 94 封面">&#8288;&numsp;&numsp;<strong>94</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
   </tr>
 </tbody>
 </table>
 
 
 BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtracks.com/fr/timeline) · [2020 Q1 发行资料](https://www.lesmills.com.au/news/instructors/2020/02/sydney-release) · [2020 Q2 发行资料](https://www.lesmills.com.au/news/instructors/2020/05/q2-brand-new-and-coming-your-way) · [UNITED 发行公告](https://www.lesmills.com/jp/articles/q320-release)
+
+<p><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="BP W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp; · Workout for Water · 2017 Q4</p>
 
 </details>
 
@@ -589,7 +619,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </details>
 
 <details>
-<summary><strong>BS</strong> · 5 套</summary>
+<summary><strong>BS</strong> · 6 套</summary>
 
 <table>
 <thead>
@@ -613,10 +643,56 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </tbody>
 </table>
 
+<p><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="BS W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp; · Workout for Water · 2017 Q4</p>
+
 </details>
 
 <details>
-<summary><strong>CORE</strong> · 12 套</summary>
+<summary><strong>BTM</strong> · 1 套</summary>
+
+BORN TO MOVE
+
+<table>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q4&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q3&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q2&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q1&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2017</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="BTM W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+  </tr>
+</tbody>
+</table>
+
+</details>
+
+<details>
+<summary><strong>BV</strong> · 1 套</summary>
+
+BODYVIVE 3.1
+
+<table>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q4&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q3&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q2&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q1&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2017</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="BV W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+  </tr>
+</tbody>
+</table>
+
+</details>
+
+<details>
+<summary><strong>CORE</strong> · 13 套</summary>
 
 <table>
 <thead>
@@ -646,6 +722,8 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
   </tr>
 </tbody>
 </table>
+
+<p><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="CORE W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp; · Workout for Water · 2017 Q4</p>
 
 </details>
 
@@ -691,7 +769,7 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </details>
 
 <details>
-<summary><strong>GRIT</strong> · 8 套</summary>
+<summary><strong>GRIT</strong> · 9 套</summary>
 
 <table>
 <thead>
@@ -715,10 +793,12 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </tbody>
 </table>
 
+<p><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="GRIT W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp; · Workout for Water · 2017 Q4</p>
+
 </details>
 
 <details>
-<summary><strong>RPM</strong> · 7 套</summary>
+<summary><strong>RPM</strong> · 8 套</summary>
 
 106–110 使用 R2，已按原谱补回 OUTRO。导入这五套请使用 SSplayer 2.5.5 或更新版本。111 使用 R4，已按原谱补齐重复段的 PI 色带。
 
@@ -744,10 +824,59 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
 </tbody>
 </table>
 
+<p><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="RPM W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp; · Workout for Water · 2017 Q4</p>
+
 </details>
 
 <details>
-<summary><strong>SPRINT</strong> · 3 套</summary>
+<summary><strong>SHAPES</strong> · 3 套</summary>
+
+LES MILLS SHAPES
+
+<table>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th colspan="2">套路</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2024</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/shapes/08.jpg" width="60" height="60" align="absmiddle" alt="SHAPES 08 封面">&#8288;&numsp;&numsp;<strong>08</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/shapes/07.jpg" width="60" height="60" align="absmiddle" alt="SHAPES 07 封面">&#8288;&numsp;&numsp;<strong>07</strong>&numsp;&numsp;</td>
+  </tr>
+  <tr>
+    <th scope="row" valign="middle">2023</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/shapes/01.jpg" width="60" height="60" align="absmiddle" alt="SHAPES 01 封面">&#8288;&numsp;&numsp;<strong>01</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+  </tr>
+</tbody>
+</table>
+
+</details>
+
+<details>
+<summary><strong>SHBAM</strong> · 1 套</summary>
+
+SH’BAM
+
+<table>
+<thead>
+  <tr><th scope="col" width="68">年份</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q4&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q3&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q2&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th><th scope="col" width="128">&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Q1&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</th></tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" valign="middle">2017</th>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="SHBAM W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+    <td align="center" valign="middle" width="128"><img src="assets/routine-covers/catalog-empty.png" width="60" height="60" align="absmiddle" alt="本季暂无收录">&#8288;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;</td>
+  </tr>
+</tbody>
+</table>
+
+</details>
+
+<details>
+<summary><strong>SPRINT</strong> · 4 套</summary>
 
 39、40 使用 R2，41 使用 R3。各套已按原谱复核 Intro、间歇、动作时点、Load 和 Tempo。41 R3 重新核验 T3、T5 的视频对位，已在 SSplayer 2.5.4 覆盖导入并测试点按动作跳转。
 
@@ -765,6 +894,8 @@ BODYPUMP UNITED 归于 2020 年第三季度。 [历史发行目录](https://lmtr
   </tr>
 </tbody>
 </table>
+
+<p><img src="assets/routine-covers/w4w.jpg" width="60" height="60" align="absmiddle" alt="SPRINT W4W 封面">&#8288;&numsp;&numsp;<strong>W4W</strong>&numsp;&numsp; · Workout for Water · 2017 Q4</p>
 
 </details>
 

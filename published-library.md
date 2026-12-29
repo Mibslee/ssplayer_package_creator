@@ -4,29 +4,36 @@
 
 导入请使用 SSplayer 2.6.0 或更高版本，并开通 Pro。可先阅读资源库根目录的 `AA导入前必读.png`。进入项目菜单的「从资源包导入」，一次选择已含签注的资源包即可。旧版 `.ssroutine` 与独立签注仍可按随包说明导入。
 
-BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。各项目的年份、季度与封面见[套路总览](README.md#已完成资源包)。
+BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。BC 和 BJ 表内的 W4W 是单独收录的 Workout for Water 特辑，位于「LM课程资料包」。各项目的年份、季度与封面见[套路总览](README.md#已完成资源包)。
 
 | 项目 | 当前发布 |
 | --- | ---: |
-| [BA](#ba) | 23 |
-| [BB](#bb) | 14 |
-| [BP](#bp) | 40 |
+| [BA](#ba) | 41 |
+| [BB](#bb) | 15 |
+| [BC](#bc) | 1 |
+| [BJ](#bj) | 1 |
+| [BP](#bp) | 49 |
 | [BPH](#bph) | 5 |
-| [BS](#bs) | 5 |
-| [CORE](#core) | 12 |
+| [BS](#bs) | 6 |
+| [BTM](#btm) | 1 |
+| [BV](#bv) | 1 |
+| [CORE](#core) | 13 |
 | [DANCE](#dance) | 14 |
-| [GRIT](#grit) | 8 |
-| [RPM](#rpm) | 7 |
-| [SPRINT](#sprint) | 3 |
+| [GRIT](#grit) | 9 |
+| [RPM](#rpm) | 8 |
+| [SHAPES](#shapes) | 3 |
+| [SHBAM](#shbam) | 1 |
+| [SPRINT](#sprint) | 4 |
 | [TONE](#tone) | 13 |
 | [LKZY · 肌肉塑造](#肌肉塑造) | 1 |
 | [SMZY · 活力蹦床](#活力蹦床) | 10 |
-| **合计** | **155** |
+| **合计** | **196** |
 
 ## BA
 
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
+| BA 96 | 261229a | `BA/BA_96_261229a.ssroutinesigned` |
 | BA 97 | 261222b | `BA/BA_97_261222b.ssroutinesigned` |
 | BA 98 | 261222b | `BA/BA_98_261222b.ssroutinesigned` |
 | BA 99 | 261222b | `BA/BA_99_261222b.ssroutinesigned` |
@@ -34,6 +41,21 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | BA 101 | 261222c | `BA/BA_101_261222c.ssroutinesigned` |
 | BA 102 | 261222b | `BA/BA_102_261222b.ssroutinesigned` |
 | BA 103 | 261219a | `BA/BA_103_261219a.ssroutinesigned` |
+| BA 104 | 261229b | `BA/BA_104_261229b.ssroutinesigned` |
+| BA 105 | 261229b | `BA/BA_105_261229b.ssroutinesigned` |
+| BA 106 | 261229b | `BA/BA_106_261229b.ssroutinesigned` |
+| BA 107 | 261229b | `BA/BA_107_261229b.ssroutinesigned` |
+| BA 108 | 261229b | `BA/BA_108_261229b.ssroutinesigned` |
+| BA 109 | 261229b | `BA/BA_109_261229b.ssroutinesigned` |
+| BA 110 | 261229b | `BA/BA_110_261229b.ssroutinesigned` |
+| BA 111 | 261229b | `BA/BA_111_261229b.ssroutinesigned` |
+| BA 112 | 261229b | `BA/BA_112_261229b.ssroutinesigned` |
+| BA 113 | 261229b | `BA/BA_113_261229b.ssroutinesigned` |
+| BA 114 | 261229b | `BA/BA_114_261229b.ssroutinesigned` |
+| BA 115 | 261229b | `BA/BA_115_261229b.ssroutinesigned` |
+| BA 116 | 261229b | `BA/BA_116_261229b.ssroutinesigned` |
+| BA 117 | 261229b | `BA/BA_117_261229b.ssroutinesigned` |
+| BA 118 | 261229b | `BA/BA_118_261229b.ssroutinesigned` |
 | BA 119 | 261222b | `BA/BA_119_261222b.ssroutinesigned` |
 | BA 120 | 261203a | `BA/BA_120_261203a.ssroutinesigned` |
 | BA 121 | 261203a | `BA/BA_121_261203a.ssroutinesigned` |
@@ -50,6 +72,8 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | BA 132 | 261203a | `BA/BA_132_261203a.ssroutinesigned` |
 | BA 133 | 261204e | `BA/BA_133_261204e.ssroutinesigned` |
 | BA 134 | 261203a | `BA/BA_134_261203a.ssroutinesigned` |
+| BA UNITED | 261229b | `BA/BA_UNITED_261229b.ssroutinesigned` |
+| BA W4W | 261229b | `BA/BA_W4W_261229b.ssroutinesigned` |
 
 ## BB
 
@@ -69,11 +93,31 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | BB 112 | R2 | `BB/BB_112_2.ssroutinesigned` |
 | BB 113 | R3 | `BB/BB_113_3.ssroutinesigned` |
 | BB 114 | 261222a | `BB/BB_114_261222a.ssroutinesigned` |
+| BB W4W | 261228a | `BB/BB_W4W_261228a.ssroutinesigned` |
+
+## BC
+
+| 套路 | 版本 | 资源包相对路径 |
+| --- | --- | --- |
+| BC W4W | 261228a | `BC/BC_W4W_261228a.ssroutinesigned` |
+
+## BJ
+
+| 套路 | 版本 | 资源包相对路径 |
+| --- | --- | --- |
+| BJ W4W | 261228a | `BJ/BJ_W4W_261228a.ssroutinesigned` |
 
 ## BP
 
 | 套路 | 版本 | 资源包相对路径 |
 | --- | --- | --- |
+| BP 94 | 261229b | `BP/BP_94_261229b.ssroutinesigned` |
+| BP 95 | 261229b | `BP/BP_95_261229b.ssroutinesigned` |
+| BP 96 | 261229b | `BP/BP_96_261229b.ssroutinesigned` |
+| BP 97 | 261229b | `BP/BP_97_261229b.ssroutinesigned` |
+| BP 98 | 261229b | `BP/BP_98_261229b.ssroutinesigned` |
+| BP 99 | 261229b | `BP/BP_99_261229b.ssroutinesigned` |
+| BP 100 | 261229b | `BP/BP_100_261229b.ssroutinesigned` |
 | BP 101 | R4 | `BP/BP_101_261211d.ssroutinesigned` |
 | BP 102 | R3 | `BP/BP_102_3.ssroutinesigned` |
 | BP 103 | R2 | `BP/BP_103_2.ssroutinesigned` |
@@ -113,7 +157,9 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | BP 137 | R2 | `BP/BP_137_2.ssroutinesigned` |
 | BP 138 | R2 | `BP/BP_138_2.ssroutinesigned` |
 | BP 139 | R2 | `BP/BP_139_2.ssroutinesigned` |
+| BP NANO | 261229b | `BP/BP_NANO_261229b.ssroutinesigned` |
 | BP UNITED | R3 | `BP/BP_UNITED_3.ssroutinesigned` |
+| BP W4W | 261229b | `BP/BP_W4W_261229b.ssroutinesigned` |
 
 ## BPH
 
@@ -134,6 +180,19 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | BS 139 | 261222b | `BS/BS_139_261222b.ssroutinesigned` |
 | BS 140 | R1 | `BS/BS_140_1.ssroutinesigned` |
 | BS 141 | R1 | `BS/BS_141_1.ssroutinesigned` |
+| BS W4W | 261228a | `BS/BS_W4W_261228a.ssroutinesigned` |
+
+## BTM
+
+| 套路 | 版本 | 资源包相对路径 |
+| --- | --- | --- |
+| BTM W4W | 261228a | `BTM/BTM_W4W_261228a.ssroutinesigned` |
+
+## BV
+
+| 套路 | 版本 | 资源包相对路径 |
+| --- | --- | --- |
+| BV W4W | 261228a | `BV/BV_W4W_261228a.ssroutinesigned` |
 
 ## CORE
 
@@ -151,6 +210,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | CORE 62 | 261209a | `CORE/CORE_62_261209a.ssroutinesigned` |
 | CORE 63 | R1 | `CORE/CORE_63_1.ssroutinesigned` |
 | CORE 64 | 261209a | `CORE/CORE_64_261209a.ssroutinesigned` |
+| CORE W4W | 261228a | `CORE/CORE_W4W_261228a.ssroutinesigned` |
 
 ## DANCE
 
@@ -183,6 +243,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | GRIT 56 | 261219a | `GRIT/GRIT_56_261219a.ssroutinesigned` |
 | GRIT 57 | R2 | `GRIT/GRIT_57_2.ssroutinesigned` |
 | GRIT 58 | 261222b | `GRIT/GRIT_58_261222b.ssroutinesigned` |
+| GRIT W4W | 261228a | `GRIT/GRIT_W4W_261228a.ssroutinesigned` |
 
 ## RPM
 
@@ -195,6 +256,21 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | RPM 110 | R2 | `RPM/RPM_110_2.ssroutinesigned` |
 | RPM 111 | R4 | `RPM/RPM_111_4.ssroutinesigned` |
 | RPM 112 | 261222b | `RPM/RPM_112_261222b.ssroutinesigned` |
+| RPM W4W | 261229b | `RPM/RPM_W4W_261229b.ssroutinesigned` |
+
+## SHAPES
+
+| 套路 | 版本 | 资源包相对路径 |
+| --- | --- | --- |
+| SHAPES 01 | 261229a | `SHAPES/SHAPES_1_261229a.ssroutinesigned` |
+| SHAPES 07 | 261229a | `SHAPES/SHAPES_7_261229a.ssroutinesigned` |
+| SHAPES 08 | 261229a | `SHAPES/SHAPES_8_261229a.ssroutinesigned` |
+
+## SHBAM
+
+| 套路 | 版本 | 资源包相对路径 |
+| --- | --- | --- |
+| SHBAM W4W | 261228a | `SHBAM/SHBAM_W4W_261228a.ssroutinesigned` |
 
 ## SPRINT
 
@@ -203,6 +279,7 @@ BC 与 BJ 的 Pro 包在「SSplayer 资源库 → Pro资源包（BC+BJ）」。�
 | SPRINT 39 | R2 | `SPRINT/SPRINT_39_2.ssroutinesigned` |
 | SPRINT 40 | R2 | `SPRINT/SPRINT_40_2.ssroutinesigned` |
 | SPRINT 41 | R3 | `SPRINT/SPRINT_41_3.ssroutinesigned` |
+| SPRINT W4W | 261229b | `SPRINT/SPRINT_W4W_261229b.ssroutinesigned` |
 
 ## TONE
 
