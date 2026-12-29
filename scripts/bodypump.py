@@ -181,6 +181,44 @@ def red_rule(color):
     return color[0] > color[1] + .25 and color[0] > color[2] + .25
 
 
+def numbered_cells(page, words, marks, clock_left):
+    """Pair a printed ordinal with its cell's upper edge, independent of ink or font."""
+    if len(marks) < 2 or any(a[1] >= b[1] for a, b in pairwise(marks)):
+        return {}
+    anchors = []
+    for word in words:
+        if word["x1"] > clock_left - 1 or not re.fullmatch(r"[1-9]\d?", word["text"]):
+            continue
+        height = max(1., word["bottom"] - word["top"])
+        mid = (word["top"] + word["bottom"]) / 2
+        if marks[0][0] - height <= mid <= min(page.height * .94, marks[-1][0] + height * 2):
+            anchors.append((mid, (word["x0"] + word["x1"]) / 2, int(word["text"])))
+    anchors.sort()
+    if len(anchors) < 2 or any(a[2] + 1 != b[2] for a, b in pairwise(anchors)):
+        return {}
+    starts = {}
+    for i, (mid, x, ordinal) in enumerate(anchors):
+        # Exercise-only ruling cannot identify a set. Recovery rows may
+        # introduce two full dividers. Use the last one above this number.
+        rules = [line["top"] for line in page.lines
+                 if line["x0"] < x < line["x1"] and abs(line["bottom"] - line["top"]) <= .65
+                 and (anchors[i-1][0] if i else marks[0][0]) < line["top"] < mid]
+        if i and not rules:
+            return {}
+        edge = max(rules, default=0.)
+        index = next((j for j, (y, _) in enumerate(marks) if y > edge), None)
+        if index is None or marks[index][1] in starts:
+            return {}
+        if index and i == 0:
+            gutter = sorted((w for w in words if w["x1"] <= clock_left
+                             and marks[0][0] - 10 <= w["top"] < edge), key=lambda w: w["top"])
+            label = "".join(w["text"] for w in gutter).upper()
+            if "INTRO" not in label and ordinal == 1:
+                return {}  # ambiguous lead-in. Leave the source for review.
+        starts[marks[index][1]] = ordinal
+    return starts
+
+
 def block_boundaries(page, words, marks, exercise, *, split_lanes=False, rule_color=red_rule):
     """Read vector dividers. A centred printed numeral identifies the block, not its clock."""
     if not marks:
@@ -191,6 +229,8 @@ def block_boundaries(page, words, marks, exercise, *, split_lanes=False, rule_co
     if not clocks:
         return {}
     clock_left = min(word["x0"] for word in clocks)
+    if cells := numbered_cells(page, words, marks, clock_left):
+        return cells
     markers = sorted((word["top"], int(word["text"])) for word in words
                      if word["x1"] <= clock_left - 1 and re.fullmatch(r"[1-9]\d?", word["text"]))
     if not markers:

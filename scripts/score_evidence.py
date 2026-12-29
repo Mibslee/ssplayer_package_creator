@@ -265,6 +265,84 @@ def compare_score_pdfs(source, candidate, destination, numbers=None):
                       "candidatePages": report["candidatePages"], "detailPages": report["detailPages"]}))
 
 
+def score_ad_candidate(text):
+    """Return only a review category. Never copy contact details into shared reports."""
+    compact = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
+    if re.search(r"(?:课程|課程|健身|加|联系|聯絡|更多|资源|資料|下载|购买|领取|咨询).{0,12}"
+                 r"(?:微[信訊]|微信号|wechat|QQ[:号]?)[:：]?[a-z0-9_-]{4,}", compact, re.I):
+        return "contact"
+    if re.search(r"(?:资源|資料|课程|課程|资料).{0,8}(?:下载|下載|充值|购买|出售|领取).{0,14}(?:www\.|https?://|元一套)"
+                 r"|(?:www\.|https?://).{1,28}健身论坛", compact, re.I):
+        return "sales"
+    return None
+
+
+def assigned_page_table(page, words):
+    """A second look at a pinned page even when recording discovery failed."""
+    from bodypump import numbered_cells
+
+    headings = []
+    for line in row_lines(words, tolerance=5):
+        fields = {name: word for word in line for name in header_labels(word["text"])}
+        if {"MUSIC", "EXERCISE"} <= fields.keys():
+            headings.append(fields)
+    if len(headings) != 1:
+        return None
+    music, action = (headings[0][key] for key in ("MUSIC", "EXERCISE"))
+    if music["x0"] >= action["x0"]:
+        return None
+    cells = []
+    for word in words:
+        if (word["x0"] < music["x0"] and music["bottom"] <= word["top"] < page.height * .94
+                and (m := re.fullmatch(r"(\d{1,2})[:.]([0-5]\d)", word["text"]))):
+            cells.append((word["top"], int(m[1])*60 + int(m[2]), word["x0"]))
+    cells.sort()
+    if (len(cells) < 3 or max(x for _, _, x in cells) - min(x for _, _, x in cells) > page.width * .04
+            or any(a[1] >= b[1] for a, b in zip(cells, cells[1:]))):
+        return None
+    marks = [(top, at) for top, at, _ in cells]
+    groups = numbered_cells(page, words, marks, min(x for _, _, x in cells))
+    return [at for _, at in marks], groups
+
+
+def score_observations(source, assigned):
+    """Inspect the distributed PDF. Text absence says nothing about image-only pages."""
+    import pdfplumber
+
+    suspect, tables, side_by_side = [], {}, []
+    with pdfplumber.open(source) as document:
+        for number, page in enumerate(document.pages, 1):
+            words = positioned_text_page(page).extract_words(x_tolerance=.7)
+            text = " ".join(w["text"] for w in words)
+            if score_ad_candidate(text) or any(score_ad_candidate(a.get("contents") or "")
+                                               for a in page.annots if isinstance(a.get("contents"), str)):
+                suspect.append(number)
+            if number in assigned:
+                if table := assigned_page_table(page, words):
+                    tables[number] = table
+                if len(set(re.findall(r"\b(?:BLOCK|WORK|SET|ROUND)\s*\d+\b", text.upper()))) >= 2:
+                    side_by_side.append(number)
+            page.close()
+    return suspect, tables, side_by_side
+
+
+def compare_assigned_rows(song, page, table):
+    """Strong evidence requires the same recording clock and actual, independent anchors."""
+    if song.get("scoreClock") or song.get("variant", "standard") != "standard":
+        return [], []
+    times, groups = table
+    rows = [cue for cue in song.get("cues", []) if cue["page"] == page]
+    if not rows or any(t > song["duration"] for t in times):
+        return [], []
+    def present(at, group=False):
+        return any(abs(c["time"] - at) <= .5 and (not group or c.get("block")) for c in rows)
+    missing = [at for at in times if not present(at)]
+    if len(times) - len(missing) < max(3, .8 * len(times)):
+        return [], []
+    misplaced = [at for at in groups if present(at) and not present(at, True)]
+    return misplaced, missing
+
+
 def numbered_ocr_heading(words, width, pattern, inline_pattern):
     """Find a numbered scan heading before an independent table or coaching label."""
     headings = []

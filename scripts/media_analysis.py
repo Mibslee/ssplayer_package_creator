@@ -1052,6 +1052,26 @@ def expand_sequence(action, definitions):
     return "\n".join(result), modifier
 
 
+def separate_recovery(body, top, exercise):
+    """Keep an unclocked note out of lyric/rep cells. Timed recovery remains an action."""
+    lines = row_lines(body)
+    for index, line in enumerate(lines):
+        if (not index or line[0]["top"] <= top + 4
+                or not re.fullmatch(r"RECOVERY[:：]", line[0]["text"], re.I)):
+            continue
+        # A continuation inside an activity column may be part of a combination.
+        # A separate label in the margin introduces prose spanning the table.
+        if line[0]["x0"] >= exercise:
+            continue
+        trailing = lines[index:]
+        if any(re.fullmatch(r"\d{1,2}[:.][0-5]\d", w["text"]) for row in trailing for w in row):
+            continue
+        note = " ".join(w["text"] for row in trailing for w in row)
+        if len(note) > len(line[0]["text"]):
+            return [w for row in lines[:index] for w in row], note
+    return body, ""
+
+
 def detached_score_footer(body, exercise, counts, page):
     lines = row_lines(body)
     copyright_lines = [line for line in row_lines(body, tolerance=5) if line[0]["top"] >= page.height * .86
@@ -1165,13 +1185,13 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None, *, pr
     heavy_score = bodypump_heavy_footer(page, words)
     weight_note = heavy_weight_selection(row_lines(words), page.width) if heavy_score else ""
     bodypump_score = any(
-        re.search(r"\bBODY\s*PUMP\s*(?:[™®]\s*)?(?:\d+|UNITED)\b",
+        re.search(r"\bBODY\s*PUMP\s*(?:[™®]\s*)?(?:\d+|UNITED|NANO)\b",
                   " ".join(word["text"] for word in line), re.I)
         for line in row_lines(words) if line[0]["top"] < page.height * .14
         or line[0]["top"] > page.height * .86)
-    bodyattack_score = any(re.search(r"\bBODY\s*ATTACK\s*\d+\b", word["text"], re.I)
+    bodyattack_score = any(re.search(r"\bBODY\s*ATTACK\s*(?:\d+|UNITED)\b", word["text"], re.I)
                            for word in words) or any(
-        re.search(r"\bBODY\s*ATTACK\s*\d+\b",
+        re.search(r"\bBODY\s*ATTACK\s*(?:\d+|UNITED)\b",
                   " ".join(word["text"] for word in line), re.I)
         for line in row_lines(word for word in words if word["top"] > page.height * .86))
     core_score = core_score_footer(page, words)
@@ -1234,8 +1254,11 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None, *, pr
         for i, (top, time) in enumerate(marks):
             limit = marks[i + 1][0] - 3 if i + 1 < len(marks) else page.height * 0.92
             body = [w for w in words if top - 3 <= w["top"] < limit]
+            recovery = ""
             if i == len(marks) - 1:
                 body = detached_score_footer(body, exercise, counts, page)
+                if bp_layout and not heavy_score:
+                    body, recovery = separate_recovery(body, top, exercise)
                 if heavy_score:
                     body_lines = row_lines(body)
                     for previous, current in zip(body_lines, body_lines[1:]):
@@ -1298,11 +1321,10 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None, *, pr
                             paragraphs = action_paragraphs(bottom_bound=boundary)
                             cue["action"] = action_text(paragraphs)
                 if bp_layout and len(phrase) == 1:
-                    if heavy_score:
-                        cue["musicPhraseCounts"] = [phrase[0]["text"]]
-                        cue["_phraseCounts"] = phrase[0]["text"]
-                    else:
-                        cue["counts"] = phrase[0]["text"]
+                    # This token was read between MUSIC and EXERCISE. Retain
+                    # separate action CTS and REPS, including on special editions.
+                    cue["musicPhraseCounts"] = [phrase[0]["text"]]
+                    cue["_phraseCounts"] = phrase[0]["text"]
                 if source_phrases:
                     cue["musicPhraseCounts"] = [word["text"] for word in source_phrases]
                 if (bodyattack_score or core_score) and len(ba_phrases) == 1:
@@ -1323,6 +1345,8 @@ def read_page_rows(page, words, page_number, parse_time, definitions=None, *, pr
                     group_count = sequence_label and counts < exercise and len(count_lines) == 1
                     if not group_count and (action_rows := score_action_rows(paragraphs, count_lines)):
                         cue["actionRows"] = action_rows
+                if recovery:
+                    cue["coaching"] = "\n".join(filter(None, (cue.get("coaching"), recovery)))
                 if color := visible_level(page, level + 6, top + 3):
                     cue["level"] = color
                 rows.append(cue)

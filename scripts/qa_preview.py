@@ -31,6 +31,7 @@ from qa_phone import (FONT_PATHS, PhonePreview, clock, clock_overlap_label, cycl
                       partial_clock_overlap, score_metadata, section_title, select_preview_tracks, timeline_sample,
                       video_position, wrapped_lines)
 from report_html import write_html
+from score_evidence import compare_assigned_rows, score_observations
 from rpm_score import read_rpm_outros, rpm_outro_roster_issues
 from ssroutine import (MAGIC, MAX_PACKAGE, RejectAudioEdit, check_class_template_sources, compatible_phrase_cue, consume, container_digest,
                        cycling_layout, grit_interval_proposals, read_class_template_document, read_manifest, require,
@@ -107,6 +108,40 @@ def sections_for(tracks):
     return "、".join(dict.fromkeys(section_title(track) for track in tracks))
 
 
+def audit_assigned_pages(pdf, manifest, report):
+    """Independently cross-check delivered pages, including unrecognized score editions."""
+    songs = manifest["music"]
+    assigned = {row["page"] for song in songs for row in song.get("cues", ())}
+    suspect, tables, headings = score_observations(pdf, assigned)
+    if suspect:
+        report["advisories"].append({"check": "pdf", "code": "possibleAdvertisement", "pages": suspect,
+            "detail": "原谱可能含推广或联系方式。核对页眉、正文、批注及二维码，并保留正式署名和课程信息。物理页 "
+                      + "、".join(map(str, suspect))})
+    for song in songs:
+        reviewed = reviewed_timeline_pages(song, manifest["pdf"])
+        for page in sorted({c["page"] for c in song.get("cues", ())} - set(reviewed)):
+            prefix = f"{song['section']} · p{page}"
+            if page in headings and not any(c.get("block") for c in song["cues"] if c["page"] == page):
+                report["advisories"].append({"check": "timeline", "code": "printedGroupHeading",
+                    "detail": prefix + " 有多个分组标题。核对分栏、课型与实际录音，确认是否需要分组。"})
+            if page not in tables:
+                continue
+            misplaced, missing = compare_assigned_rows(song, page, tables[page])
+            if misplaced:
+                points = "、".join(clock(t) for t in misplaced)
+                if (not any(c.get("block") for c in song["cues"]) and len(misplaced) >= 2
+                        and song.get("timelineLayout") != "continuous"):
+                    add_condition(report, "timeline", f"{prefix} 多个编号单元与录音时点吻合，成品未分组（{points}）。"
+                                  "核实引入、组间转换和实际录音，补上分组或记录本页复核依据。")
+                else:
+                    report["advisories"].append({"check": "timeline", "code": "checkGroupStarts",
+                        "detail": f"{prefix} 核实编号单元起点（{points}）和实际编排。"})
+            if missing:
+                points = "、".join(clock(t) for t in missing[:6])
+                report["advisories"].append({"check": "timeline", "code": "checkPrintedClocks",
+                    "detail": f"{prefix} 复核成品未对应的印刷时点（{points}），尤其是末组、勘误或不同剪辑。"})
+
+
 def missing_printed_cue_times(source_rows, packaged_rows):
     recorded = {}
     for cue in packaged_rows:
@@ -156,7 +191,12 @@ def missing_printed_columns(source_rows, packaged_rows):
         for field in ("counts", "repetitions", "musicPhraseCounts"):
             if printed.get(field) and not cue.get(field):
                 if field == "musicPhraseCounts":
-                    if (cue.get("music") or "").split("\n")[-1] == phrase_footer(printed[field]):
+                    value = phrase_footer(printed[field])
+                    if (cue.get("music") or "").split("\n")[-1] == value:
+                        continue
+                    # Older scores stored a single music phrase as counts.
+                    # Do not consume a real action count or forgive missing REPS.
+                    if not printed.get("counts") and cue.get("counts") == value:
                         continue
                 findings.append((cue["page"], cue["time"], field))
     return findings
@@ -973,6 +1013,7 @@ def generate(args, *, sealed_copy=None, overview_only=False):
                 with pypdfium2.PdfDocument(optional["pdf"]) as document:
                     require(len(document) == manifest["pdf"]["pageCount"], "Original PDF page count does not match")
                     report["pdfPageCount"] = len(document)
+                audit_assigned_pages(optional["pdf"], manifest, report)
                 if manifest["program"] == MUSCLE_GROWTH:
                     _, proposals, warnings, issues, known_layout = muscle_growth_delivery_checks(
                         optional["pdf"], manifest["music"], manifest["routine"])
